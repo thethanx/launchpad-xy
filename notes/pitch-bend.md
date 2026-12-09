@@ -4,10 +4,13 @@ Rewritten 9 Dec 2026 to hold only what is checked. Each fact names the address,
 file or command that shows it. Guesses and withdrawn routes are at the end.
 
 Status: no SDK source changed. Worktree `open-xy-personal/worktrees/pitch-bend`
-(branch `pitch-bend`, from `origin/staging` 8f34babd). **Plan: silence word 47, then
-scale the 64 increments at `0x11902c00` by the cents ratio** (about 130
+(branch `pitch-bend`, from `origin/staging` 8f34babd). **Plan, in order: (0) a Shift
+double-tap latch that takes keys 53/54 from stock at the shared key site, (1) silence
+word 47, (2) scale the 64 increments at `0x11902c00` by the cents ratio** (about 130
 instructions a voice a block, 0.02 % of a 580,352-cycle block). The cheaper add at
 `0x8d518130` waits for a device read of `0x84eab118`, because its unit is unknown.
+Part 0 cannot be an extension today: an extension sees a queued key only after
+stock handled it and cannot consume a stock control.
 
 ## The feature
 
@@ -122,10 +125,68 @@ scan done here.
 So the twelve words are the cents offset of each semitone class in the track's
 scale, and the `0xc1` index is the degree. **No index carries pitch bend.**
 
+## The mode switch: double-tap Shift
+
+Requested: Shift + `+`/`-` should keep stock's octave/transpose change as it is
+today, and a **double tap of Shift** should switch those two keys to pitch bend.
+`-`/`+` alone change the track's octave, which `lowest_key` follows
+(`docs/api.md:2449-2450`).
+
+### What the SDK and stock give us (verified)
+
+| Fact | Evidence |
+| --- | --- |
+| Stock's queued key dispatch is the call to `8c0b5d58` at `8c0b6184`. The SDK patches that 12-byte span (original `ffe3eafd00da0208783c0000`) and sends `queued_control` | `profiles/opxy-1.2.1.json:2263-2279`; `docs/abi-1.2.1.md:452-453` |
+| The patch site is shared: `sdk_extensions_key_queue` for an extension, `sdk_buttons_key_queue` when a player declares `shiftButtons` | profile `symbols`; `sdk/platform/opxy-1.2.1/player_buttons.cpp:1-16` |
+| `-` and `+` are queued keys **53 and 54** | `sdk/include/opxy/extension.hpp:31`; `player_buttons.cpp:39` |
+| A unit can **take** a key from stock: `player_buttons.cpp` takes 53/54 when Shift is held (`8d51f184`), key input is enabled (byte `08023c48`), the GUI screen is the player page's mode 8, and a player declares the button. Stock then receives neither the press, its repeats, nor its release | `player_buttons.cpp:30-91`; `docs/abi-1.2.1.md:2858-2872` |
+| An extension **cannot** take a key today: `queued_control` arrives "after stock handled it", and "Observers cannot transform live input or consume stock controls" | `sdk/include/opxy/extension.hpp:126-127` and the `Hooks` comment at `queued_control` |
+| Shift has no key number and no press event: `keys` has `metronome`, `record`, `minus`, `plus` only | `sdk/include/opxy/extension.hpp:30-34` |
+| Shift's live state exists and is readable: the byte at `0x0803be1c`, read by the leaf `8d51f184` (23 callers) | dis both |
+| The controller-update hook site is `0x8c0baaf0`, in the GUI's main loop, so a poll of the Shift bit there is fast enough for a double tap | `docs/abi-1.2.1.md:452-457` |
+
+### The two blockers
+
+1. **No way to divert a key.** An extension sees 53/54 after stock has already
+   changed the octave. To stop that, the key must be taken before dispatch, which
+   today only the `player_buttons` unit does, and only on the player page.
+2. **No Shift press event.** A double tap needs press edges. Shift never enters the
+   key queue, so the edges must be counted by polling `0x0803be1c`.
+
+Both are recorded upstream in `../questions/shift-claim.md`, shapes A, B and C.
+
+### The two routes
+
+| | Route 1: our own build capability | Route 2: an SDK change |
+| --- | --- | --- |
+| Intercept `+`/`-` | Chain our own code into the same `0x8c0b6184` span (`control_keys`): when the latch is on, take 53/54 like `player_buttons.cpp` does; when off, pass the event to stock unchanged | A claim that owns 53/54 on performance screens, or a documented "take" that an extension may use |
+| Double tap | Poll `0x0803be1c` on the controller-update hook `0x8c0baaf0`; two presses with no other key between, within a window, toggle the latch | `keys::shift`, delivered as a queued control |
+| Ships without upstream | Yes, in this personal firmware | Only after an accepted PR |
+| Cost | Fixed bytes at one shared site; must chain with the existing `control_keys` patch, never replace it, and be re-checked on each OS update | None to us; the site stays stock's |
+| Risk | A build for 1.2.1 only. The site already has a 12-byte span in use | A deferral rule for Shift must be agreed with the maintainers |
+
+**Recommendation: Route 1 for this firmware, and keep Route 2 as the upstream
+proposal.** Route 1 needs no permission and no key number, and the diversion shape
+is already proven by `player_buttons.cpp`. Route 2 is the right long-term home, and
+`../questions/shift-claim.md` already asks for it.
+
+What Route 1 still must settle before code:
+
+1. **Which bytes the latch branch may use.** The span is 12 bytes and already holds
+   the SDK's entry; the branch can live in our own unit, but the entry must call it.
+2. **The double-tap window.** A controller update is one per GUI loop; a 300 ms
+   window needs that loop's rate. Not measured here.
+3. **What "bend mode" shows.** The OP-XY has no spare screen; the cheapest signal is
+   the bend moving, or a `notify` popup on each toggle (`notify` needs the action).
+4. **The bend itself**, per the plan below.
+
 ## The plan
 
-Two parts. The first is verified; the second has one unread site.
+Three parts. The first two are verified; the third has one unread unit.
 
+0. **The mode switch.** A latch byte in DDR, toggled by a Shift double tap counted
+   on the controller-update hook, and a branch at the shared key site that takes
+   53/54 while the latch is set. See [The mode switch](#the-mode-switch-double-tap-shift).
 1. **Silence the pad.** On the first nonzero bend, save word 47 and write 0 with
    `8d5acea8`. Keep it 0 while the bend is held, because the pad republishes every
    controller update. Restore the saved value on release, track change, project
@@ -325,21 +386,24 @@ related to it. It is recorded here as an open lead, not as a fact.
 
 ## Open questions
 
-1. **The unit of the add at `0x8d518130`.** The site is found and shared by start
+1. **The double-tap window and the controller-update rate.** Not measured here.
+   `0x8c0baaf0` runs once a GUI loop; 300 ms must be a whole number of those.
+2. **The unit of the add at `0x8d518130`.** The site is found and shared by start
    and render, and no code in the image fills its table. A device or simulator read
    of `0x84eab118` at two pitches is the cheapest way to get the unit.
-2. **The role of `0x84eab39c`.** It has 59 references, two in the GUI code, and
+3. **The role of `0x84eab39c`.** It has 59 references, two in the GUI code, and
    sits `0x284` above that table. It may be the structure that feeds it.
-2. **Where stock applies the pad's bend.** Now that the per-block site is known,
+4. **Where stock applies the pad's bend.** Now that the per-block site is known,
    this is a narrower question: does the pad's value change one of those fields,
    or does it reach the increments another way? An answer may show a better insert
    point than option 1 above.
-3. **Shift as a claim key or a held bit.** Drafted for the maintainers in
+5. **Shift as a claim key or a held bit.** Drafted for the maintainers in
    [`../questions/shift-claim.md`](../questions/shift-claim.md). The answer decides
-   whether the gesture needs one SDK change or two.
+   whether the gesture needs one SDK change or two, and whether Route 1 (our own
+   patch) is temporary or permanent.
 
 A device test would answer questions 1 and 2 quickly: hold a note, touch the pad,
-and watch what moves. That needs the owner's instruction. Nothing here is
+and watch what moves, and watch the Shift bit while double tapping. That needs the owner's instruction. Nothing here is
 verified on a device.
 
 ## History: what was wrong, and how it was corrected
