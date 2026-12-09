@@ -245,10 +245,10 @@ The second route is the better architecture and the smaller one at the call
 site, but it needs an address nobody has found. Every message the GUI sends to the
 audio board is now listed (ids `0x00`, `0x02`, `0x04`, `0x05`, `0x08`, `0x28`,
 `0x83`, `0xa2`, `0xa3`, `0xa4`, `0xa7`, `0xa9`, `0xab`, `0xaf`, `0xb0`, `0xb2`,
-`0xb3`, `0xb4`, `0xb7`, `0xb8`, `0xc3`, `0xc6`, `0xc9`), and every one traced so
-far is a note release, a Stop ping or a project/publication ping. None traced so
-far carries a bend. The calibration record `0x84eb59e8` has no reader in the
-whole image.
+`0xb3`, `0xb4`, `0xb7`, `0xb8`, `0xc3`, `0xc6`, `0xc9`), and every one traced at
+that time was a note release, a Stop ping or a project/publication ping. **This
+was later corrected: `0x83` does carry a bend** (see "Recheck" below). The
+calibration record `0x84eb59e8` has no reader in the whole image.
 
 So today the answer is: **silencing the pad is cheap and verified; replacing its
 live value is cheaper only if that value exists, and it has not been found.**
@@ -264,7 +264,49 @@ used.
 | --- | --- | --- | --- |
 | **A. Silence word 47, retune held notes** | While the extension owns the bend, the pad is off and the bend is a pitch offset on the track's sounding notes | Write word 47 live (`8d5acea8`), restore it after; send `0xc3` (`8d4dc534`) for each sounding note each tick | The retune path is the one stock uses for its own remap, so it is known to work on held and sequenced notes. The offset must be re-sent while the bend moves |
 | **B. Silence word 47 only** | The pad is off, but the extension has no bend to put in its place | The same two live writes | Not a feature by itself. It leaves the user with a dead pad |
-| **C. Wait for the pad's live value** | The extension writes the value the pad feeds, so one write replaces both the pad and the bend | An address nobody has found: the record `0x84eb59e8` has no reader, and no traced message carries a bend | Could wait forever. There is no evidence in the image that the value is writable at all |
+| **C. Wait for the pad's live value** | The extension writes the value the pad feeds, so one write replaces both the pad and the bend | An address nobody has found: the record `0x84eb59e8` has no reader, and the value later proved to be a sensor field recomputed every update | **Closed** (see the Recheck below): there is no stable value to write |
+
+### Recheck (9 Dec 2026): the strip's value is a sensor field, not a stored value
+
+After the trace of `0x83`, route C is re-examined. **The answer does not change:
+A stays the route, and C is now closed rather than merely unproven.**
+
+| | What the trace shows |
+| --- | --- |
+| Where the value lives | `[sensor + 0x14]`, read by `0x8c088caa` as `>> 10`. It is a field of a hardware object, refilled from the strip each controller update |
+| Where it goes | Byte `reading + 128` in the buffer `0x8400afcc`, written by `0x8c08c7d4`, posted as `0x83` in the same function |
+| Why C cannot work | There is no stable place to write. The object field is overwritten by the driver each update, and the published bytes are written and sent inside one function, so a write lands either before it is recomputed or after it has been sent. C needed a **stored** live value; what exists is a **recomputed** one |
+
+What C would need, and does not have:
+
+1. A write that survives the driver's own refill of `[sensor + 0x14]`.
+2. A write point between the refill and `0x8c08c7d4`, which the extension cannot
+   place, because the motion callback is not ordered against that function.
+3. Proof of which of the three objects is the strip, and the meaning of the
+   fixed-point scale. Both are still open.
+
+### A new option D, considered and rejected
+
+`0x83` is a plain byte channel, so an extension could in principle post its own
+`0x83` payload with a made-up bend. It is rejected for three reasons:
+
+1. No action in the ABI posts a raw message. `Actions` has only `insert_notes`,
+   `notify`, `replace_notes` and `checkpoint`, so D needs a new, wide door.
+2. Stock posts `0x83` on every controller update, so two writers would race and
+   the last one would win.
+3. The scale and the audio-side receiver are not known, so the payload cannot be
+   built from evidence.
+
+### What the recheck changes for A
+
+One design point becomes firmer. The pad keeps sending its reading every update,
+so word 47 must be **0 for the whole time the extension owns the bend**, not just
+set once at the start. That is what A already says; the trace now gives the
+reason. The restore on release also matters more: until word 47 comes back, the
+pad is dead.
+
+Nothing else in A moves: the retune through `0xc3` is still the only bend this
+note has verified, and it is still whole semitones only.
 
 ### Recommendation: A
 
@@ -412,7 +454,7 @@ What the strip's values are, and what is known about each:
 
 | Part | Evidence | Reachable? |
 | --- | --- | --- |
-| Pressure, two halves | TE's guide: "pressure sensitive, bends down on the left, up on the right"; the calibration page's `press left` / `press right`, `leftmax` / `rightmax` | No live value found |
+| Pressure, two halves | TE's guide: "pressure sensitive, bends down on the left, up on the right"; the calibration page's `press left` / `press right`, `leftmax` / `rightmax`. The trace found the value: sensor field `[object + 0x14] >> 10`, sent as a byte in message `0x83` | Read, but **not writable**: recomputed every controller update |
 | Calibration record `0x84eb59e8` | Six points (1024/2048/512 and 3216/6432/1608) plus `0x28c26`, written by `0x8d548150` | Written, never read: no code and no pointer reaches it |
 | Bend range `bendrange` | A preset field (`tooling/default_preset.json`), on the shifted instrument page per TE's guide | No word index, no address |
 | Where the strip's effect enters pitch | The modulation pair word 46 (target) and word 47 (amount), both verified | Only as parameters; the source value is not exposed |
@@ -481,7 +523,9 @@ defers Shift changes what Shift does on every screen while a chord is pending.
 The maintainers have to accept it; if they do not, the feature falls back to a
 claim on a free key plus a modifier the runtime already defers.
 2. **How fine is the bend step? Answered above:** one semitone, because `0xc3`
-carries whole pitches. A smooth bend needs the modulation path, not a retune.
+carries whole pitches. A smooth bend needs the modulation path. The trace shows
+that path is the strip's own `0x83` channel, which is closed to us (see the
+Recheck), so whole semitones stand for the first version.
 3. **What happens to a note that starts while the bend is held?** It should start
 bent. The first version can retune it on the next callback, which may be heard as
 a short step.
@@ -494,8 +538,9 @@ The device test decides questions 2 and 3, and it needs the owner's instruction.
 ## Work breakdown for the SDK pull request (against staging)
 
 1. **Bend words: done.** Words 46 and 47 are verified, and the decision uses
-   `8d5acea8` for word 47 and `8d4dc534` for the retune. The address hunt for the
-   pad's own live value is **stopped**; it is not part of this pull request.
+   `8d5acea8` for word 47 and `8d4dc534` for the retune. The hunt for the pad's
+   own live value is **closed**: that value is a sensor field recomputed every
+   update, not a value anything can write. It is not part of this pull request.
 2. **Registry and runtime**: one claim for the Shift modifier with chords, a
    `pitch_bend` action with its `requires`, a bit in
    `sdk/platform/extension_runtime.hpp` in registry order, and the function
