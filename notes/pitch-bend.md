@@ -4,9 +4,10 @@ Rewritten 9 Dec 2026 to hold only what is checked. Each fact names the address,
 file or command that shows it. Guesses and withdrawn routes are at the end.
 
 Status: no SDK source changed. Worktree `open-xy-personal/worktrees/pitch-bend`
-(branch `pitch-bend`, from `origin/staging` 8f34babd). The per-block pitch site is
-found (see [Where a sounding voice takes pitch](#where-a-sounding-voice-takes-pitch-each-block-verified)).
-What is still unread is which voice field holds the pitch in cents.
+(branch `pitch-bend`, from `origin/staging` 8f34babd). The per-block site is found
+(`8d518820`), and its increment loop is **phase domain**, so no field there holds
+cents. The cents-to-increment conversion is still unread; scaling the 64 values at
+`0x11902c00` is the option that works with what is known.
 
 ## The feature
 
@@ -154,20 +155,51 @@ The per-block path is stock's synth voice render method:
 | The drum renderer uses the same buffer at `0x8d51b434`, and publishes it shifted right by 16 | dis `0x8d51b434`; `sdk/platform/opxy-1.2.1/drum_voice.cpp.in:275-278` |
 | The three readers of the scale table are at note-start time (`8d5be98a`, `8d5c0a7e`) and in a copy (`8d5c0aa6`), so they are not the bend path | dis each |
 
-So a sounding voice takes a pitch change every block in `8d518820`, and the value
-it acts on is smoothed a fifth of the way per block. Two ways to put the
-extension's cents in:
+### The voice fields the render uses (verified)
 
-1. **Add to the pitch target before the smoothing** (one add a block). Cheapest,
-   and it lets the smoothing hide steps of the gesture.
-2. **Scale the 64 increments after they are written** (64 multiplies a block).
-   Precise, and dearer.
+`P3` is the voice object, the render's first argument. The increment loop uses
+four of its fields, and it **writes all four back**:
 
-Option 1 needs the voice field that holds the pitch, which is still unread: the
-render works on `[P3+0x8]`, `[P3+0xc]`, `[P3+0x10]`, `[P3+0x14]`, `[P3+0x18]`,
-`[P3+0x1c]`, `[P3+0x20]`, `[P3+0x24]`, `[P3+0x2c]` and `[P3+0x30]` without a name
-for any of them, and `[P3+0x8]` and `[P3+0xc]` are the two it rewrites in place.
-Reading the helper `8d5180e8` and the increment loop beside it should say which.
+| Field | What the loop does with it |
+| --- | --- |
+| `[P3+0x8]` | Read at the start of each 8-sample group, and written again after the group at `0x8d518abc` |
+| `[P3+0xc]` | Read beside it and written back at `0x8d518aae`: `R2 = [P3+0xc] + R3`, then `[P3+0xc] = R2`, and the pair is recombined by `8d5180a0` |
+| `[P3+0x2c]` | Advanced per group: `R2 = R2 + [P3+0x2c]`, `[P3+0x2c] = R2` (`0x8d518b98`) |
+| `[P3+0x30]` | Advanced per group beside it: `R0 = R2 + [P3+0x30]`, `[P3+0x30] = R0` (`0x8d518ba2`) |
+
+The two pairs are accumulators that the loop advances itself. They are not
+targets that another part of stock sets each block.
+
+The loop also reads `[P3+0x10]`, `[P3+0x14]`, `[P3+0x18]`, `[P3+0x1c]`, `[P3+0x20]`
+and `[P3+0x24]` as fixed weights, and nothing writes them here.
+
+The helpers:
+
+| Helper | What it computes |
+| --- | --- |
+| `8d518068(x)` | A bump: `x * (1 - x)` shifted and squared, then `-0.5` and doubled. A shaping curve, not a conversion |
+| `8d51803c(x)` | `x >> 1`, plus 0.5, squared, minus 0.25, doubled. Another shaper |
+| `8d5180a0(a, b)` | Wraps `a` into `-b .. -b + 2^31` by adding `0x80000000` when it runs past `0x7fffffff - b`. A phase wrap |
+| `8d5180e8` | Reads a table with 20-byte entries at `0x84eaafc4` and `0x84eab118`, and copies a word from it when its second argument is not 0 |
+| Table `0x84050a84` | 8-byte entries of two Q31 words, read at `P0 = 0x84050a84 + 8*frac` with `frac = value & 0x7f` and an octave index from `value >> 7`. The loop interpolates between two neighbours with weights from the fraction. Entry 0 is `(0x4c3119e8, 0xffff19e8)`, entry 1 `(0x4c301970, 0x00001a60)`: the first word falls very slowly and the second rises from about zero |
+
+**No field in this loop holds pitch in cents.** Every value it reads is either a
+phase accumulator it advances itself or a weight. The cents that `8d5c0a70`
+computes are converted to an increment before this point, and the loop then works
+in the phase and coefficient domain: `8d5180a0` is a phase wrap, and the table at
+`0x84050a84` is indexed like a waveform lookup, not like a pitch.
+
+### What that means for the insert
+
+| Option | Cost | State |
+| --- | --- | --- |
+| Add cents to a smoothed control before the loop | one add a block | Needs the pitch control in the smoothed block at `[P3+0x38]` onward, which the slew loop at the top of the render fills from its parameter array. Not yet named |
+| Scale the 64 increments after `0x11902c00` is written | 64 multiplies a block | Works today: the buffer and its address are known, and multiplication by a cents ratio is exact |
+| Hook the cents-to-increment conversion | one site | The cheapest if the conversion is one place; not yet located |
+
+So the plain answer to "which field holds pitch in cents" is **none of the
+increment loop's fields**. The search moves to the conversion the render uses
+before the loop, and the smoothed control block is the best place to look.
 
 ### What the SDK change needs
 
@@ -194,9 +226,11 @@ Reading the helper `8d5180e8` and the increment loop beside it should say which.
 
 ## Open questions
 
-1. **Which voice field holds the pitch in cents.** The render is `8d518820` and the
-   increments go to `0x11902c00`, but the ten structure fields it reads carry no
-   name yet. Reading `8d5180e8` and the increment loop should name them.
+1. **Where the render's cents become increments.** The increment loop is phase
+   domain, so the conversion sits before it. The smoothed control block at
+   `[P3+0x38]` onward, filled from the render's parameter array, is the first
+   place to look; the note-start path (`8d5c0a70`) computes the cents it would
+   convert.
 2. **Where stock applies the pad's bend.** Now that the per-block site is known,
    this is a narrower question: does the pad's value change one of those fields,
    or does it reach the increments another way? An answer may show a better insert
