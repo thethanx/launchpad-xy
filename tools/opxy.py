@@ -318,7 +318,7 @@ def sdk_python():
 
 
 def cmd_recipe_show(args):
-    recipe = load_recipe()
+    recipe = load_recipe(args.recipe or RECIPE)
     if args.json:
         say(json.dumps(recipe, indent=2))
         return
@@ -336,7 +336,7 @@ def cmd_recipe_show(args):
 
 
 def cmd_recipe_validate(args):
-    recipe = load_recipe()
+    recipe = load_recipe(args.recipe or RECIPE)
     report = validate(recipe)
     if args.json:
         say(json.dumps(report, indent=2))
@@ -726,9 +726,11 @@ def main():
     recipe_commands = recipe.add_subparsers(dest='recipe_command', required=True)
     show = recipe_commands.add_parser('show', help='print the recipe and its pins')
     show.add_argument('--json', action='store_true')
+    show.add_argument('--recipe', metavar='FILE', help='another recipe, such as one under variants/')
     show.set_defaults(handler=cmd_recipe_show)
     check = recipe_commands.add_parser('validate', help='check structure, pins and build inputs')
     check.add_argument('--json', action='store_true')
+    check.add_argument('--recipe', metavar='FILE', help='another recipe, such as one under variants/')
     check.set_defaults(handler=cmd_recipe_validate)
     pin = recipe_commands.add_parser('pin', help='point the recipe at revisions of this checkout')
     pin.add_argument('--sdk', metavar='REV')

@@ -33,6 +33,7 @@ is not a device test.
 | `worktrees/` | One git worktree per SDK feature (`git`-ignored) |
 | `builds/` | Delivery packages: `install/` (device files), `meta/`, `receipt.json` |
 | `scratch/` | In-progress build trees |
+| `variants/` | Other recipes for a record or a check, such as `no-machines.json`; they change nothing until promoted |
 | `tools/opxy.py` | The one CLI: recipe, feature, contrib, build, deliveries |
 | `upstream-alignment.md` | This environment against the published Open-XY rules |
 

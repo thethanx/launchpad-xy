@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "personal-1.2.1-no-machines",
+  "firmware": {
+    "profile": "opxy-1.2.1",
+    "version": "1.2.1+0",
+    "stock_os": "~/Library/Application Support/OPXY-SDK/private/stock-1.2.1/os.ldr",
+    "stock_content": null,
+    "memory": "expanded",
+    "profiling": "on",
+    "hot_code": false,
+    "toolchain": "open-xy/local/toolchain"
+  },
+  "sdk": {
+    "repository": "open-xy",
+    "remote": "origin",
+    "ref": "origin/staging",
+    "commit": "8f34babd56c6e07c495758030e5e03eae5359c17"
+  },
+  "sources": [
+    {
+      "id": "core-machines",
+      "repository": "https://github.com/etcetc000/open-xy-core-machines",
+      "local": "open-xy-core-machines"
+    }
+  ],
+  "machines": [],
+  "extensions": [
+    {
+      "id": "capture",
+      "source": "core-machines",
+      "commit": "efa880a9063b4eb06a72fbae0362b94bbed0b37b",
+      "path": "extensions/capture"
+    },
+    {
+      "id": "long_samples",
+      "source": "core-machines",
+      "commit": "132ca0d2f81f98d7de326cb70b58bd83ece5b16b",
+      "path": "extensions/long_samples"
+    },
+    {
+      "id": "aux_brain",
+      "source": "core-machines",
+      "commit": "e9500940d8321a005d18e51d2398113e21f38cdf",
+      "path": "extensions/aux_brain"
+    }
+  ],
+  "ids": {
+    "reserved": [],
+    "note": "Personal builds need no catalog reservation. An ID that will be published is reserved in open-xy catalog/machines.json or catalog/extensions.json first."
+  },
+  "layout": {
+    "previous_package": null,
+    "device_layout": "~/Library/Application Support/OPXY-SDK/private/layouts/device-0.0.8.json"
+  },
+  "evidence": [
+    {
+      "date": "2026-12-09",
+      "what": "stock OS 1.2.1 input",
+      "detail": "pulled from the OP-XY at /upgrade/firmware/blackfin/bin/os.ldr in MTP mode; device reported 1.2.1+0@483bb625016390d8ab89a80f0b86261dbde5921a",
+      "sha256": "60358afdaa9b58ed40411602f6d5d4e1e3e02553ff2da7e25038e71dd002b52f",
+      "path": "/Users/thethanx/Library/Application Support/OPXY-SDK/private/stock-1.2.1/os.ldr"
+    },
+    {
+      "date": "2026-12-09",
+      "what": "machine numbers from the device layout",
+      "detail": "layout.json pulled from the OP-XY root, written by builder 0.0.8; keeps the numbers of the fm2op, Macro Osc, Karplus, Timestretch, Chords, Ring Mod and Ping Pong builds",
+      "sha256": "252787fc4a53854f8e618bb2beee4a13c60996ebe65717d5e5403cba4e3b46ff",
+      "path": "/Users/thethanx/Library/Application Support/OPXY-SDK/private/layouts/device-0.0.8.json"
+    }
+  ],
+  "rollback": {
+    "snapshot": "history/20261209T004648-promote-probe-rollback.json",
+    "delivery": null
+  },
+  "note": "A record only. The SDK refuses a build whose collection has no machines, so this variant cannot become an image; the stock image is the machine-free firmware."
+}
