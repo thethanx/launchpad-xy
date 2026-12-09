@@ -879,3 +879,21 @@ does send a bend to the audio side on some path. That path starts at `8d597450`
 (`8d5962e8`, `8d5973f8`, then `8d593c18`, `8d595e98`, `8d595f8c`, `8d5962c8`). Finding its
 message is worth more than another guess at the crossing, because that message is known to
 reach a machine voice's pitch.
+
+## The bend goes through stock's own pitch contact (2026-12-10)
+
+The owner's idea: the strip bends every engine, so feed stock's own bend entry instead of
+carrying a word to the audio board. Built as `candidate-20261210-0120`, SDK `9e7a9181`.
+
+| Fact | Evidence |
+| --- | --- |
+| Stock's dispatch site loads `0x860c6adc` and calls `0x8d5974e0(controller, track, pressure, source)`; source 0 is the strip | dis `0x8d5b27e6`..`0x8d5b27f6` |
+| The unit now calls that entry itself, with the track from `selected_track()` and the ramp's share of the range as pressure | `bend_latch.cpp` `apply()` |
+| Pressure is in the strip's unit: the machine API's full deflection is 8191 (`morph_pad.hpp` clamps to it), so the 200-cent range maps to 8191 | `apply()`, `kFullPressure` |
+| Nothing is sent before the first bend, so boot leaves stock alone; a change goes at most 50 a second, a held value is re-sent every 100 ms, and the return sends 0 | `apply()` |
+| The audio-side scale is now a no-op: stock bends the voice before the machine renders it, so scaling again would bend twice | `bend_pitch.cpp` `sdk_bend_pitch_scale` |
+| Host tests pass: the latch still takes 53/54 only while set, and the contact is `(0x860c6adc, selected track, -245, 0)` at 6 cents of 200, `-8191` at the full range, a single `0` on the way back | `tests/fixtures/bend_latch_service.cpp`, `bend_pitch_service.cpp` |
+
+Open: whether stock's contact moves a **machine** engine's voices (the owner says the strip
+bends every engine). The state file now records the session's extremes of the cents and of
+the pressure sent, for a read after the bend is released.
