@@ -35,19 +35,79 @@ below 56 except 26..49. So `54` (`+`) and `53` (`-`) are legal chord keys.
   `86bd027c` (`docs/abi-1.2.1.md:939-946`). Words 0..7 are the engine's controls,
   8..15 the amp envelope (`8d4d7680`, `docs/abi-1.2.1.md:746`); the rest are
   stock's own track parameters.
-- One live word is written by `8d5acea8(project, track, index, value)`, which also
-  publishes it to the audio side. The SDK's own binding is `stock::set_parameter`
-  at `0x8d5acf28` (`sdk/platform/opxy-1.2.1/stock.hpp:97`).
+- **Two stock setters, two jobs** (both verified in the 1.2.1 image):
+  - `8d5acea8(project, track, index, value)` is the **live** set: it forms
+    `0x4080 + track*0xe8 + index*4` and stores the value there, then calls
+    `8d5acd9c` to publish it to the audio side. It changes no stored value, so it
+    records no parameter lock.
+  - `8d5acf28(project, track, index, value)` is stock's **base** set: it calls
+    `8d58781c` (the track's engine) and writes the stored project value as well as
+    the live one, then publishes. While stock records, this is the path that
+    records a lock. The SDK binds this one as `stock::set_parameter`
+    (`sdk/platform/opxy-1.2.1/stock.hpp:97`) because a machine's edit is meant to
+    be kept; SDK code that must not lock calls `8d5acea8` directly.
 - Stock's bend is modulation, not a single word: `tooling/default_preset.json` has
   `"bendrange": 8191` and `"modulation": {"pitchbend": {"amount": 16384,
   "target": 0}}` beside the engine's other saved fields.
 - Shift's state is stock's `0x8d51f184` (`stock::shift_held`, `stock.hpp:101`).
+  In the image it is a leaf that reads one byte at `0x0803be1c`.
+
 - Held notes: per-track 128-pitch map `86bda258`, read `8d5b7d10`, set `8d5b7d54`,
   clear `8d5b7d2c` (`sdk/platform/opxy-1.2.1/note_activity.cpp`, `docs/abi-1.2.1.md:736-741`).
 - Stock already retunes held notes every tick for the Brain: `8d58c474` calls
   `8d58c250(track, pitch, flags)` and sends the result through the audio board as
   message `0xc3` (`docs/abi-1.2.1.md:1129-1137`). A bend that retunes through the
   same message would follow sequenced notes too.
+
+## Findings from the stock 1.2.1 image (9 Dec 2026)
+
+Tool: `tools/stock_image.py` reads the image named by the recipe's `stock_os`,
+unpacks the loader blocks, and dumps bytes, strings or code at an address. The
+image's application window is `0x8c000000`..`0x8dffffff`; 1,861,260 stored bytes
+cover it.
+
+### The bend parameter words: 46 and 47
+
+Stock names its own track words from index 42. The function at `0x8d568ea8`
+takes a word index, compares it with `42`, returns an empty string below that,
+and otherwise indexes the pointer table at `0x8406e640` with `index - 42`. The
+16 entries, read from the image, are:
+
+| Word | Name | Word | Name |
+| --- | --- | --- | --- |
+| 42 | modwheel target | 50 | tuning |
+| 43 | modwheel amount | 51 | width |
+| 44 | aftertouch target | 52 | transpose |
+| 45 | aftertouch amount | 53 | tuning root |
+| **46** | **pitchbend target** | 54 | high pass |
+| **47** | **pitchbend amount** | 55 | velocity target |
+| 48 | velocity sens | 56 | velocity amount |
+| 49 | portamento type | 57 | detune |
+
+So the pitch bend of a track is the modulation pair **word 46 (target) and word
+47 (amount)**, and both are ordinary live track words: written by `8d5acea8` and
+saved per pattern at `+0x3864`. `bendrange` is not one of the 58 words; it is a
+preset field elsewhere, which fits the SDK's own preset template
+(`tooling/default_preset.json`).
+
+### The lever is a calibrated stick, not a key
+
+Strings in the image name its calibration page: `pitchbend.svg` (`0x84057f38`),
+`fader1`, `fader2`, `stick`, `leftmax`, `rightmax`, `editor`, `calibrate`,
+`press left`, `press right`, `calibrating..`, `l: %d`, `r: %d`
+(`0x84057f30`..`0x84057fe0`). The page's constructor at `0x8d54d584` reads its
+rows through `8d520308` and the live values through `[P4 + 0x20]`, where `P4`
+is `0x84eb5a60`. The calibration range and the two halves of the stick are what
+that page stores, so the lever is a two-part analog control with its own
+calibration record, and stock reads its live value from a controller object.
+
+### Still open
+
+The live value the stick feeds into modulation, and the code that turns it into
+a bend, are not located yet. That value decides both remaining questions: how to
+write a bend of our own, and how to silence the rocker while ours is active. The
+next search starts from the stick's controller object (`0x84eb5a60`, its value
+at `+0x20`) and from the modulation path that reads word 47.
 
 ## The unknown that decides the design
 
