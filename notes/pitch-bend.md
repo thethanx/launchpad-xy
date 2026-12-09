@@ -155,7 +155,7 @@ The per-block path is stock's synth voice render method:
 | The three readers of the scale table are at note-start time (`8d5be98a`, `8d5c0a7e`) and in a copy (`8d5c0aa6`), so they are not the bend path | dis each |
 
 So a sounding voice takes a pitch change every block in `8d518820`, and the value
-it acts on is smoothed a tenth of the way per block. Two ways to put the
+it acts on is smoothed a fifth of the way per block. Two ways to put the
 extension's cents in:
 
 1. **Add to the pitch target before the smoothing** (one add a block). Cheapest,
