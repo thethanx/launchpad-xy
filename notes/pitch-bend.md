@@ -388,10 +388,35 @@ Checked on 2026-12-09. Two things stand in the way.
 | `python sdk.py device list` (`open-xy`) | `FAIL: Expected one OP-XY in file-transfer mode, found none` |
 | Any way to read a word of the device's RAM | None over MTP, which moves files only. The device's diagnostic channel is USB MIDI (`tools/benchmark.py`, which needs `python -m pip install python-rtmidi`), and the firmware answers only the requests its own build carries (`docs/profiling.md`) |
 
-So the read takes three steps, and the second is a write to the device that needs the
-owner's explicit yes: a build with a small unit that sends the project's words on a
-MIDI request, installed with `sdk.py device push`, then a capture with a default
-preset loaded.
+So the read takes a build, an install and a log read. **The probe is written**
+(2026-12-09): `sdk/platform/opxy-1.2.1/bend_probe.cpp`, linked with `bend_keys` and
+called once per boot from `bend::tick` as soon as the project is loaded. It writes the
+project pointer, the 64 words below the track block and each of the eight tracks' 58
+words to the device's own log: ten words of eight hex digits to a line, tagged
+`bend_probe`, through `0x8c042efc` (the logger `usb_host.cpp` already uses, level 3).
+`docs/build.md` puts the device's log in `logs/`, and `usb_host.cpp` calls it the file
+the logger starts at each boot; neither has been read here.
+
+How to read it:
+
+1. Build a package that selects the extension, install it, and boot.
+2. On the device, set `engine.bendrange` on the track to a value used nowhere else in
+   the project, set `highpass` to a second one, and save.
+3. Pull `logs/` (`python sdk.py device pull <folder>`), take the `bend_probe` lines, and
+   find those two values. The word between them is the bend range's, and the word after
+   it is `highpass`.
+4. Delete `bend_probe.cpp` and its call in `bend::tick` when the word is known: it is a
+   diagnostic, not part of the feature.
+
+Checked here: `bend_latch.cpp`, `bend_probe.cpp` and `bend_pitch.cpp` compile for the
+device with the SDK's own flags (`-Wall -Werror`, `-mcpu=bf707`, `-S` then `bfin-elf-as`),
+and both host fixtures still pass. **Not run:** no package is built and nothing is
+installed. A plain `bfin-elf-g++ -c` fails on this Mac: the toolchain's `g++` looks for a
+bare `as`, so GCC's output reaches Apple's assembler. The SDK's own path never does that,
+because it compiles to assembly and assembles with the toolchain's `bfin-elf-as`.
+
+Two of the recipe's machines (Macro Osc and Timestretch) still cannot build on this Mac
+(`workflow.md`), so a probe package here either leaves them out or is built on Windows.
 
 One fact to lean on, from the preset file and **not** from memory:
 `tooling/default_preset.json` puts `highpass` (default 0) directly after
