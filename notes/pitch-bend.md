@@ -320,6 +320,51 @@ each motion callback, exactly as `monitor_input` is renewed.
   because word 47 is set to 0 while the extension owns the bend. That is the
   trade the owner asked for.
 
+## Tracing the strip itself (9 Dec 2026, continued)
+
+The owner asked to trace how the strip works and where its values are stored. This
+round found two new fixed points and no storage address.
+
+### Found: the strip's own settings page is a prefs subscreen
+
+`pitchbend` at `0x84058064` sits in one string run with `back`, `page%i`,
+`cursor`, `usb clear`, `pitchbend`, `calibrate`, `prefs.svg`, and with two
+assertion strings that name their source: `../src/gui/screens/prefs/prefs_screen.cpp:95
+i >= 0` and `:96 i < subscreens.size()` (`0x84058030`..`0x84058110`, read as
+bytes). So the pitch-bend calibration found earlier is one of the **prefs
+subscreens**, and the page is entered through the settings menu, not a track page.
+
+### Found: a debug line that prints a pitch bend number
+
+`pitch bend` at `0x8400b0d4` (with the format `%d` at `0x8400b0e0`, beside
+`distraction: %s`) is referenced from three sites: `0x8c08ceaa`, `0x8c08cee6` and
+`0x8c08cf4a`. They sit inside one routine that draws text with float arguments
+(`100.0`, `224.0`, `5.0` as float bits) - a diagnostic frame. That routine
+receives the bend value as an argument, so **its caller reads the live value**.
+That caller is the next concrete place to look.
+
+### Checked and empty
+
+- No code or data points at `pitchbend` (`0x84058064`): a search of every stored
+  payload for that pointer finds nothing, so the prefs list is built by index or
+  by a factory table, not by name pointers.
+- The strip has no queued key number: it is absent from everything the
+  `queued_control` event can deliver, and `keys` in `opxy/extension.hpp` names no
+  such control.
+- `0xa9` (`0x8d5ad078`) and `0xb8` (`0x8d5b6d5c`) are table writes, not the strip.
+
+### Best explanation that fits all evidence
+
+The strip is a **modulation source**, not a parameter and not a key. Its value is
+scaled by word 47 (`pitchbend amount`) and routed to a destination by word 46
+(`pitchbend target`); stock applies the result to the sounding voices, which is
+why the pad bends smoothly while a retune through `0xc3` cannot. No address for
+the source value itself has been found; the debug line above is the first place
+that provably holds it.
+
+This stays a hypothesis until that caller is read, and the hunt is stopped for
+now by the owner's instruction.
+
 ## Can Shift `+`/`-` move the strip's own value? (9 Dec 2026)
 
 Short answer: **not with anything found so far, and not its bend range either.**
