@@ -262,7 +262,7 @@ used.
 
 | | What it does | What it needs | Risk |
 | --- | --- | --- | --- |
-| **A. Silence word 47, retune held notes** | While the extension owns the bend, the pad is off and the bend is a pitch offset on the track's sounding notes | Write word 47 live (`8d5acea8`), restore it after; send `0xc3` (`8d4dc534`) for each sounding note each tick | The retune path is the one stock uses for its own remap, so it is known to work on held and sequenced notes. The offset must be re-sent while the bend moves |
+| **A. Silence word 47, retune held notes** | While the extension owns the bend, the pad is off and the bend is a pitch offset on the track's sounding notes | Write word 47 live (`8d5acea8`), restore it after; send `0xc3` (`8d4dc534`) for each sounding note each tick | The retune path is the one stock uses for its own remap, so it is known to work on held and sequenced notes. The offset must be re-sent while the bend moves. **Steps: not acceptable**; see "Making the bend smooth", route A2 |
 | **B. Silence word 47 only** | The pad is off, but the extension has no bend to put in its place | The same two live writes | Not a feature by itself. It leaves the user with a dead pad |
 | **C. Wait for the pad's live value** | The extension writes the value the pad feeds, so one write replaces both the pad and the bend | An address nobody has found: the record `0x84eb59e8` has no reader, and the value later proved to be a sensor field recomputed every update | **Closed** (see the Recheck below): there is no stable value to write |
 
@@ -307,6 +307,102 @@ pad is dead.
 
 Nothing else in A moves: the retune through `0xc3` is still the only bend this
 note has verified, and it is still whole semitones only.
+
+## Making the bend smooth (9 Dec 2026)
+
+Whole semitones are not good enough. This round found where fine pitch lives, and
+the shape a smooth bend must take.
+
+### Stock's pitch is already fine: it is in cents
+
+| Evidence | Detail |
+| --- | --- |
+| The note pitch routine `8d5c09d6` | Loads `1200.0` and `100.0` and converts both to fixed point through `8d5bf5ec` (`0x8d5c09d6`..`0x8d5c0a34`), so it works in cents with hundredths |
+| The per-track pitch table `0x86bdd830` | Eight tracks, 52 bytes each (`0x1a0` bytes), holding **16.16 fixed point cents in -1200..+1200**. The SDK's own simulator harness fills it with exactly that range and calls it "the per-track tuning words" (`tests/fixtures/pitch_constants_sim/harness.cpp:63`) |
+| The note table `0x86bdd9b0` | 128 entries, rebuilt by the loop at `0x8d5c0b1c` from the tuning root and scale |
+| The preset's own bend fields | `bendrange` 8191 and `pitchbend.amount` 16384 (`tooling/default_preset.json`) |
+
+### Where the fine value lives, and why that decides the design
+
+A scan of every 32-bit immediate in the whole image finds the table `0x86bdd830`
+in **only three places, all in the audio code**: `0x8d5be98a`, `0x8d5c0a7e`,
+`0x8d5c0aa6`. No GUI-side code touches it.
+
+So the fine pitch belongs to the audio core. The GUI side can reach the audio core
+only by message, and the messages it can compose are bytes: `0xc3` (whole
+semitones) and `0x83` (the strip's own 7-bit reading, which stock posts itself).
+
+### Found: the fine path stock already uses, message `0xC1`
+
+Stock does not bend with `0xc3`. It has a second, fine-grained channel:
+
+| Step | Address | What it is |
+| --- | --- | --- |
+| Sender | `0x8d4dca04` | A GUI-side sender that copies two bytes (`B[SP+0x1c] = R0`, `B[SP+0x1d] = R1`) and one 32-bit word (`R2`) into a packet, then sends it with id `0xc1` (`0x8d4dca30`). It has no direct `CALL` site, so a table reaches it |
+| Receiver | `0x8d5b1678` | The audio-side dispatcher: it reads the id byte `B[P5]`, compares it with `0x31` and `0x83`, then indexes the table at `0x840ab554` with `id - 0xa1` for ids up to `0xc5` |
+| Case | index 32 → `0x840ab5d4` → `0x8d5b1b98` | Reads `B[P5+0x2]` (track), `B[P5+0x3]` (index), `[P5+0x4]` (**32-bit value**) and calls the setter |
+| Setter | `0x8d5be970` | Stores the word at **`0x86bdd830 + track*48 + index*4`** and marks the track's note table dirty |
+
+So the payload is `(track, index, value)` and the value is **16.16 fixed point
+cents**, one of twelve words per track. That is the fine channel: a continuous
+pitch offset per track, published by the GUI and applied where stock forms a
+note's pitch (`0x8d5be98a`, `0x8d5c0a7e`, `0x8d5c0aa6` all read that table).
+
+This explains the question the note could not answer before: `0xc3` is whole
+semitones because it is the *note* channel, and stock's pad is smooth because the
+pad's reading goes into this *cent* channel instead.
+
+### The route that gives a smooth bend: A3
+
+Hook the GUI side, where this value is computed, and put our bend in its place:
+
+1. **Find the GUI function that fills the `0xc1` payload** and the index it uses
+   for pitch bend. The sender `0x8d4dca04` has no direct caller, so this comes
+   from whoever builds the modulation words each controller update.
+2. **Hook that function** through the ABI's existing pattern, as `track_control`
+   hooks `8c0baade` and others. The hook replaces the bend word with the
+   extension's value in 16.16 cents, or adds the extension's offset to it while
+   it is nonzero. Stock still does the sending, so there is no race and no queue.
+3. **Silence the pad as A already does** while the extension owns the bend: write
+   word 47 = 0 and restore it on release.
+4. **Read Shift and `+`/`-` in the motion callback**, as already designed, and keep
+   the bend in the extension's own state.
+
+This is cheaper than the retune loop of A and than any audio-side patch: one GUI
+hook, one word substituted, no per-note walk, and the resolution is hundredths of
+a cent.
+
+### Fallback: A2, one add on the audio side
+
+If the GUI function cannot be hooked cleanly, the same result comes from the
+audio side: reserve eight words (16.16 cents) in DDR, add `bend[track]` where the
+track's pitch is formed, and write them from the motion callback. It costs a
+stock-code patch with its stock bytes and a verified result, which is the pattern
+`pitch_constants` and `sample_voice` already use.
+
+### What it replaces, and what stays
+
+| Option | Verdict |
+| --- | --- |
+| `0xc3` retune per note (route A) | **Not acceptable as the bend**: whole semitones, and it has to walk every sounding note each tick |
+| Portamento glide between semitone steps | Rejected: the steps are still semitone jumps, and glide adds lag that the gesture does not have |
+| Posting our own `0x83` payload | Rejected earlier and still: stock posts `0x83` every controller update, so the two writers race |
+| Overlaying one of the 58 live words (track control, SDK 1.9) | **Promising and free of SDK change**, but no word is proven to be a fine pitch the audio side applies to held notes. Worth one test, not a plan |
+
+`0xc3` stays only as the fallback for a build without the native patch, where a
+stepped bend is better than none.
+
+### Still open before the patch can be written
+
+1. **Which of the twelve indices is pitch bend**, and what the other eleven are.
+2. **Which GUI function builds the `0xc1` payload**, since that is what A3 hooks.
+3. How an already sounding voice takes a change in that word: the three readers
+   are at note-start time and in a table copy, so the per-block application is
+   still to be read.
+
+One device test would answer all three quickly: hold a note, touch the pad, and
+watch which of the twelve words changes. That needs the owner's instruction, so
+none of this is verified on a device.
 
 ### Recommendation: A
 
