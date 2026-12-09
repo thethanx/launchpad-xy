@@ -207,6 +207,10 @@ The rules as written:
 4. **Nothing else changes.** Any other key, and 53/54 while the latch is off, go on
    to `control_router.route` exactly as before. The unit is linked with the
    extensions service, so it is in every build with a key owner.
+5. **The latch holds no pitch.** It changes the keys' job and nothing else. The bend
+   is momentary: `bend::held(key)` says whether a taken key is down now, and the
+   release is what returns the pitch. There is no latched bend value anywhere in
+   the unit.
 
 What was checked, and how:
 
@@ -220,8 +224,10 @@ What was checked, and how:
 - The SDK's Python checks need Python 3.10 or later; this Mac has 3.9.6, so
   `native.py` was only parsed, not imported.
 
-Not done, and part of the same feature: the take currently only counts presses
-(`bend::presses`), and nothing reads them yet. The bend itself is part 2.
+Not done, and part of the same feature: the take reports only whether a taken key
+is held (`bend::held`), and nothing bends yet. The bend itself is part 2, and it
+reads that state each block so the pitch follows the key and returns to 0 on
+release.
 
 ## The plan
 
@@ -235,8 +241,11 @@ Three parts. The first two are verified; the third has one unread unit.
    `8d5acea8`. Keep it 0 while the bend is held, because the pad republishes every
    controller update. Restore the saved value on release, track change, project
    change, and when the extension stops.
-2. **Bend in cents.** Reserve eight DDR words, one a track, in 16.16 fixed point,
-   and write them from the motion callback once per controller update. The insert
+2. **Bend in cents, momentarily.** Reserve eight DDR words, one a track, in 16.16
+   fixed point, and write them from the motion callback once per controller update.
+   The value rises while `bend::held` is true for - or + and returns to 0 when it
+   becomes false, so no pitch is ever locked in. Only the latch decides what the two
+   keys do. The insert
    is one add at `0x8d518130`, where the note's tuning joins the pitch the render
    converts, and that path serves a held note and a new one. The add is one a block
    a voice, but its unit is not yet proven, so scaling the 64 values at
