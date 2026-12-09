@@ -127,10 +127,17 @@ scale, and the `0xc1` index is the degree. **No index carries pitch bend.**
 
 ## The mode switch: double-tap Shift
 
-Requested: Shift + `+`/`-` should keep stock's octave/transpose change as it is
-today, and a **double tap of Shift** should switch those two keys to pitch bend.
-`-`/`+` alone change the track's octave, which `lowest_key` follows
-(`docs/api.md:2449-2450`).
+Stock's behaviour, as the owner describes it on the device: `+`/`-` transpose the
+**keyboard** up and down an octave, and **Shift + `+`/`-` transpose the recorded
+track** up and down an octave. The SDK docs say the same of the unmodified keys in
+other words: "the -/+ keys alone keep changing the track's octave" and `lowest_key`
+follows it (`docs/api.md:2449-2450`). So the two keys have two stock jobs, and the
+Shift form of the second one is not in the docs; the owner's reading is the record.
+
+Requested: both stock jobs stay the default, and a **quick double tap of Shift**
+switches `+`/`-` to a temporary **pitch bend**: held, they ramp the pitch of the
+sounding notes in cents, up to the pitch bend value the track is assigned, and they
+return to the drawn pitch when let go.
 
 ### What the SDK and stock give us (verified)
 
@@ -211,6 +218,11 @@ The rules as written:
    is momentary: `bend::held(key)` says whether a taken key is down now, and the
    release is what returns the pitch. There is no latched bend value anywhere in
    the unit.
+6. **The bend ramps in cents.** `bend::cents()` moves at 600 cents a second while a
+   taken key is held, stops at the range, and glides back to 0 when no key is down.
+   The range and the speed are stand-ins: the assigned pitch bend value is not yet
+   located (see [Open questions](#open-questions)), so part 0 uses 200 cents, and
+   part 2 replaces both with the track's value and the block's own ramp.
 
 What was checked, and how:
 
@@ -218,16 +230,18 @@ What was checked, and how:
   `extension_stock.cpp` parses with the two new calls, both with the host compiler.
 - `bend_latch_service.cpp` builds and passes: taps too far apart do not latch; two
   taps do; a repeat and the release are taken; a hold does not complete a pair; a
-  taken press keeps its release when the latch clears; other keys are never taken.
+  taken press keeps its release when the latch clears; other keys are never taken;
+  holding `-` bends 6 cents in 10 ms and stops at -200; the release glides back to
+  0 with the latch still on; `+` bends the other way; nothing bends while the latch
+  is off.
 - The device compiler on this Mac fails on any unit (it hands host assembly to the
   Blackfin assembler), so **this code has not been compiled for the OP-XY**.
 - The SDK's Python checks need Python 3.10 or later; this Mac has 3.9.6, so
   `native.py` was only parsed, not imported.
 
-Not done, and part of the same feature: the take reports only whether a taken key
-is held (`bend::held`), and nothing bends yet. The bend itself is part 2, and it
-reads that state each block so the pitch follows the key and returns to 0 on
-release.
+Not connected yet, and part of the same feature: `bend::cents()` is computed but
+no audio code reads it. Part 2 turns it into the per-voice pitch change and replaces
+the stand-in range with the track's assigned pitch bend value.
 
 ## The plan
 
@@ -440,17 +454,23 @@ related to it. It is recorded here as an open lead, not as a fact.
 ## Open questions
 
 1. **The double-tap window and the controller-update rate.** Not measured here.
-   `0x8c0baaf0` runs once a GUI loop; 300 ms must be a whole number of those.
-2. **The unit of the add at `0x8d518130`.** The site is found and shared by start
+   `0x8c0baaf0` runs once a GUI loop; 300 ms must be a whole number of those. The
+   same rate sets how coarsely the 600 cents a second ramp lands.
+2. **Which word holds the assigned pitch bend value.** The preset has `bendrange`
+   8191 (`tooling/default_preset.json:3`) and `modulation.pitchbend` amount 16384,
+   and the note's word map names 46 pitchbend target and 47 pitchbend amount. None
+   of these is verified as the range in cents or semitones the keys should reach.
+   Until it is, part 0's 200 cents is a stand-in.
+3. **The unit of the add at `0x8d518130`.** The site is found and shared by start
    and render, and no code in the image fills its table. A device or simulator read
    of `0x84eab118` at two pitches is the cheapest way to get the unit.
-3. **The role of `0x84eab39c`.** It has 59 references, two in the GUI code, and
+4. **The role of `0x84eab39c`.** It has 59 references, two in the GUI code, and
    sits `0x284` above that table. It may be the structure that feeds it.
-4. **Where stock applies the pad's bend.** Now that the per-block site is known,
+5. **Where stock applies the pad's bend.** Now that the per-block site is known,
    this is a narrower question: does the pad's value change one of those fields,
    or does it reach the increments another way? An answer may show a better insert
    point than option 1 above.
-5. **Shift as a claim key or a held bit.** Drafted for the maintainers in
+6. **Shift as a claim key or a held bit.** Drafted for the maintainers in
    [`../questions/shift-claim.md`](../questions/shift-claim.md). The answer decides
    whether the gesture needs one SDK change or two, and whether Route 1 (our own
    patch) is temporary or permanent.
