@@ -472,7 +472,11 @@ each motion callback, exactly as `monitor_input` is renewed.
 1. **A claim** in `profiles/extensions.json`: `shift_pitch_bend`, its `key` the
    Shift control, `chords: [54, 53]`. This also needs the deferral rule widened:
    today Shift keeps stock dispatch (`docs/extensions.md`, Claims and actions).
-   That is the one change a maintainer must agree to.
+   That is the one change a maintainer must agree to. The question is drafted in
+   [`../questions/shift-claim.md`](../questions/shift-claim.md): Shape A is the
+   Shift claim, B exposes the held bit only, C is an event action. Shape B or C
+   would ship without any deferral, so the answer decides whether this is one
+   SDK change or two.
 2. **An event action** `pitch_bend`, declared `event: "motion"`,
    `exclusive: true`, with no `requires` (like `monitor_input`): one owner per
    build, and only a `motion` subscriber may ask for it.
