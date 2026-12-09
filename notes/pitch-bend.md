@@ -101,13 +101,71 @@ is `0x84eb5a60`. The calibration range and the two halves of the stick are what
 that page stores, so the lever is a two-part analog control with its own
 calibration record, and stock reads its live value from a controller object.
 
+## Second search (9 Dec 2026)
+
+Method: every address below came from a 32-bit immediate in the disassembly
+(`P4=-2064948768`, then mapped back to `0x84eb5a60`), from a string found with
+`tools/stock_image.py strings`, or from a `CALL`/`RTS` boundary read at the
+address. Nothing here is taken from an older note.
+
+### Correction: `0x84eb5a60` is a screen object, not the stick's value
+
+- Verified: the calibration page's builder loads `P4 = -2064948768` =
+  `0x84eb5a60` at `0x8d54d5ae` and passes `[P4 + 0x20]` to the row lookup
+  `0x8d520308`.
+- Verified: `0x8d520308(object, a, b)` reads `[object + 0x8]` and calls
+  `0x8d5f10cc`, so it finds a row inside a widget. The operand is a child
+  object, not a live value.
+- Verified: `0x8d54819c` reads one byte at `0x84eb5a60` and returns booleans for
+  control codes `0x43`, `0x2a` and `0x51`. It has no direct `CALL` site in the
+  image (0 hits over 1,861,260 disassembled bytes), so it is reached as a screen
+  callback through a pointer, not called as a value reader.
+
+So `0x84eb5a60` belongs to the calibration page's own widget tree. The earlier
+sentence in this note that called it "the controller object" and said the page
+reads the lever's live value from it was wrong.
+
+### The calibration record and its page
+
+- `0x84eb59e8` is the stick's calibration record. Its initialiser at
+  `0x8d548150` (a leaf with no calls) writes `+0x4 = 1024`, `+0x8 = 2048`,
+  `+0xc = 512`, `+0x10 = 3216`, `+0x14 = 6432`, `+0x18 = 1608` and
+  `+0x1c = 166886` (`0x28c26`), and zeroes `+0x0` and `+0x20`. The six numbers
+  read as two halves of three points each, and the page's strings name the halves
+  `fader1` and `fader2`.
+- The page's state functions are `0x8d547fe0` and `0x8d548088`; they read and
+  write `0x84eb5a0c`..`0x84eb5a40` and take their page definition from
+  `0x84057858`, in the same data run as `pitchbend.svg`, `stick`, `leftmax`,
+  `rightmax`, `press left`, `press right` and `l: %d`/`r: %d`.
+- `0x8d548088` is called once, from `0x8d523d3c`, inside the big per-tick
+  dispatcher at `0x8d523d10` that also calls `0x8d548d5c` and `0x8d548a54`.
+  So this cluster is updated every GUI tick, and the stick is a control that
+  stock reads continuously.
+
+### What the GUI sends to the audio board
+
+The sender functions are consecutive and build one packet each:
+
+| Sender | Message |
+| --- | --- |
+| `0x8d4dc490` | `0x98`, a 32-byte packet |
+| `0x8d4dc4f0` | `0x99`, a 28-byte packet |
+| `0x8d4dc534` | `0xc3`, the note pitch update that `docs/abi-1.2.1.md:1129-1137` describes |
+| `0x8d4dc584` | `0xa7` |
+| `0x8d4dc674` | `0xb7` |
+| `0x8d4dc6a8` | `0xc9` |
+
+One of these carries a bend. `0xc3` is the documented retune of one held note,
+so it is not the bend: a bend moves the whole track at once.
+
 ### Still open
 
-The live value the stick feeds into modulation, and the code that turns it into
-a bend, are not located yet. That value decides both remaining questions: how to
-write a bend of our own, and how to silence the rocker while ours is active. The
-next search starts from the stick's controller object (`0x84eb5a60`, its value
-at `+0x20`) and from the modulation path that reads word 47.
+The live value the stick feeds into modulation is still not found, and neither is
+the message that carries it. The next step is to find the callers of the
+single-value senders (`0xa7`, `0xb7`, `0xc9`) and of `0x8d548a54` /
+`0x8d548d5c`: the caller that also reads the calibration record `0x84eb59e8` is
+the stick's own path. That value decides both remaining questions: how to write
+a bend of our own, and how to silence the rocker while ours is active.
 
 ## The unknown that decides the design
 
