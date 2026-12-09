@@ -272,6 +272,45 @@ Not connected yet, and part of the same feature: `bend::cents()` is computed but
 no audio code reads it. Part 2 turns it into the per-voice pitch change and replaces
 the stand-in range with the track's assigned pitch bend value.
 
+## Part 2 as written
+
+Status: written, host-tested, **not built, not on a device**. The bend now reaches
+every sounding synth voice. Worktree `open-xy-personal/worktrees/pitch-bend`.
+
+| Piece | Where |
+| --- | --- |
+| Site | `0x8d518bd2`, the render's **only** exit: `RTS; NOP; NOP`, 6 bytes `100000000000`. Profile record: `kind hook`, `length 6`, `before 100000000000`, `symbol sdk_bend_pitch_exit`, `call true`, `service extensions`, `file_offset 0x14fe2e` | `profiles/opxy-1.2.1.json`; bytes read from the image; offset from the loader block at `0x8d4d0380` |
+| Trampoline | `sdk/platform/opxy-1.2.1/bend_pitch_hooks.s`: `CALL sdk_bend_pitch_scale; SP += 4; RTS;`. The hook's call pushed a return address, so dropping it returns to the render's own caller instead of to the byte after the site | assembled with `bfin-elf-as -mcpu=bf707` |
+| Scaling | `bend_pitch.cpp`: the 64 words at `0x11902c00` times the factor, with `q31::multiply` and a saturating shift back | dis of the write loop; `stock.hpp:56` |
+| Factor | `2^(cents/1200)` in Q30 from 12-entry tables of whole semitones, linearly between them; clamped to +/-1100 cents (2.0 at 1200 would not fit Q30 signed) | `bend_pitch.cpp` |
+| The bend value | `bend::cents()` from part 0, so the ramp and the return are the latch unit's | `bend_latch.cpp` |
+
+The accuracy: the straight line between whole semitones is at most 0.04 % of the
+factor off the curve, about **one cent** at its worst, halfway between two semitones.
+For a bend that is inaudible, and it is stated rather than hidden.
+
+What is checked:
+
+- `bend_latch_service.cpp` and `bend_pitch_service.cpp` build with `-Wall -Werror`
+  and pass. The pitch test covers: exact whole semitones 0, +/-1, +/-2; the
+  interpolated halfway case; the clamp at +/-1100 and beyond; 0 cents leaving the
+  buffer untouched; a zero word untouched; +200 cents multiplying 1,048,576 by about
+  1.1225; -200 dividing it; and a full-scale word saturating instead of wrapping.
+- The trampoline assembles, and `CALL`/`SP += 4`/`RTS` are as written.
+- `bend_pitch.cpp` and the latch unit pass a syntax check against the real `stock.hpp`.
+
+What is **not** checked, and decides whether this works:
+
+1. **That the render's exit is the last write to the buffer.** If stock's caller or
+   the engine rewrites the 64 words after the render returns, the scale is lost or
+   applied to the wrong values. Not traced.
+2. **The stack shape at the exit.** The trampoline assumes the render was entered by
+   a call through its method table. If stock ever reaches that exit by a tail path,
+   `SP += 4` would return to the wrong place.
+3. **The range.** Still part 0's 200-cent stand-in, because the `engine.bendrange`
+   reader is not traced.
+4. **Anything on the device.** No build, no run.
+
 ## The plan
 
 Three parts. The first two are verified; the third has one unread unit.
