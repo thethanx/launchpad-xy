@@ -159,11 +159,11 @@ Both are recorded upstream in `../questions/shift-claim.md`, shapes A, B and C.
 
 | | Route 1: our own build capability | Route 2: an SDK change |
 | --- | --- | --- |
-| Intercept `+`/`-` | Chain our own code into the same `0x8c0b6184` span (`control_keys`): when the latch is on, take 53/54 like `player_buttons.cpp` does; when off, pass the event to stock unchanged | A claim that owns 53/54 on performance screens, or a documented "take" that an extension may use |
+| Intercept `+`/`-` | Our code goes **inside the SDK's own key unit**, not beside it. The span at `0x8c0b6184` is already replaced by the SDK's entry (`sdk_extensions_key_queue`, or `sdk_buttons_key_queue` when a player declares `shiftButtons`), and that entry calls the router `sdk_extensions_key`, which forwards to stock's dispatcher `8c0b5d58`. The take belongs in that router, before the forward: when the latch is on, take 53/54 like `player_buttons.cpp` does; when off, forward unchanged | A claim that owns 53/54 on performance screens, or a documented "take" that an extension may use |
 | Double tap | Poll `0x0803be1c` on the controller-update hook `0x8c0baaf0`; two presses with no other key between, within a window, toggle the latch | `keys::shift`, delivered as a queued control |
 | Ships without upstream | Yes, in this personal firmware | Only after an accepted PR |
-| Cost | Fixed bytes at one shared site; must chain with the existing `control_keys` patch, never replace it, and be re-checked on each OS update | None to us; the site stays stock's |
-| Risk | A build for 1.2.1 only. The site already has a 12-byte span in use | A deferral rule for Shift must be agreed with the maintainers |
+| Cost | No new fixed site: the 12 bytes at `0x8c0b6184` stay the SDK's. Work is a new key unit (or a branch in the router `sdk_extensions_key`) and its selection in the profile's `symbols` | None to us; the site stays stock's |
+| Risk | A build for 1.2.1 only, and the router is stock's own code path, so a change there must not delay the forward | A deferral rule for Shift must be agreed with the maintainers |
 
 **Recommendation: Route 1 for this firmware, and keep Route 2 as the upstream
 proposal.** Route 1 needs no permission and no key number, and the diversion shape
@@ -172,8 +172,10 @@ is already proven by `player_buttons.cpp`. Route 2 is the right long-term home, 
 
 What Route 1 still must settle before code:
 
-1. **Which bytes the latch branch may use.** The span is 12 bytes and already holds
-   the SDK's entry; the branch can live in our own unit, but the entry must call it.
+1. **Where in the router the take goes.** The 12-byte site stays as the SDK has it.
+   The take is a new branch in `sdk_extensions_key` (`extension_stock.cpp:217-220`)
+   before `control_router.route` forwards to stock `8c0b5d58`, or a new unit that the
+   profile's `symbols` selects. It needs a build selection, not new bytes at the site.
 2. **The double-tap window.** A controller update is one per GUI loop; a 300 ms
    window needs that loop's rate. Not measured here.
 3. **What "bend mode" shows.** The OP-XY has no spare screen; the cheapest signal is
@@ -185,8 +187,9 @@ What Route 1 still must settle before code:
 Three parts. The first two are verified; the third has one unread unit.
 
 0. **The mode switch.** A latch byte in DDR, toggled by a Shift double tap counted
-   on the controller-update hook, and a branch at the shared key site that takes
-   53/54 while the latch is set. See [The mode switch](#the-mode-switch-double-tap-shift).
+   on the controller-update hook, and a take of 53/54 in the SDK's key unit while the
+   latch is set. The key site's 12 bytes stay the SDK's; our code sits in the router
+   that the SDK's entry calls. See [The mode switch](#the-mode-switch-double-tap-shift).
 1. **Silence the pad.** On the first nonzero bend, save word 47 and write 0 with
    `8d5acea8`. Keep it 0 while the bend is held, because the pad republishes every
    controller update. Restore the saved value on release, track change, project
