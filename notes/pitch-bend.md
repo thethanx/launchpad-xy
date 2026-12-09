@@ -294,6 +294,33 @@ take then does nothing. The render hook still runs, but `cents()` stays 0. Remov
 that limit needs the key site's symbol to be selectable by `bend_keys` too, as
 `control_keys` selects between `sdk_buttons_key_queue` and `sdk_extensions_key_queue`.
 
+### The increments buffer is read by the render, not written
+
+This decides where a bend can go, and it corrects an earlier reading of the render.
+
+| Fact | Evidence |
+| --- | --- |
+| Only **two** code sites in the whole image name `0x11902c00`: `0x8d518a32` (the voice render) and `0x8d51b434` (the drum renderer). No stored payload holds a pointer to it | scan of every immediate, and of every stored payload, for `0x11902c00` |
+| The render **reads** it: `R2 = 0x11902c00` → `[FP-0x28]` → `P1` → `I0 = P1` → `R3 = [I0 ++ M0]` with `M0 = 0x20`, i.e. 64 words read 32 bytes at a time | `0x8d518a32`..`0x8d518a5c` |
+| The render's `P5` is its **output** buffer, the call's third argument: `P5 = R2` at the entry, restored to `[FP-0x20]` before the sample loop | `0x8d518828`, `0x8d518a62` |
+| The loop's `[P5++] = R0` writes samples, not increments: the same slot is read back first, `R7 = R3 + R7 (S) || R3 = [P5]`, so it accumulates into the output | `0x8d518b78`, `0x8d518b88` |
+| The only writer found is the **drum** renderer: `[P1++] = R2` with `R2 = R1 >>> 0x10` | `0x8d51b434`..`0x8d51b448` |
+
+**Answers to the two questions:**
+
+1. **Does anything rewrite the 64 increments after `8d518820` returns?** Nothing
+   can, by that address: the render never writes the buffer, it consumes it, and the
+   only other site that names the address is the drum path. So the exit is the wrong
+   end for a bend: samples are already computed there. The scale has to run before
+   the render reads the buffer. **Who fills it for a synth voice is still not found**;
+   no code site and no stored pointer names the address for that path, so the writer
+   reaches it another way (a computed pointer, or a copy from a per-voice record).
+2. **Is that exit always reached by a call?** Yes. `0x8d518820` appears exactly once
+   in the image as stored data, at `0x84050a40` (its method-table entry), and in no
+   code; the function has `LINK 0x3c` and a single `RTS`. So stock reaches it through
+   the table, by a call, never by a jump. The trampoline's stack arithmetic was
+   therefore sound; it was simply at the wrong end of the function.
+
 ## Part 2 as written
 
 Status: written, host-tested, **not built, not on a device**. The bend now reaches
@@ -301,8 +328,8 @@ every sounding synth voice. Worktree `open-xy-personal/worktrees/pitch-bend`.
 
 | Piece | Where |
 | --- | --- |
-| Site | `0x8d518bd2`, the render's **only** exit: `RTS; NOP; NOP`, 6 bytes `100000000000`. Profile record: `kind hook`, `length 6`, `before 100000000000`, `symbol sdk_bend_pitch_exit`, `call true`, `service extensions`, `file_offset 0x14fe2e` | `profiles/opxy-1.2.1.json`; bytes read from the image; offset from the loader block at `0x8d4d0380` |
-| Trampoline | `sdk/platform/opxy-1.2.1/bend_pitch_hooks.s`: `CALL sdk_bend_pitch_scale; SP += 4; RTS;`. The hook's call pushed a return address, so dropping it returns to the render's own caller instead of to the byte after the site | assembled with `bfin-elf-as -mcpu=bf707` |
+| Site | `0x8d518820`, the render's **entry**: `LINK 0x3c`, 4 bytes `00e80f00`. Profile record: `kind hook`, `length 4`, `before 00e80f00`, `symbol sdk_bend_pitch_enter`, `call true`, `service bend_keys`, `file_offset 0x14fa7c` | `profiles/opxy-1.2.1.json`; bytes read from the image; offset from the loader block at `0x8d4d0380` |
+| Trampoline | `sdk/platform/opxy-1.2.1/bend_pitch_hooks.s`: `HOOK_SAVE`, `CALL sdk_bend_pitch_scale`, `HOOK_RESTORE`, then stock's own `LINK 0x3c` and `JUMP.L stock_voice_render_body` (`0x8d518824`, a `--defsym` in `tooling/native.py`). Saving and restoring keeps the call's arguments (voice, output buffer) and every other register as stock passed them | assembled with `bfin-elf-as -mcpu=bf707` |
 | Scaling | `bend_pitch.cpp`: the 64 words at `0x11902c00` times the factor, with `q31::multiply` and a saturating shift back | dis of the write loop; `stock.hpp:56` |
 | Factor | `2^(cents/1200)` in Q30 from 12-entry tables of whole semitones, linearly between them; clamped to +/-1100 cents (2.0 at 1200 would not fit Q30 signed) | `bend_pitch.cpp` |
 | The bend value | `bend::cents()` from part 0, so the ramp and the return are the latch unit's | `bend_latch.cpp` |
@@ -323,15 +350,13 @@ What is checked:
 
 What is **not** checked, and decides whether this works:
 
-1. **That the render's exit is the last write to the buffer.** If stock's caller or
-   the engine rewrites the 64 words after the render returns, the scale is lost or
-   applied to the wrong values. Not traced.
-2. **The stack shape at the exit.** The trampoline assumes the render was entered by
-   a call through its method table. If stock ever reaches that exit by a tail path,
-   `SP += 4` would return to the wrong place.
-3. **The range.** Still part 0's 200-cent stand-in, because the `engine.bendrange`
+1. **Who fills the buffer for a synth voice.** The scale runs at the render's entry,
+   so it lands before the read; but if stock copies its own increments into the buffer
+   *between* our scale and that read, the bend is overwritten. No writer was found, so
+   this cannot be closed statically yet.
+2. **The range.** Still part 0's 200-cent stand-in, because the `engine.bendrange`
    reader is not traced.
-4. **Anything on the device.** No build, no run.
+3. **Anything on the device.** No build, no run.
 
 ## The plan
 
@@ -369,7 +394,7 @@ The per-block path is stock's synth voice render method:
 | --- | --- |
 | Stock's synth voice render starts at `8d518820` (`LINK 0x3c`). It has no direct `CALL` site, so it is a method in stock's voice method table, which stock calls once per 64-sample block while a note sounds | dis `8d518820`; `docs/abi-1.2.1.md:642` |
 | It first moves a block of voice values a fifth of the way to their targets: `R3 = target - current`, `R3 = R3 * R7 (T)` with `R7 = 429496730` (`0x1999999A`, 0.2 in Q31 through the fractional multiply), `R2 = current + R3`, stored back | dis `8d518844`..`0x8d518872` |
-| It then computes the voice's 64 per-sample pitch increments into `0x11902c00` (`R2 = 294661120` at `0x8d518a32`), in eight groups of eight, clamping with `MIN(R3, 21474836)` | dis `0x8d518a32`..`0x8d518b18` |
+| It then **reads** the voice's 64 per-sample pitch increments from `0x11902c00` (`R2 = 294661120` at `0x8d518a32`, then `I0` and `R3 = [I0 ++ 0x20]`), and writes the block's samples to its output buffer, clamping with `MIN(R3, 21474836)` | dis `0x8d518a32`..`0x8d518b18`; see [The increments buffer](#the-increments-buffer-is-read-by-the-render-not-written) |
 | `0x11902c00` is the SDK's `kPitchIncrements`: "64 per-sample phase increments of the voice being rendered" | `sdk/platform/opxy-1.2.1/stock.hpp:56` |
 | The drum renderer uses the same buffer at `0x8d51b434`, and publishes it shifted right by 16 | dis `0x8d51b434`; `sdk/platform/opxy-1.2.1/drum_voice.cpp.in:275-278` |
 | The three readers of the scale table are at note-start time (`8d5be98a`, `8d5c0a7e`) and in a copy (`8d5c0aa6`), so they are not the bend path | dis each |
