@@ -2,6 +2,8 @@
 
 Status: SDK groundwork started. Worktree `open-xy-personal/worktrees/pitch-bend`
 (branch `pitch-bend`, from `origin/staging` 8f34babd). No SDK source changed yet.
+The address hunt is stopped. The decision is at [Decision](#decision-9-dec-2026),
+near the end of this note.
 
 ## The feature
 
@@ -253,35 +255,95 @@ live value is cheaper only if that value exists, and it has not been found.**
 The smallest confirmed path is to silence word 47 and bend by the same mechanism
 stock uses for a retune, which is the work still to design.
 
-## The unknown that decides the design
+## Decision (9 Dec 2026)
 
-Where the lever's position enters stock, and therefore both:
+Three ways to build the feature. Only addresses already verified in this note are
+used.
 
-1. how to write a bend of our own, and
-2. how to silence the rocker while ours is active.
+| | What it does | What it needs | Risk |
+| --- | --- | --- | --- |
+| **A. Silence word 47, retune held notes** | While the extension owns the bend, the pad is off and the bend is a pitch offset on the track's sounding notes | Write word 47 live (`8d5acea8`), restore it after; send `0xc3` (`8d4dc534`) for each sounding note each tick | The retune path is the one stock uses for its own remap, so it is known to work on held and sequenced notes. The offset must be re-sent while the bend moves |
+| **B. Silence word 47 only** | The pad is off, but the extension has no bend to put in its place | The same two live writes | Not a feature by itself. It leaves the user with a dead pad |
+| **C. Wait for the pad's live value** | The extension writes the value the pad feeds, so one write replaces both the pad and the bend | An address nobody has found: the record `0x84eb59e8` has no reader, and no traced message carries a bend | Could wait forever. There is no evidence in the image that the value is writable at all |
 
-Two candidate routes, in order of preference:
+### Recommendation: A
 
-- **A. Own the modulation source word.** If the rocker writes a live value the
-  modulation engine reads, the action writes that value each tick and sets
-  `modulation.pitchbend.amount` to 0 while owned, which silences the rocker
-  through stock's own path. Needs: the word indices of `bendrange` and
-  `modulation.pitchbend`, and the lever's state.
-- **B. Retune held notes.** Send a bend as a pitch offset through the audio
-  board's `0xc3` path, re-asserted each tick so sequenced notes follow. The rocker
-  still needs silencing, so this route also needs the lever's path.
+A is the only route that gives the behaviour the owner asked for with addresses
+this note has verified. It also makes "the pad is off" true in stock's own terms:
+word 47 is exactly the control the guide says turns the pitch bend's pitch
+modulation off. C would be smaller at the call site, but a feature cannot be
+built on an address that does not exist yet, and the search has stopped.
 
-Route A is smaller and cannot fight stock. Route B needs the same silencing work,
-so the lever search comes first either way. The third search below found that the
-calibration record has no reader, so the lever's value may not exist on this
-image at all; that has to be settled before either route can be chosen.
+One design point decides how A is written. The extension's callbacks do not tick:
+`queued_control` fires on a key event, once. A bend needs a value re-asserted
+while it moves, so the action belongs beside `monitor_input`, on the `motion`
+event, which stock calls once per controller update. The extension reads Shift
+and `+`/`-` in its claim, keeps the bend in its own state, and renews the bend in
+each motion callback, exactly as `monitor_input` is renewed.
+
+### What A needs in the SDK
+
+1. **A claim** in `profiles/extensions.json`: `shift_pitch_bend`, its `key` the
+   Shift control, `chords: [54, 53]`. This also needs the deferral rule widened:
+   today Shift keeps stock dispatch (`docs/extensions.md`, Claims and actions).
+   That is the one change a maintainer must agree to.
+2. **An event action** `pitch_bend`, declared `event: "motion"`,
+   `exclusive: true`, with no `requires` (like `monitor_input`): one owner per
+   build, and only a `motion` subscriber may ask for it.
+3. **`MotionActions`** gains one function, appended last, taking a signed bend in
+   the units stock's `0xc3` message uses, and returning a refusal when the track
+   is not an instrument track.
+4. **A bit** in `sdk/platform/extension_runtime.hpp` in registry order, and the
+   action's scope set to motion.
+5. **The adapter** in `sdk/platform/opxy-1.2.1/extension_stock.cpp`:
+   - on the first nonzero bend, save word 47 and write 0 to it live (`8d5acea8`),
+     so the pad stops adding pitch;
+   - each callback, walk the project's note records as `8d58c474` does, and send
+     `0xc3` (`8d4dc534`) for each note whose pitch changed by the bend;
+   - on release, a track change, a project or pattern change, or when the
+     extension stops, restore word 47 and send one `0xc3` per note with no
+     offset;
+   - refuse, changing nothing, on the MIDI and CV aux tracks, since stock's own
+     remap never retunes them (`docs/abi-1.2.1.md:1133-1137`).
+6. **The extension** (`extension.cpp`): the claim's chord handling, a `DoubleTap`
+   for the Shift latch, one fixed range from `extension.json` for the first
+   version, and the bend clamp. No saved state: the SDK has none for extensions.
+
+### What this costs, and what it does not do
+
+- Code: two live writes, one loop over the project's notes per controller update,
+  and a restore path. Bounded, no allocation.
+- It does not change the preset: word 47 is written live, not stored, so the user's
+  own bend amount comes back when the extension releases it. Pattern locks and
+  saved presets keep the stored value.
+- A bend moves pitch only. It cannot bend anything else the pad was routed to,
+  because word 47 is set to 0 while the extension owns the bend. That is the
+  trade the owner asked for.
+
+## Open questions left by the decision
+
+1. **Does the Shift deferral rule change break other extensions?** A claim that
+defers Shift changes what Shift does on every screen while a chord is pending.
+The maintainers have to accept it; if they do not, the feature falls back to a
+claim on a free key plus a modifier the runtime already defers.
+2. **How fine is the bend step?** The `0xc3` message takes a pitch, not a
+fraction. Stock's own bend is smooth; a retune is whole steps unless the audio
+side takes a fractional pitch. The first version can use one semitone a press and
+say so; a smooth bend needs the audio side's pitch units.
+3. **What happens to a note that starts while the bend is held?** It should start
+bent. The first version can retune it on the next callback, which may be heard as
+a short step.
+4. **`bendrange` still has no address.** The first version takes the range from
+`extension.json`, which sidesteps it. Using stock's own bend range means finding
+that preset field later.
+
+The device test decides questions 2 and 3, and it needs the owner's instruction.
 
 ## Work breakdown for the SDK pull request (against staging)
 
-1. **Find the lever and the bend words** in `private/stock-1.2.1/os.ldr` with the
-   pinned tools (`bfin-elf-objdump`), from the anchors above: the parameter words
-   for `bendrange` and `modulation.pitchbend`, and the code that applies a live
-   bend. Record the address, the units and how it was verified. Never guess.
+1. **Bend words: done.** Words 46 and 47 are verified, and the decision uses
+   `8d5acea8` for word 47 and `8d4dc534` for the retune. The address hunt for the
+   pad's own live value is **stopped**; it is not part of this pull request.
 2. **Registry and runtime**: one claim for the Shift modifier with chords, a
    `pitch_bend` action with its `requires`, a bit in
    `sdk/platform/extension_runtime.hpp` in registry order, and the function
