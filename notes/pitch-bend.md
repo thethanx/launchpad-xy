@@ -4,9 +4,9 @@ Rewritten 9 Dec 2026 to hold only what is checked. Each fact names the address,
 file or command that shows it. Guesses and withdrawn routes are at the end.
 
 Status: no SDK source changed. Worktree `open-xy-personal/worktrees/pitch-bend`
-(branch `pitch-bend`, from `origin/staging` 8f34babd). One open blocker before a
-patch can be written: **where a sounding voice takes a pitch change each block**
-(see [The plan](#the-plan)).
+(branch `pitch-bend`, from `origin/staging` 8f34babd). The per-block pitch site is
+found (see [Where a sounding voice takes pitch](#where-a-sounding-voice-takes-pitch-each-block-verified)).
+What is still unread is which voice field holds the pitch in cents.
 
 ## The feature
 
@@ -130,9 +130,10 @@ Two parts. The first is verified; the second has one unread site.
    controller update. Restore the saved value on release, track change, project
    change, and when the extension stops.
 2. **Bend in cents.** Reserve eight DDR words, one a track, in 16.16 fixed point.
-   Add the track's word where the audio side forms a voice's pitch, and write it
-   from the motion callback once per controller update. Stock's pitch arithmetic
-   is already in cents, so this costs one add.
+   Add the track's word in the voice render `8d518820`, before it turns the
+   voice's pitch into the 64 increments at `0x11902c00`, and write it from the
+   motion callback once per controller update. Stock's pitch arithmetic is already
+   in cents, so this costs one add a block.
 
 Why a native patch: the fine pitch lives on the audio core. The GUI side reaches it
 only by message, and the only fine message found (`0xc1`) is the scale channel.
@@ -140,10 +141,33 @@ only by message, and the only fine message found (`0xc1`) is the scale channel.
 What this costs: one add per voice pitch, eight DDR words, two live writes and a
 restore path. No allocation, no per-note walk.
 
-**The blocker:** the three readers of the scale table are at note-start time
-(`8d5be98a`, `8d5c0a7e`) and in a copy (`8d5c0aa6`). Where a **sounding** voice
-takes a pitch change each block is not yet located, and that is the site the patch
-would touch.
+### Where a sounding voice takes pitch each block (verified)
+
+The per-block path is stock's synth voice render method:
+
+| Fact | Evidence |
+| --- | --- |
+| Stock's synth voice render starts at `8d518820` (`LINK 0x3c`). It has no direct `CALL` site, so it is a method in stock's voice method table, which stock calls once per 64-sample block while a note sounds | dis `8d518820`; `docs/abi-1.2.1.md:642` |
+| It first moves a block of voice values a tenth of the way to their targets: `R3 = target - current`, `R3 *= R7` with `R7 = 429496730` (`0x1999999A`, one tenth in Q32), `R2 = current + R3`, stored back | dis `8d518844`..`0x8d518872` |
+| It then computes the voice's 64 per-sample pitch increments into `0x11902c00` (`R2 = 294661120` at `0x8d518a32`), in eight groups of eight, clamping with `MIN(R3, 21474836)` | dis `0x8d518a32`..`0x8d518b18` |
+| `0x11902c00` is the SDK's `kPitchIncrements`: "64 per-sample phase increments of the voice being rendered" | `sdk/platform/opxy-1.2.1/stock.hpp:56` |
+| The drum renderer uses the same buffer at `0x8d51b434`, and publishes it shifted right by 16 | dis `0x8d51b434`; `sdk/platform/opxy-1.2.1/drum_voice.cpp.in:275-278` |
+| The three readers of the scale table are at note-start time (`8d5be98a`, `8d5c0a7e`) and in a copy (`8d5c0aa6`), so they are not the bend path | dis each |
+
+So a sounding voice takes a pitch change every block in `8d518820`, and the value
+it acts on is smoothed a tenth of the way per block. Two ways to put the
+extension's cents in:
+
+1. **Add to the pitch target before the smoothing** (one add a block). Cheapest,
+   and it lets the smoothing hide steps of the gesture.
+2. **Scale the 64 increments after they are written** (64 multiplies a block).
+   Precise, and dearer.
+
+Option 1 needs the voice field that holds the pitch, which is still unread: the
+render works on `[P3+0x8]`, `[P3+0xc]`, `[P3+0x10]`, `[P3+0x14]`, `[P3+0x18]`,
+`[P3+0x1c]`, `[P3+0x20]`, `[P3+0x24]`, `[P3+0x2c]` and `[P3+0x30]` without a name
+for any of them, and `[P3+0x8]` and `[P3+0xc]` are the two it rewrites in place.
+Reading the helper `8d5180e8` and the increment loop beside it should say which.
 
 ### What the SDK change needs
 
@@ -170,11 +194,13 @@ would touch.
 
 ## Open questions
 
-1. **Where a sounding voice takes a pitch change each block.** This is the blocker.
-   Read stock's per-block voice pitch path next.
-2. **Where stock applies the pad's bend.** The pad is smooth, so some audio path
-   takes its value every block. Finding it may show a better site than a new
-   offset, or confirm the plan.
+1. **Which voice field holds the pitch in cents.** The render is `8d518820` and the
+   increments go to `0x11902c00`, but the ten structure fields it reads carry no
+   name yet. Reading `8d5180e8` and the increment loop should name them.
+2. **Where stock applies the pad's bend.** Now that the per-block site is known,
+   this is a narrower question: does the pad's value change one of those fields,
+   or does it reach the increments another way? An answer may show a better insert
+   point than option 1 above.
 3. **Shift as a claim key or a held bit.** Drafted for the maintainers in
    [`../questions/shift-claim.md`](../questions/shift-claim.md). The answer decides
    whether the gesture needs one SDK change or two.
