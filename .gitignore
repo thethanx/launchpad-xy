@@ -1,0 +1,5 @@
+# Firmware-containing deliveries and source trees stay out of history.
+builds/
+sources/
+worktrees/
+scratch/

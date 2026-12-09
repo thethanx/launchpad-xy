@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "personal-1.2.1",
+  "firmware": {
+    "profile": "opxy-1.2.1",
+    "version": "1.2.1+0",
+    "stock_os": "~/Library/Application Support/OPXY-SDK/private/stock-1.2.1/os.ldr",
+    "stock_content": null,
+    "memory": "standard",
+    "profiling": "on",
+    "hot_code": false,
+    "toolchain": "open-xy/local/toolchain"
+  },
+  "sdk": {
+    "repository": "open-xy",
+    "remote": "origin",
+    "ref": "origin/staging",
+    "commit": "8f34babd56c6e07c495758030e5e03eae5359c17"
+  },
+  "sources": [
+    {
+      "id": "core-machines",
+      "repository": "https://github.com/etcetc000/open-xy-core-machines",
+      "local": "open-xy-core-machines"
+    }
+  ],
+  "machines": [
+    {
+      "id": "fm2op",
+      "source": "core-machines",
+      "commit": "32b257d924f65338ac6eb82639647ade90e8ac05",
+      "path": "machines/fm2op"
+    },
+    {
+      "id": "macroosc",
+      "source": "core-machines",
+      "commit": "2e8069a88755d8a0263764842698afa77c1c1887",
+      "path": "machines/macroosc"
+    },
+    {
+      "id": "karplus",
+      "source": "core-machines",
+      "commit": "2e8069a88755d8a0263764842698afa77c1c1887",
+      "path": "machines/karplus"
+    },
+    {
+      "id": "timestretch",
+      "source": "core-machines",
+      "commit": "2751a69b03737b423009ea466126c4aab8d6345a",
+      "path": "machines/timestretch"
+    },
+    {
+      "id": "chords",
+      "source": "core-machines",
+      "commit": "b17d21f6ae5c8893e552a4ac5d3d17831e89bf7c",
+      "path": "machines/chords"
+    },
+    {
+      "id": "ringmod",
+      "source": "core-machines",
+      "commit": "32b257d924f65338ac6eb82639647ade90e8ac05",
+      "path": "machines/ringmod"
+    },
+    {
+      "id": "pingpong",
+      "source": "core-machines",
+      "commit": "32b257d924f65338ac6eb82639647ade90e8ac05",
+      "path": "machines/pingpong"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "capture",
+      "source": "core-machines",
+      "commit": "efa880a9063b4eb06a72fbae0362b94bbed0b37b",
+      "path": "extensions/capture"
+    },
+    {
+      "id": "long_samples",
+      "source": "core-machines",
+      "commit": "132ca0d2f81f98d7de326cb70b58bd83ece5b16b",
+      "path": "extensions/long_samples"
+    },
+    {
+      "id": "aux_brain",
+      "source": "core-machines",
+      "commit": "e9500940d8321a005d18e51d2398113e21f38cdf",
+      "path": "extensions/aux_brain"
+    }
+  ],
+  "ids": {
+    "reserved": [],
+    "note": "Personal builds need no catalog reservation. An ID that will be published is reserved in open-xy catalog/machines.json or catalog/extensions.json first."
+  },
+  "layout": {
+    "previous_package": null
+  },
+  "evidence": [],
+  "rollback": {
+    "snapshot": "history/20261209T004648-promote-probe-rollback.json",
+    "delivery": null
+  }
+}
