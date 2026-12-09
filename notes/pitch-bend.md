@@ -4,12 +4,10 @@ Rewritten 9 Dec 2026 to hold only what is checked. Each fact names the address,
 file or command that shows it. Guesses and withdrawn routes are at the end.
 
 Status: no SDK source changed. Worktree `open-xy-personal/worktrees/pitch-bend`
-(branch `pitch-bend`, from `origin/staging` 8f34babd). The per-block site is found
-(`8d518820`), and the pitch field it converts is `[P3+0x28]`, with one add at
-`0x8d518130` shared by a new note and a held one. **That add is not usable as-is**:
-its value comes from a runtime table (`0x84eab118`) that no code in the image fills,
-so the unit is unknown. Scaling the 64 values at `0x11902c00` by the cents ratio is
-the only option that stands on what is verified.
+(branch `pitch-bend`, from `origin/staging` 8f34babd). **Plan: silence word 47, then
+scale the 64 increments at `0x11902c00` by the cents ratio** (about 130
+instructions a voice a block, 0.02 % of a 580,352-cycle block). The cheaper add at
+`0x8d518130` waits for a device read of `0x84eab118`, because its unit is unknown.
 
 ## The feature
 
@@ -239,8 +237,60 @@ What would make it usable, in order of cost:
 2. **Find the fill.** The immediate scan leaves a computed-pointer copy as the
    likely route; a data watchpoint on the address would show it.
 3. **Use the ratio instead.** Scaling the 64 values at `0x11902c00` by the cents
-   ratio needs no unit at all, costs 64 multiplies a block, and is the only option
-   that stands on what is verified today.
+   ratio needs no unit at all and is the only option that stands on what is verified
+   today. It costs about 130 instructions a voice a block, 0.02 % of a block: see
+   [Cost of scaling the 64 increments](#cost-of-scaling-the-64-increments).
+
+### Cost of scaling the 64 increments
+
+The budget, from the SDK's own figures: a block is 64 frames and **580,352 cycles**
+at the OP-XY's clock (1.45 ms, `docs/cpu-capabilities.md`, Budgets). A synth voice
+is *aimed* to stay under 15,000 instructions a block, and is likely to drop audio
+above 24,000 (`docs/api.md#cpu`). The block rate is 44,100 / 64 = **689 blocks a
+second**.
+
+The work, counted the way the SDK counts its own loops ("a hardware loop of two
+instructions a word", `docs/cpu-capabilities.md`): one multiply and one store per
+word over 64 words is **128 instructions**, plus a few for setup and the count, so
+about **130 instructions a voice a block**.
+
+| Case | Instructions a block | Share of a 580,352-cycle block | Share of the 15,000 aim for one voice |
+| --- | --- | --- | --- |
+| One voice | ~130 | 0.02 % | 0.9 % |
+| A full track, 8 voices | ~1,040 | 0.18 % | 6.9 % of one voice's aim |
+| Every voice slot, 27 | ~3,510 | 0.6 % | - |
+
+Per second, eight bent voices cost about 0.7 million instructions: on a core of
+hundreds of MHz, well under one percent of the machine.
+
+These are counts of work, not a device measurement, and the note says so. The
+figure could rise with pipeline stalls on the device, but not by the two orders of
+magnitude that would make it matter. The add at `0x8d518130` would cost about two
+instructions a voice a block, so it is roughly 60 times cheaper; both are small
+against a block.
+
+Two implementation cautions, both from the code read above:
+
+1. A Q31 increment times a ratio above 1 can pass `0x7fffffff`. Use a saturating
+   multiply and clamp, as `q31::saturate` does (`docs/api.md#cpu`).
+2. The drum renderer publishes the same buffer shifted right by 16
+   (`drum_voice.cpp.in:275-278`), so a scale applied before that shift must use the
+   same domain, or it will bend drums by 65,536 times too much.
+
+### Which one to build: the ratio or the add
+
+**Build the ratio now.** Reasons, in order:
+
+1. It stands on verified facts: the buffer address, the 64 values, and the block
+   rate. It needs no unit that the image cannot give.
+2. It costs 0.02 % of a block a voice, which is nine tenths of one percent of the
+   per-voice aim. The budget does not decide this question.
+3. It is the only path that can ship before a device read. The add needs
+   `0x84eab118` read at two pitches first.
+
+Switch to the add later if a device read shows cents. It is 60 times cheaper and
+serves a held note and a new one through one site, so it is the better long-term
+route; it is simply not provable yet.
 
 ### A correction to the earlier review
 
