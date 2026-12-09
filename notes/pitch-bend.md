@@ -6,9 +6,10 @@ file or command that shows it. Guesses and withdrawn routes are at the end.
 Status: no SDK source changed. Worktree `open-xy-personal/worktrees/pitch-bend`
 (branch `pitch-bend`, from `origin/staging` 8f34babd). The per-block site is found
 (`8d518820`), and the pitch field it converts is `[P3+0x28]`, with one add at
-`0x8d518130` shared by a new note and a held one. Its unit is not proven, because
-the tables it uses are runtime data. Scaling the 64 values at `0x11902c00` is the
-option that works with what is known.
+`0x8d518130` shared by a new note and a held one. **That add is not usable as-is**:
+its value comes from a runtime table (`0x84eab118`) that no code in the image fills,
+so the unit is unknown. Scaling the 64 values at `0x11902c00` by the cents ratio is
+the only option that stands on what is verified.
 
 ## The feature
 
@@ -204,21 +205,50 @@ So the pitch field the render converts is **`[P3+0x28]`**, and the place the not
 tuning joins it is the one add at **`0x8d518130`**. That add is shared by a new note
 and a sounding one, which is exactly the property the feature needs.
 
+### What fills `0x84eab118` (checked)
+
+I looked for the boot fill and did not find one:
+
+| Check | Result |
+| --- | --- |
+| Is the table in the image? | **No.** No loader block covers `0x84eab118`, so it is memory that the image does not store: it starts zeroed and is filled at run time |
+| Every immediate in `0x84ea0000`..`0x84eb0000` | Only **8 distinct addresses** in the whole range: `0x84eaafc4` (5 refs), `0x84eab118` (6), `0x84eab280` (2), `0x84eab380` (1), `0x84eab39c` (59), `0x84eaf2c0` (2), `0x84eaf2c8` (5), `0x84eaf4e8` (3) |
+| Every reference to `0x84eab118` | All six are inside the voice code at `0x8d518xxx` (`0x8d518102`, `0x8d51814e`, `0x8d5182f6`, `0x8d5183f8`, `0x8d51844c`, and the base copy in `0x8d5180e8`). None is a store base from a boot routine |
+| What the record's fields are | `[record+0x20]` is the value added to the pitch at `0x8d518130`. At `0x8d518456` the same field is summed with `[record+0x24]` and stored into `[P3+0x20]`, which then indexes the third table as `0x84caad44 + index*7284` (`R6 = 0x1c74` at `0x8d51847e`). So `[P3+0x20]` is derived data, not a raw setting |
+
+So no code in this image fills the table by direct address, and its contents
+cannot be read from the image. Two possibilities remain: a copy or decompression
+at boot through a computed pointer, or a fill from the GUI side.
+
 ### Can our offset go there as one add?
 
 | Question | Answer |
 | --- | --- |
 | Is there a single add site? | Yes, `0x8d518130` (`R1 = R1 + R7`), in a helper with four callers |
-| Is it one add for a held note and a new one? | Yes: the start path and the render both call the same helper |
-| Is its unit cents? | **Not established.** The three tables (`0x84eaafc4`, `0x84eab118`, `0x84caad44`) are **runtime data**: they are not stored in the image, so their contents cannot be read here. `[P3+0x28]` is advanced by 1 between the two calls in one block, which is a step, not a scale |
+| Is it one add for a held note and a new one? | Yes: the start path and the render call the same helper |
+| Is its unit cents? | **Unknown, and not settleable from the image.** The value comes from the runtime table, and no code fills that table by address |
 
-So the add is the right site, and the one thing missing is the unit. Two ways to
-settle it: find what fills `0x84eab118` at boot, or read the table on a device or
-simulator while a note sounds.
+**Verdict: the add is not usable as-is.** The site is right and the code path is
+right, but an offset added there would be in the table's unit, and that unit is
+unknown. Writing cents into it could be wrong by any factor.
 
-Until that is known, the provable option stays: scale the 64 values at
-`0x11902c00` by the cents ratio. It costs 64 multiplies a block and needs no unit
-beyond the ratio itself.
+What would make it usable, in order of cost:
+
+1. **Read `0x84eab118` on a device or simulator** with one note held, then the
+   same note an octave up. Two records side by side give the unit directly.
+2. **Find the fill.** The immediate scan leaves a computed-pointer copy as the
+   likely route; a data watchpoint on the address would show it.
+3. **Use the ratio instead.** Scaling the 64 values at `0x11902c00` by the cents
+   ratio needs no unit at all, costs 64 multiplies a block, and is the only option
+   that stands on what is verified today.
+
+### A correction to the earlier review
+
+The rewritten note dropped `0x84eab39c` as uncheckable. That was wrong: it is one
+of the eight addresses in the region and the most used of them, with **59
+references**, two of which are in the GUI code (`0x8c0ba2de`, `0x8c0ba2f2`). Its
+role is still unknown, and it sits `0x284` above the 40-byte table, so it may be
+related to it. It is recorded here as an open lead, not as a fact.
 
 ### What the SDK change needs
 
@@ -246,9 +276,10 @@ beyond the ratio itself.
 ## Open questions
 
 1. **The unit of the add at `0x8d518130`.** The site is found and shared by start
-   and render. What is missing is whether `[P3+0x28]` and `[0x84eab118+40*idx+0x20]`
-   are cents, and the tables are runtime data, so the image cannot say. Read
-   `0x84eab118` on a device or find what fills it at boot.
+   and render, and no code in the image fills its table. A device or simulator read
+   of `0x84eab118` at two pitches is the cheapest way to get the unit.
+2. **The role of `0x84eab39c`.** It has 59 references, two in the GUI code, and
+   sits `0x284` above that table. It may be the structure that feeds it.
 2. **Where stock applies the pad's bend.** Now that the per-block site is known,
    this is a narrower question: does the pad's value change one of those fields,
    or does it reach the increments another way? An answer may show a better insert
