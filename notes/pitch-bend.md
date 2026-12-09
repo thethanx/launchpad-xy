@@ -272,6 +272,28 @@ Not connected yet, and part of the same feature: `bend::cents()` is computed but
 no audio code reads it. Part 2 turns it into the per-voice pitch change and replaces
 the stand-in range with the track's assigned pitch bend value.
 
+## What installs it: the `bend_keys` capability
+
+The bend is behind its own extension now, not the plain extensions service.
+
+| Piece | Where |
+| --- | --- |
+| Capability | `bend_keys` in `profiles/extensions.json`: `{"build": true}` |
+| Its service | `profiles/opxy-1.2.1.json` `services.bend_keys = ["bend_keys"]`, which is what the registry check requires of every build capability an extension declares |
+| Units | `bend_latch`, `bend_pitch`, `bend_pitch_hooks`, all `UNIT_SERVICES[...] = 'bend_keys'` |
+| The render site | The hook record at `0x8d518bd2` now has `service: bend_keys`, so it is patched only in a build with the capability |
+| The two router calls | `extension_stock.cpp` calls `sdk_bend_latch_take` and `sdk_bend_latch_tick` through the `kit_absent` test that `player_buttons.cpp` uses: a build without the capability resolves both symbols to `kit_absent`, so neither call runs |
+| The extension | `extensions/bend_keys/extension.json`, a settings extension: capabilities only, no claims, actions or code |
+
+So a build without `bend_keys` has no latch, no cost on the controller update, no key
+take, and stock's bytes at `0x8d518bd2`.
+
+**One limit to know:** the key take lives in the extensions' key router, so a build
+with `bend_keys` but no code extension at all has no router to take the keys in. The
+take then does nothing. The render hook still runs, but `cents()` stays 0. Removing
+that limit needs the key site's symbol to be selectable by `bend_keys` too, as
+`control_keys` selects between `sdk_buttons_key_queue` and `sdk_extensions_key_queue`.
+
 ## Part 2 as written
 
 Status: written, host-tested, **not built, not on a device**. The bend now reaches
