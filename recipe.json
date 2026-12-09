@@ -6,7 +6,7 @@
     "version": "1.2.1+0",
     "stock_os": "~/Library/Application Support/OPXY-SDK/private/stock-1.2.1/os.ldr",
     "stock_content": null,
-    "memory": "standard",
+    "memory": "expanded",
     "profiling": "on",
     "hot_code": false,
     "toolchain": "open-xy/local/toolchain"
