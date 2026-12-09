@@ -93,7 +93,8 @@
     "note": "Personal builds need no catalog reservation. An ID that will be published is reserved in open-xy catalog/machines.json or catalog/extensions.json first."
   },
   "layout": {
-    "previous_package": null
+    "previous_package": null,
+    "device_layout": "~/Library/Application Support/OPXY-SDK/private/layouts/device-0.0.8.json"
   },
   "evidence": [
     {
@@ -102,6 +103,13 @@
       "detail": "pulled from the OP-XY at /upgrade/firmware/blackfin/bin/os.ldr in MTP mode; device reported 1.2.1+0@483bb625016390d8ab89a80f0b86261dbde5921a",
       "sha256": "60358afdaa9b58ed40411602f6d5d4e1e3e02553ff2da7e25038e71dd002b52f",
       "path": "/Users/thethanx/Library/Application Support/OPXY-SDK/private/stock-1.2.1/os.ldr"
+    },
+    {
+      "date": "2026-12-09",
+      "what": "machine numbers from the device layout",
+      "detail": "layout.json pulled from the OP-XY root, written by builder 0.0.8; keeps the numbers of the fm2op, Macro Osc, Karplus, Timestretch, Chords, Ring Mod and Ping Pong builds",
+      "sha256": "252787fc4a53854f8e618bb2beee4a13c60996ebe65717d5e5403cba4e3b46ff",
+      "path": "/Users/thethanx/Library/Application Support/OPXY-SDK/private/layouts/device-0.0.8.json"
     }
   ],
   "rollback": {

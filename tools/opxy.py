@@ -168,6 +168,9 @@ def validate(recipe):
         errors.append('firmware.profiling must be on or off')
     if not isinstance(firmware.get('hot_code'), bool):
         errors.append('firmware.hot_code must be true or false')
+    device_layout = (recipe.get('layout') or {}).get('device_layout')
+    if device_layout and not expand(device_layout).is_file():
+        errors.append(f'layout.device_layout is not a file: {device_layout}')
     stock_os = firmware.get('stock_os')
     if not stock_os or not str(stock_os).endswith('.ldr'):
         errors.append('firmware.stock_os must name the stock os.ldr outside every checkout')
@@ -327,8 +330,8 @@ def cmd_recipe_show(args):
     for kind in ('machines', 'extensions'):
         for entry in recipe[kind]:
             say(f"{kind[:-1]:<12} {entry['id']}  {entry['commit'][:12]}  {entry['path']}")
-    previous = (recipe.get('layout') or {}).get('previous_package')
-    say(f"layout       from {previous or 'no previous package'}")
+    layout = recipe.get('layout') or {}
+    say(f"layout       from {layout.get('previous_package') or layout.get('device_layout') or 'nothing: machines get new numbers'}")
     say(f"rollback     {((recipe.get('rollback') or {}).get('snapshot')) or 'none'}")
 
 
@@ -544,13 +547,27 @@ def build_command(recipe, sdk, collection, out):
                '--compiler', str(toolchain)]
     if firmware.get('stock_content'):
         command += ['--stock-content', str(expand(firmware['stock_content']))]
-    previous = (recipe.get('layout') or {}).get('previous_package')
-    if previous:
-        layout = expand(previous) / 'meta' / 'layout.json'
-        if not layout.is_file():
-            fail(f'the recipe builds from {previous}, which has no meta/layout.json')
+    layout = layout_file(recipe)
+    if layout:
         command += ['--layout', str(layout)]
     return command
+
+
+def layout_file(recipe):
+    """The machine numbers a build keeps: its last delivery's, else the device's own."""
+    layout = recipe.get('layout') or {}
+    previous = layout.get('previous_package')
+    if previous:
+        path = expand(previous) / 'meta' / 'layout.json'
+        if not path.is_file():
+            fail(f'the recipe builds from {previous}, which has no meta/layout.json')
+        return path
+    if layout.get('device_layout'):
+        path = expand(layout['device_layout'])
+        if not path.is_file():
+            fail(f'layout.device_layout is not a file: {layout["device_layout"]}')
+        return path
+    return None
 
 
 def tree_state(tree):
@@ -657,7 +674,8 @@ def cmd_build(args):
     else:
         recipe['rollback'] = {'snapshot': (recipe.get('rollback') or {}).get('snapshot'),
                               'delivery': delivery}
-        recipe['layout'] = {'previous_package': relative(out)}
+        recipe['layout'] = {'previous_package': relative(out),
+                            'device_layout': (recipe.get('layout') or {}).get('device_layout')}
         write_recipe(recipe, f'built-{delivery}')
     say(json.dumps({'delivery': delivery, 'image_sha256': receipt['firmware']['image_sha256'],
                     'files': len(files), 'install': relative(out / 'install'),
