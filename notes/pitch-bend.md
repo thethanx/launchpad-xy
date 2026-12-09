@@ -214,6 +214,45 @@ carries a per-track bend value into the audio copy of the track words at
 `0x84eab39c`, and which receiver writes it. The message table there is the one
 place a live bend must appear if this image has one at all.
 
+## What the bend control is, from Teenage Engineering's own guide
+
+The OP-XY's pitch bend is not a lever: it is a **pressure-sensitive strip** at
+the bottom left of the case. Pressing the left half bends down, the right half
+bends up (`https://teenage.engineering/guides/op-xy/hardware-overview`, section
+1.2, and the product page's "pressure sensitive pitch bend"). This matches the
+calibration page found in the image: `fader1`/`fader2`, `leftmax`/`rightmax`,
+`press left`, `press right` - two halves, each with its own range.
+
+The guide also names the stock controls behind words 46 and 47: in the preset's
+`mod` page you choose `pitchbend target` and `pitchbend amount`, and holding
+Shift while turning the amount knob anticlockwise sets the pitch bend's pitch
+modulation to **off** (`.../guides/op-xy/how-to`, section 22.9). So stock already
+has a way to silence the bend: set its amount to zero. That is word 47.
+
+## Cost of the two routes, for this feature
+
+Question from the owner: does it save code to turn the bend pad off, or to let
+the extension write the pad's live value so Shift + `+`/`-` replace it?
+
+| Route | What it needs | Code |
+| --- | --- | --- |
+| Turn the pad off, own the bend | Write word 47 = 0 with the live setter `8d5acea8` while the extension is active, restore the saved value when it stops. Then produce the bend ourselves: retune held notes through the `0xc3` sender `8d4dc534`, or hook the per-tick remap at `8d58c474` and add a semitone offset | Small to silence: two live writes on already verified addresses. Larger to bend |
+| Write the pad's live value | One writer of one word per tick, and the pad is replaced by construction | Smaller, **but the value is not found** |
+
+The second route is the better architecture and the smaller one at the call
+site, but it needs an address nobody has found. Every message the GUI sends to the
+audio board is now listed (ids `0x00`, `0x02`, `0x04`, `0x05`, `0x08`, `0x28`,
+`0x83`, `0xa2`, `0xa3`, `0xa4`, `0xa7`, `0xa9`, `0xab`, `0xaf`, `0xb0`, `0xb2`,
+`0xb3`, `0xb4`, `0xb7`, `0xb8`, `0xc3`, `0xc6`, `0xc9`), and every one traced so
+far is a note release, a Stop ping or a project/publication ping. None traced so
+far carries a bend. The calibration record `0x84eb59e8` has no reader in the
+whole image.
+
+So today the answer is: **silencing the pad is cheap and verified; replacing its
+live value is cheaper only if that value exists, and it has not been found.**
+The smallest confirmed path is to silence word 47 and bend by the same mechanism
+stock uses for a retune, which is the work still to design.
+
 ## The unknown that decides the design
 
 Where the lever's position enters stock, and therefore both:
