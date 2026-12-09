@@ -320,6 +320,45 @@ each motion callback, exactly as `monitor_input` is renewed.
   because word 47 is set to 0 while the extension owns the bend. That is the
   trade the owner asked for.
 
+## Found: the strip's live values (9 Dec 2026, resumed search)
+
+One line of enquiry, from the debug line that prints pitch bend to the values it
+prints. Result: the live readings are **sensor fields in fixed point**, copied
+into a controller state buffer and posted to the audio board as message `0x83`.
+
+### The chain, in order
+
+| Step | Address | What it is, and how it was verified |
+| --- | --- | --- |
+| 1 | `0x8c08ce48` | The routine that prints the debug line: it loads the string `pitch bend` (`0x8400b0d4`) and the format `%d` (`0x8400b0e0`) through `0x8c041788`, a text append. Three string references in it: `0x8c08ceaa`, `0x8c08cee6`, `0x8c08cf4a` |
+| 2 | `0x8c08d038` | A three-instruction wrapper whose only work is `CALL 0x8c08ce48` at `0x8c08d03c`. It has no direct `CALL` site of its own, so it is reached through a table (a debug or overlay entry) |
+| 3 | `0x8c08d048` | In the same code unit, an initialiser that writes `0, 1024, 2048, 512, 3216, 6432, 1608, 0x28c26` into **`0x0801d808`** - the same eight values, in the same order, as the calibration initialiser at `0x8d548150` writes into `0x84eb59e8`. So there are two copies of the strip's calibration: one in L1 data at `0x0801d808`, one in DDR at `0x84eb59e8` |
+| 4 | `0x8c088caa` | The sensor getter: `return [object + 0x14] >> 10`. A shift of 10 means the field is fixed point, and the result is the small integer the debug line prints |
+| 5 | `0x0801d7a8`, `0x0801d7c0`, `0x0801d7d8` | Three sensor objects, 24 bytes apart, passed to that getter from `0x8c08c85c`, `0x8c08c82c`/`0x8c08c84a` and `0x8c08c88c` |
+| 6 | `0x8400afcc` | The controller state buffer. The publisher writes bytes into it: `+0` and `+1` cleared, `+2` and `+6` set to **`reading + 128`** (a signed reading stored with a 128 bias), `+4` and `+5` cleared |
+| 7 | `0x8c08c7d4` | The publisher: it reads the sensors, fills the buffer, then posts with `R1 = 0x83` and the buffer in `R2` (`0x8c08c8fa`). Four callers, at `0x8c08ca8c`, `0x8c08cab2`, `0x8c08cad8` and `0x8c08cb46`, all inside one routine in the same unit |
+
+### What the values are
+
+- Two readings from **one** sensor object (`0x0801d7d8`) go into the same buffer,
+at `+2` and `+6`, as `reading + 128`. Two readings of one control, one per
+direction, is exactly the strip the guide describes: left half bends down,
+right half bends up. This is an inference from the shape of the data, not yet
+proven on a device.
+- The third object (`0x0801d7c0`) feeds a switch over 0 to 3, and one object
+(`0x0801d7a8`) over 0 to 5. Their jump tables sit at `0x8400b088` and
+`0x8400b098` and store signed codes (`-127`, `-128`, `-121`, `-120`, `-119`).
+These look like modes and dead zones of the same control.
+- That also corrects the earlier note: message `0x83` **does** carry controller
+sensor state, and it was among the senders that had not been traced.
+
+### What is still not proven
+
+- Which of the three objects is the strip itself, and what the fixed-point scale
+is (the shift of 10 says how the integer is formed, not what it means in pitch).
+- How the audio side turns message `0x83` into the bend that words 46 and 47 then
+scale. That is where the sleep is: the receiver for `0x83`.
+
 ## Tracing the strip itself (9 Dec 2026, continued)
 
 The owner asked to trace how the strip works and where its values are stored. This
