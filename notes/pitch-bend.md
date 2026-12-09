@@ -318,7 +318,7 @@ the shape a smooth bend must take.
 | Evidence | Detail |
 | --- | --- |
 | The note pitch routine `8d5c09d6` | Loads `1200.0` and `100.0` and converts both to fixed point through `8d5bf5ec` (`0x8d5c09d6`..`0x8d5c0a34`), so it works in cents with hundredths |
-| The per-track pitch table `0x86bdd830` | Eight tracks, 52 bytes each (`0x1a0` bytes), holding **16.16 fixed point cents in -1200..+1200**. The SDK's own simulator harness fills it with exactly that range and calls it "the per-track tuning words" (`tests/fixtures/pitch_constants_sim/harness.cpp:63`) |
+| The per-track pitch table `0x86bdd830` | 8 tracks, **48 bytes each**, so 12 words a track and `0x180` bytes in all. The last byte is `0x86bdd9af`, and the note table starts at `0x86bdd9b0` - the two meet exactly. The words are **16.16 fixed point cents in -1200..+1200**, the range the SDK's own simulator harness fills and calls "the per-track tuning words" (`tests/fixtures/pitch_constants_sim/harness.cpp:63`). That harness randomises `0x1a0` bytes, which is `0x180` plus the first 32 bytes of the note table: a range of addresses to vary, not the table's size |
 | The note table `0x86bdd9b0` | 128 entries, rebuilt by the loop at `0x8d5c0b1c` from the tuning root and scale |
 | The preset's own bend fields | `bendrange` 8191 and `pitchbend.amount` 16384 (`tooling/default_preset.json`) |
 
@@ -328,9 +328,9 @@ A scan of every 32-bit immediate in the whole image finds the table `0x86bdd830`
 in **only three places, all in the audio code**: `0x8d5be98a`, `0x8d5c0a7e`,
 `0x8d5c0aa6`. No GUI-side code touches it.
 
-So the fine pitch belongs to the audio core. The GUI side can reach the audio core
-only by message, and the messages it can compose are bytes: `0xc3` (whole
-semitones) and `0x83` (the strip's own 7-bit reading, which stock posts itself).
+So the fine pitch belongs to the audio core. This note first read that as a dead end,
+because the messages it had traced carried only bytes. The next section finds the
+message that carries a word.
 
 ### Found: the fine path stock already uses, message `0xC1`
 
@@ -341,10 +341,34 @@ Stock does not bend with `0xc3`. It has a second, fine-grained channel:
 | Sender | `0x8d4dca04` | A GUI-side sender that copies two bytes (`B[SP+0x1c] = R0`, `B[SP+0x1d] = R1`) and one 32-bit word (`R2`) into a packet, then sends it with id `0xc1` (`0x8d4dca30`). It has no direct `CALL` site, so a table reaches it |
 | Receiver | `0x8d5b1678` | The audio-side dispatcher: it reads the id byte `B[P5]`, compares it with `0x31` and `0x83`, then indexes the table at `0x840ab554` with `id - 0xa1` for ids up to `0xc5` |
 | Case | index 32 → `0x840ab5d4` → `0x8d5b1b98` | Reads `B[P5+0x2]` (track), `B[P5+0x3]` (index), `[P5+0x4]` (**32-bit value**) and calls the setter |
-| Setter | `0x8d5be970` | Stores the word at **`0x86bdd830 + track*48 + index*4`** and marks the track's note table dirty |
+| Setter | `0x8d5be970` | Stores the word at **`0x86bdd830 + track*48 + index*4`** (`R6 = 0x30`, `R0 = R0.L * R6.L`) and sets a per-track dirty byte at `0x86bdac70 + track` (`R1 = 0x86bdac70 + R0`, `B[P0] = 1`) |
+
+### Verified against the image (9 Dec 2026)
+
+Each number in the table above was re-read from the stock image, not carried over:
+
+| Check | How it was read | Result |
+| --- | --- | --- |
+| Dispatcher table base | The immediate at `0x8d5b1768` decodes to `0x840ab554` (signed `-2079673004`) | Confirmed |
+| Guard and index | `R0 = -0xa1`, `R0 = R2 + R0`, `R2 = 0x25` (37), `CC = R0 < R2`, so ids `0xa1`..`0xc5` use the table and `index = id - 0xa1` | Confirmed |
+| Case index | The pointer `0x8d5b1b98` sits at `0x840ab5d4`, which is base + 32 * 4 | index 32, so **id `0xC1`** |
+| Case entry is real code | `0x8d5b1b94` is `JUMP.S` (end of the case before), then NOP, then `0x8d5b1b98` starts the handler | Confirmed |
+| Payload order | The handler reads `B[P5+2]`, `B[P5+3]`, `[P5+4]`; the sender stores `B[SP+0x1c] = R0`, `B[SP+0x1d] = R1`, and `R2` as a 32-bit word | (track, index, word) |
+| Stride 48 | `R6 = 0x30` before `R0 = R0.L * R6.L`; `8 * 48 = 0x180`; `0x86bdd830 + 0x180 = 0x86bdd9b0`, the note table | Confirmed |
+
+Two corrections came out of this check. The table row that gave 52 bytes a track
+was wrong: the stride is 48, giving twelve words a track, and the `0x1a0` figure
+belongs to the harness's address range only. The dirty flag is not a note-table
+byte either: it is a per-track byte array at `0x86bdac70`.
 
 So the payload is `(track, index, value)` and the value is **16.16 fixed point
-cents**, one of twelve words per track. That is the fine channel: a continuous
+cents**, one of twelve words per track. The bytes are contiguous: `FP - 6` is
+`SP + 0x1e`, so the two byte stores at `SP + 0x1c` and `+ 0x1d` and the word at
+`SP + 0x1e` land side by side, which is what the handler reads.
+
+One caution: neither the dispatcher nor the setter checks `index`. The twelve-word
+bound comes from the geometry only, so an index of 12 or more would write past the
+last track and into the byte after the table. That is the fine channel: a continuous
 pitch offset per track, published by the GUI and applied where stock forms a
 note's pitch (`0x8d5be98a`, `0x8d5c0a7e`, `0x8d5c0aa6` all read that table).
 
