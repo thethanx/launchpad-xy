@@ -5,6 +5,12 @@ authoritative **combined recipe**. Several features can progress at the same
 time; only approved work reaches the recipe, and only the recipe builds
 firmware.
 
+The published Open-XY rules come first: `open-xy/AGENTS.md`,
+`open-xy/CONTRIBUTING.md` and the guides in `open-xy/docs/`. This environment
+adds no rule that contradicts them.
+[`upstream-alignment.md`](upstream-alignment.md) compares the two and lists
+where we stop short.
+
 ## Four separate states
 
 | State | Where it lives | Set by |
@@ -27,7 +33,8 @@ is not a device test.
 | `worktrees/` | One git worktree per SDK feature (`git`-ignored) |
 | `builds/` | Delivery packages: `install/` (device files), `meta/`, `receipt.json` |
 | `scratch/` | In-progress build trees |
-| `tools/opxy.py` | The one CLI: recipe, feature, build, deliveries |
+| `tools/opxy.py` | The one CLI: recipe, feature, contrib, build, deliveries |
+| `upstream-alignment.md` | This environment against the published Open-XY rules |
 
 The SDK checkout is `../open-xy`; machines are their own repositories, cloned
 next to it, and reach a build only through their pins.
@@ -83,9 +90,15 @@ A promotion changes the recipe. It does not build anything.
 ## Building and delivering
 
 ```sh
-python3 tools/opxy.py build --plan     # pins, collection and the exact command
-python3 tools/opxy.py build            # one entry point: validate, pin, build, assemble, receipt
+python3 tools/opxy.py build --plan                    # pins, collection and the exact command
+python3 tools/opxy.py build                           # one entry point: validate, pin, build, assemble, receipt
+python3 tools/opxy.py build --proposed scratch/p.json # test an unpromoted checkpoint; the recipe stays as it is
 ```
+
+`--proposed` follows the published rule that a test build must not change the
+approved recipe. It builds from the proposed pins, names the delivery
+`candidate-<time>`, marks the receipt `"promoted": false`, and records no
+layout.
 
 The helper refuses to build when:
 
@@ -119,6 +132,33 @@ python3 tools/opxy.py deliveries list
 python3 tools/opxy.py deliveries prune --keep 2 --dry-run
 ```
 
+## Pull requests
+
+Work that goes back to Open-XY follows its rules, not this file's:
+
+- Branch from `origin/staging` (`feature new` does), and target `staging` with
+the pull request.
+- `main` takes only a release from `staging`, or a catalog-only pull request
+that changes `catalog/machines.json` or `catalog/extensions.json`. CI refuses
+anything else.
+- Open or pick an issue, write `Closes #<issue>`, and fill the pull request
+template: Change, then Checks.
+- Keep firmware, stock artwork and private logs out of the pull request. Never
+add the recipe, a promotion record or a delivery to it.
+
+```sh
+python3 tools/opxy.py contrib check <feature>                 # against staging
+python3 tools/opxy.py contrib check <feature> --base main     # a catalog-only change
+```
+
+It stops on a branch that is not based on `origin/staging`, on no commits ahead
+of the base, on a `main` pull request that touches anything except the two
+catalog files, and on any firmware, private file or build output in the change.
+
+A local promotion is not an upstream merge. The pull request still needs
+review and merge, and the SDK version or drawing ABI number is taken at that
+merge, not here.
+
 ## Evidence and rollback
 
 - `recipe.json` `evidence` lists what was checked: a log path, what it proves,
@@ -135,3 +175,9 @@ python3 tools/opxy.py deliveries prune --keep 2 --dry-run
   Copy `os.ldr` from the device to the path in `recipe.json`.
 - `open-xy/sdk.py check` fails natively here (Apple clang 15 is used as `g++`).
   Use the Docker replica: `sh ../open-xy/local/tools/ci-docker.sh --jobs 4`.
+- This Mac is not the release host. `docs/toolchain.md` says only
+  `windows-x86_64` reproduces the reference module bytes, and `sdk.py kit`
+  refuses to run elsewhere. A personal image built here is valid but differs in
+  instruction order.
+- A new or changed catalog entry needs the hardware CPU readout with average and
+  peak. `recipe.json` `evidence` records where that measurement is.

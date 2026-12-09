@@ -9,6 +9,7 @@ writes a receipt beside it. No command touches the device.
     python3 tools/opxy.py recipe validate
     python3 tools/opxy.py recipe pin --sdk origin/staging
     python3 tools/opxy.py feature new shift-bend
+    python3 tools/opxy.py contrib check shift-bend
     python3 tools/opxy.py build --plan
     python3 tools/opxy.py build
 """
@@ -227,6 +228,37 @@ def validate(recipe):
     return {'ok': not errors, 'errors': errors, 'warnings': warnings, 'build_blockers': blockers}
 
 
+def merged(recipe, proposed):
+    """A recipe with the proposed pins and membership, and every other setting kept."""
+    if proposed.get('schema') != 1:
+        fail('the proposed recipe is not schema 1')
+    result = json.loads(json.dumps(recipe))
+    changes = []
+    if proposed['sdk'].get('commit') and proposed['sdk']['commit'] != result['sdk'].get('commit'):
+        changes.append(f"sdk {result['sdk'].get('commit') or 'unpinned'} -> {proposed['sdk']['commit']}")
+        result['sdk']['commit'] = proposed['sdk']['commit']
+        result['sdk']['ref'] = proposed['sdk'].get('ref') or result['sdk'].get('ref')
+    known = {source['id']: source for source in result['sources']}
+    for source in proposed.get('sources') or []:
+        if source['id'] in known:
+            known[source['id']].update(source)
+        else:
+            result['sources'].append(source)
+            known[source['id']] = source
+            changes.append(f"source {source['id']} added")
+    for kind in ('machines', 'extensions'):
+        before = {entry['id']: entry['commit'] for entry in result[kind]}
+        for entry in proposed[kind]:
+            if entry['id'] not in before:
+                changes.append(f"{kind[:-1]} {entry['id']} added")
+            elif before[entry['id']] != entry['commit']:
+                changes.append(f"{kind[:-1]} {entry['id']} {before[entry['id']][:12]} -> {entry['commit'][:12]}")
+        for name in sorted(set(before) - {entry['id'] for entry in proposed[kind]}):
+            changes.append(f'{kind[:-1]} {name} removed')
+        result[kind] = proposed[kind]
+    return result, changes
+
+
 def pins(recipe):
     """Every pin the recipe selects, in build order."""
     rows = [('sdk', 'sdk', recipe['sdk'].get('commit'), recipe['sdk'].get('repository'))]
@@ -355,41 +387,15 @@ def cmd_recipe_pin(args):
 def cmd_recipe_promote(args):
     recipe = load_recipe()
     proposed = load_recipe(args.proposed)
-    if proposed.get('schema') != 1:
-        fail('the proposed recipe is not schema 1')
-    changes = []
-    if proposed['sdk'].get('commit') and proposed['sdk']['commit'] != recipe['sdk'].get('commit'):
-        changes.append(f"sdk {recipe['sdk'].get('commit') or 'unpinned'} -> {proposed['sdk']['commit']}")
-        recipe['sdk']['commit'] = proposed['sdk']['commit']
-        recipe['sdk']['ref'] = proposed['sdk'].get('ref') or recipe['sdk'].get('ref')
-    known = {source['id']: source for source in recipe['sources']}
-    for source in proposed.get('sources') or []:
-        if source['id'] in known:
-            known[source['id']].update(source)
-        else:
-            recipe['sources'].append(source)
-            known[source['id']] = source
-            changes.append(f"source {source['id']} added")
-    for kind in ('machines', 'extensions'):
-        before = {entry['id']: entry['commit'] for entry in recipe[kind]}
-        after = {entry['id']: entry['commit'] for entry in proposed[kind]}
-        for entry in proposed[kind]:
-            if entry['id'] not in before:
-                changes.append(f"{kind[:-1]} {entry['id']} added")
-            elif before[entry['id']] != entry['commit']:
-                changes.append(f"{kind[:-1]} {entry['id']} {before[entry['id']][:12]} -> {entry['commit'][:12]}")
-        for name in sorted(set(before) - set(after)):
-            changes.append(f'{kind[:-1]} {name} removed')
-        recipe[kind] = proposed[kind]
+    recipe, changes = merged(recipe, proposed)
     report = validate(recipe)
     if not report['ok']:
         fail('promoted recipe is not valid: ' + '; '.join(report['errors']))
-    record = HISTORY / f'{stamp()}-promoted-{slug(args.name or "proposal")}.json'
     if not changes:
         say('PASS: the recipe already holds this proposal')
         return
+    record = HISTORY / f'{stamp()}-promoted-{slug(args.name or "proposal")}.json'
     snapshot = write_recipe(recipe, f'promote-{args.name or "proposal"}')
-    HISTORY.mkdir(parents=True, exist_ok=True)
     record.write_text(json.dumps({'promoted_at': now(), 'from': str(Path(args.proposed).resolve()),
                                   'previous_recipe': relative(snapshot), 'changes': changes}, indent=2) + '\n',
                       encoding='utf-8')
@@ -438,6 +444,58 @@ def cmd_feature_integrate(args):
     if result.returncode != 0:
         fail(f'merge stopped in {relative(folder)}; resolve it there and commit:\n{result.stdout.strip()}')
     say(f'PASS: {branch} now contains {args.from_ref} ({target[:12]})')
+
+
+def cmd_contrib_check(args):
+    """Upstream rules for a pull request from a feature worktree."""
+    folder = WORKTREES / slug(args.name)
+    if not (folder / '.git').exists():
+        fail(f'no worktree at {relative(folder)}')
+    branch = git('rev-parse', '--abbrev-ref', 'HEAD', cwd=folder)
+    if branch in ('main', 'staging', 'HEAD'):
+        fail(f'{branch} is not a feature branch; work goes on a branch of its own')
+    if not args.no_fetch and not git_ok('fetch', 'origin', cwd=folder):
+        say('WARN: git fetch failed; checking against the refs this checkout has')
+    base_ref = args.base
+    base = rev(OPEN_XY, f'origin/{base_ref}')
+    if not git_ok('merge-base', '--is-ancestor', base, 'HEAD', cwd=folder):
+        fail(f'{branch} does not contain origin/{base_ref} ({base[:12]}); run feature integrate first')
+    ahead = int(git('rev-list', '--count', f'{base}..HEAD', cwd=folder) or 0)
+    changed = [line for line in git('diff', '--name-only', f'{base}...HEAD', cwd=folder).splitlines() if line]
+    if git('status', '--porcelain', cwd=folder):
+        say('WARN: uncommitted changes stay out of the pull request')
+    if not ahead or not changed:
+        fail(f'{branch} has no commits that origin/{base_ref} lacks; nothing to propose yet')
+
+    def some(paths):
+        return ', '.join(paths[:10]) + (f' and {len(paths) - 10} more' if len(paths) > 10 else '')
+
+    private = ('.ldr', '.tfw', '.zfw', '.bin', '.elf', '.map', '.zip', '.exe', '.dll', '.dmp', '.dump')
+    forbidden = [path for path in changed
+                 if path.lower().endswith(private)
+                 or path.startswith(('local/', 'private/', 'build/', 'dist/', '.venv/', '.env'))
+                 or path.split('/')[0] in ('node_modules',)
+                 or os.path.basename(path) == '.env' or os.path.basename(path).startswith('.env.')]
+    if forbidden:
+        fail(f'{len(forbidden)} file(s) that never go upstream: ' + some(forbidden))
+
+    catalog = {'catalog/machines.json', 'catalog/extensions.json'}
+    if base_ref == 'main' and not set(changed) <= catalog:
+        fail(f'main takes only catalog/machines.json and catalog/extensions.json from a submission, '
+             f'or a release from staging. This branch changes {len(changed)} file(s) against main: '
+             + some(changed) + '. Branch from origin/main for a catalog-only change, or propose '
+             'against staging')
+    if base_ref == 'staging' and set(changed) <= catalog:
+        say('NOTE: a catalog-only change targets main (see docs/catalog.md#submit-a-machine)')
+
+    say(f'branch    {branch}')
+    say(f'base      origin/{base_ref} ({base[:12]})')
+    say(f'commits   {ahead}')
+    for path in changed:
+        say(f'changed   {path}')
+    say('NOTE: name the issue in the pull request ("Closes #<issue>"), and fill its '
+        'Change and Checks sections, including the commands you ran')
+    say(f'PASS: {branch} is ready to propose against {base_ref}')
 
 
 # --- build and delivery ----------------------------------------------------
@@ -495,15 +553,23 @@ def build_command(recipe, sdk, collection, out):
     return command
 
 
+def tree_state(tree):
+    return (git('rev-parse', 'HEAD', cwd=tree, check=False), git('status', '--porcelain', cwd=tree, check=False))
+
+
 def cmd_build(args):
-    recipe = load_recipe()
+    live = load_recipe()
+    recipe, changes = (merged(live, load_recipe(args.proposed)) if args.proposed else (live, []))
+    for change in changes:
+        say(f'candidate {change}')
     report = validate(recipe)
     for warning in report['warnings']:
         say(f'WARN: {warning}')
     if not report['ok']:
         fail('recipe is not valid: ' + '; '.join(report['errors']))
 
-    delivery = args.id or f"{slug(recipe['id'])}-{datetime.now().strftime('%Y%m%d-%H%M')}"
+    prefix = 'candidate' if args.proposed else slug(recipe['id'])
+    delivery = args.id or f"{prefix}-{datetime.now().strftime('%Y%m%d-%H%M')}"
     out = BUILDS / delivery
     if out.exists():
         fail(f'delivery {delivery} exists; deliveries are never overwritten')
@@ -530,11 +596,17 @@ def cmd_build(args):
     if report['build_blockers']:
         fail('this computer cannot build yet: ' + '; '.join(report['build_blockers']))
 
+    trees = [sdk] + [ensure_checkout(source_by_id(recipe, entry['source']), entry['commit'])
+                     for kind in ('machines', 'extensions') for entry in recipe[kind]]
+    before = {str(tree): tree_state(tree) for tree in trees}
     say('build: ' + ' '.join(command))
     result = subprocess.run(command, cwd=str(sdk), capture_output=True, text=True)
     if result.returncode != 0:
         tail = (result.stderr or result.stdout).strip().splitlines()[-40:]
         fail('the build failed:\n' + '\n'.join(tail))
+    changed_during = [relative(tree) for tree in trees if tree_state(tree) != before[str(tree)]]
+    if changed_during:
+        fail('a source changed while it compiled: ' + ', '.join(changed_during))
 
     candidate = candidate_out / 'candidate'
     if not (candidate / 'os.ldr').is_file():
@@ -547,7 +619,8 @@ def cmd_build(args):
         if (candidate_out / name).is_file():
             shutil.copy2(candidate_out / name, out / 'meta' / name)
     shutil.copy2(collection, out / 'collection.json')
-    shutil.copy2(RECIPE, out / 'recipe.json')
+    source = Path(args.proposed) if args.proposed else RECIPE
+    shutil.copy2(source, out / 'recipe.json')
     recipe_digest = sha256_of(out / 'recipe.json')
 
     files = []
@@ -559,7 +632,9 @@ def cmd_build(args):
         'schema': 1,
         'delivery': delivery,
         'created': now(),
-        'recipe': {'id': recipe['id'], 'sha256': recipe_digest, 'snapshot': 'recipe.json'},
+        'recipe': {'id': recipe['id'], 'sha256': recipe_digest, 'snapshot': 'recipe.json',
+                   'promoted': not args.proposed,
+                   'proposed_from': str(Path(args.proposed).resolve()) if args.proposed else None},
         'firmware': {'profile': recipe['firmware']['profile'],
                      'version': recipe['firmware']['version'],
                      'memory': recipe['firmware']['memory'],
@@ -577,10 +652,13 @@ def cmd_build(args):
         'note': 'Built and checked on this computer. Nothing was copied to an OP-XY.',
     }
     (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
-    recipe['rollback'] = {'snapshot': (recipe.get('rollback') or {}).get('snapshot'),
-                          'delivery': delivery}
-    recipe['layout'] = {'previous_package': relative(out)}
-    write_recipe(recipe, f'built-{delivery}')
+    if args.proposed:
+        say('NOTE: a candidate build leaves the recipe untouched, and its layout is not recorded')
+    else:
+        recipe['rollback'] = {'snapshot': (recipe.get('rollback') or {}).get('snapshot'),
+                              'delivery': delivery}
+        recipe['layout'] = {'previous_package': relative(out)}
+        write_recipe(recipe, f'built-{delivery}')
     say(json.dumps({'delivery': delivery, 'image_sha256': receipt['firmware']['image_sha256'],
                     'files': len(files), 'install': relative(out / 'install'),
                     'receipt': relative(out / 'receipt.json')}, indent=2))
@@ -657,9 +735,19 @@ def main():
     integrate.add_argument('--allow-dirty', action='store_true')
     integrate.set_defaults(handler=cmd_feature_integrate)
 
+    contrib = commands.add_parser('contrib', help='upstream pull request rules')
+    contrib_commands = contrib.add_subparsers(dest='contrib_command', required=True)
+    contrib_check = contrib_commands.add_parser('check', help='check a feature branch before proposing it')
+    contrib_check.add_argument('name')
+    contrib_check.add_argument('--base', default='staging', choices=('staging', 'main'))
+    contrib_check.add_argument('--no-fetch', action='store_true')
+    contrib_check.set_defaults(handler=cmd_contrib_check)
+
     build = commands.add_parser('build', help='build and deliver the recipe')
     build.add_argument('--plan', action='store_true', help='print the pins and command; build nothing')
     build.add_argument('--id', help='delivery name (default: recipe id and the time)')
+    build.add_argument('--proposed', metavar='RECIPE',
+                       help='build an unpromoted checkpoint from a proposed recipe; the recipe stays as it is')
     build.set_defaults(handler=cmd_build)
 
     deliveries = commands.add_parser('deliveries', help='what this computer built')
