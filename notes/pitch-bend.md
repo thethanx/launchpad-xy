@@ -227,7 +227,7 @@ Status: written, host-tested, **not built, not on a device**. Worktree
 | --- | --- |
 | Latch and take | `sdk/platform/opxy-1.2.1/bend_latch.hpp`, `bend_latch.cpp` (new) |
 | Two call sites | `extension_stock.cpp`: `bend::tick()` in `sdk_extensions_controller_update` before stock's call, so this update's keys see the new latch; `if (bend::take(event)) return;` at the top of `sdk_extensions_key` |
-| Unit registration | `tooling/native.py`: `bend_latch` in `SDK_UNITS`, `UNIT_SERVICES['bend_latch'] = 'extensions'` |
+| Unit registration | `tooling/native.py`: `bend_latch`, `bend_pitch`, `bend_pitch_hooks` in `SDK_UNITS`, all three `UNIT_SERVICES[...] = 'bend_keys'` |
 | Host test | `tests/fixtures/bend_latch_service.cpp`, run against a host double of `stock.hpp` |
 
 The rules as written:
@@ -241,10 +241,10 @@ The rules as written:
    goes to the same place if the latch clears mid-hold. This is `player_buttons.cpp`'s
    rule, with the latch instead of the player page.
 4. **Nothing else changes.** Any other key, and 53/54 while the latch is off, go on
-   to `control_router.route` exactly as before. The unit is linked with the
-   extensions service, so it is in every build with a key owner.
+   to `control_router.route` exactly as before. The unit is linked only with the
+   `bend_keys` capability; every other collection calls `kit_absent` at its two sites.
 5. **The latch holds no pitch.** It changes the keys' job and nothing else. The bend
-   is momentary: `bend::held(key)` says whether a taken key is down now, and the
+   is momentary: the per-key route says whether a taken key is down now, and the
    release is what returns the pitch. There is no latched bend value anywhere in
    the unit.
 6. **The bend ramps in cents.** `bend::cents()` moves at 600 cents a second while a
@@ -281,12 +281,13 @@ The bend is behind its own extension now, not the plain extensions service.
 | Capability | `bend_keys` in `profiles/extensions.json`: `{"build": true}` |
 | Its service | `profiles/opxy-1.2.1.json` `services.bend_keys = ["bend_keys"]`, which is what the registry check requires of every build capability an extension declares |
 | Units | `bend_latch`, `bend_pitch`, `bend_pitch_hooks`, all `UNIT_SERVICES[...] = 'bend_keys'` |
-| The render site | The hook record at `0x8d518bd2` now has `service: bend_keys`, so it is patched only in a build with the capability |
-| The two router calls | `extension_stock.cpp` calls `sdk_bend_latch_take` and `sdk_bend_latch_tick` through the `kit_absent` test that `player_buttons.cpp` uses: a build without the capability resolves both symbols to `kit_absent`, so neither call runs |
+| The render site | The hook record at `0x8d518820` now has `service: bend_keys`, so it is patched only in a build with the capability |
+| The two router calls | `extension_stock.cpp` calls `sdk_bend_latch_take` and `sdk_bend_latch_tick` directly: a build without the capability resolves both symbols to `kit_absent`, whose 0 says "not taken" and "no tick" |
+| Their fallback | `tooling/native.py` `service_fallbacks`: `fallbacks['bend_keys']`, keyed on the capability the units lose, since a fallback under `extensions` would apply only in a build that has no extensions service to call them |
 | The extension | `extensions/bend_keys/extension.json`, a settings extension: capabilities only, no claims, actions or code |
 
-So a build without `bend_keys` has no latch, no cost on the controller update, no key
-take, and stock's bytes at `0x8d518bd2`.
+So a build without `bend_keys` has no latch, no key take, stock's bytes at
+`0x8d518820`, and two calls to `kit_absent` (a `R0 = 0; RTS`) where the bend would be.
 
 **One limit to know:** the key take lives in the extensions' key router, so a build
 with `bend_keys` but no code extension at all has no router to take the keys in. The
@@ -385,8 +386,9 @@ every sounding synth voice. Worktree `open-xy-personal/worktrees/pitch-bend`.
 
 | Piece | Where |
 | --- | --- |
-| Site | `0x8d518820`, the render's **entry**: `LINK 0x3c`, 4 bytes `00e80f00`. Profile record: `kind hook`, `length 4`, `before 00e80f00`, `symbol sdk_bend_pitch_enter`, `call true`, `service bend_keys`, `file_offset 0x14fa7c` | `profiles/opxy-1.2.1.json`; bytes read from the image; offset from the loader block at `0x8d4d0380` |
-| Trampoline | `sdk/platform/opxy-1.2.1/bend_pitch_hooks.s`: `HOOK_SAVE`, `CALL sdk_bend_pitch_scale`, `HOOK_RESTORE`, then stock's own `LINK 0x3c` and `JUMP.L stock_voice_render_body` (`0x8d518824`, a `--defsym` in `tooling/native.py`). Saving and restoring keeps the call's arguments (voice, output buffer) and every other register as stock passed them | assembled with `bfin-elf-as -mcpu=bf707` |
+| Site | `0x8d518820`, the render's **entry**: `LINK 0x3c`, 4 bytes `00e80f00`. Profile record: `kind hook`, `length 4`, `before 00e80f00`, `symbol sdk_bend_pitch_enter`, `call false`, `service bend_keys`, `file_offset 0x14fa7c` | `profiles/opxy-1.2.1.json`; bytes read from the image; offset from the loader block at `0x8d4d0380` |
+| Why a jump and not a call | The site's own instruction is `LINK 0x3c`, not a call: a `CALL` here overwrites `RETS` with `0x8d518824`, and the render's own `UNLINK` and `RTS` would then enter it again. A `JUMP.L` leaves `RETS` as the caller set it, and `hook.inc`'s `LINK`/`UNLINK` keep it across the `CALL` to the scale | the site's bytes; `tooling/firmware.py` `branch_instruction` |
+| Trampoline | `sdk/platform/opxy-1.2.1/bend_pitch_hooks.s`: `HOOK_SAVE`, `CALL sdk_bend_pitch_scale`, `HOOK_RESTORE`, then stock's own `LINK 0x3c` and `JUMP.L stock_voice_render_body` (`0x8d518824`, a definition in `tooling/native.py`). Saving and restoring keeps the call's arguments (voice, output buffer) and every other register as stock passed them, and the frame's `RETS` keeps the render's return address | assembled with `bfin-elf-as -mcpu=bf707` |
 | Scaling | `bend_pitch.cpp`: the 64 words at `0x11902c00` times the factor, with `q31::multiply` and a saturating shift back | dis of the write loop; `stock.hpp:56` |
 | Factor | `2^(cents/1200)` in Q30 from 12-entry tables of whole semitones, linearly between them; clamped to +/-1100 cents (2.0 at 1200 would not fit Q30 signed) | `bend_pitch.cpp` |
 | The bend value | `bend::cents()` from part 0, so the ramp and the return are the latch unit's | `bend_latch.cpp` |
