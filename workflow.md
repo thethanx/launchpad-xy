@@ -179,5 +179,15 @@ merge, not here.
   `windows-x86_64` reproduces the reference module bytes, and `sdk.py kit`
   refuses to run elsewhere. A personal image built here is valid but differs in
   instruction order.
+- **Macro Osc and Timestretch cannot build on this Mac.** Both need GCC's
+  arithmetic runtime. Only the Windows release compiler profile pins
+  `lib/gcc/bfin-elf/8.0.0/libgcc.a` in `profiles/toolchains.json`; the
+  `darwin-arm64` and `linux-x86_64` profiles pin no runtime
+  (`docs/toolchain.md:70`). A build with either machine stops at compile with
+  `This compiler profile has no authenticated arithmetic runtime`, and no
+  delivery is written. The other five -- fm2op, Karplus, Chords, Ring Mod and
+  Ping Pong -- compile here. `build --plan` cannot show this, because a plan
+  runs no compiler. Build the full set on a Windows x86_64 computer, or keep a
+  candidate of the five on this Mac with `build --proposed`.
 - A new or changed catalog entry needs the hardware CPU readout with average and
   peak. `recipe.json` `evidence` records where that measurement is.
