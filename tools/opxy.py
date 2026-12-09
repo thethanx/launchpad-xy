@@ -681,7 +681,9 @@ def cmd_build(args):
                     'files': len(files), 'install': relative(out / 'install'),
                     'receipt': relative(out / 'receipt.json')}, indent=2))
     say(f'PASS: delivered {delivery}; install from {relative(out / "install")}')
-    say('Nothing was copied to the device; the layout of this delivery became the recipe\'s build layout.')
+    say('Nothing was copied to the device.')
+    if not args.proposed:
+        say('The layout of this delivery is now the recipe\'s build layout.')
 
 
 def cmd_deliveries_list(args):
