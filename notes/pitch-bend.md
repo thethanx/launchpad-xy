@@ -332,9 +332,9 @@ So the fine pitch belongs to the audio core. This note first read that as a dead
 because the messages it had traced carried only bytes. The next section finds the
 message that carries a word.
 
-### Found: the fine path stock already uses, message `0xC1`
+### Found: a fine pitch channel, message `0xC1` (verified)
 
-Stock does not bend with `0xc3`. It has a second, fine-grained channel:
+The image has a second, fine-grained pitch channel beside `0xc3`:
 
 | Step | Address | What it is |
 | --- | --- | --- |
@@ -368,21 +368,45 @@ cents**, one of twelve words per track. The bytes are contiguous: `FP - 6` is
 
 One caution: neither the dispatcher nor the setter checks `index`. The twelve-word
 bound comes from the geometry only, so an index of 12 or more writes into the next
-track's words, and past track 7 into the note table at `0x86bdd9b0`. That is the fine channel: a continuous
-pitch offset per track, published by the GUI and applied where stock forms a
-note's pitch (`0x8d5be98a`, `0x8d5c0a7e`, `0x8d5c0aa6` all read that table).
+track's words, and past track 7 into the note table at `0x86bdd9b0`.
 
-This explains the question the note could not answer before: `0xc3` is whole
-semitones because it is the *note* channel, and stock's pad is smooth because the
-pad's reading goes into this *cent* channel instead.
+### Verified, and what is only a hypothesis
+
+Keep these apart. The route below depends on the second list, and the second list
+is not proved.
+
+**Verified against the image:**
+
+- A GUI-side sender `0x8d4dca04` composes a packet of two bytes and one 32-bit word
+  and sends it with id `0xc1`.
+- The audio dispatcher `0x8d5b1678` routes ids `0xa1`..`0xc5` through the table at
+  `0x840ab554`, and id `0xC1` (index 32) reaches `0x8d5b1b98`.
+- That handler passes `(track, index, value)` to the setter `0x8d5be970`, which
+  stores the 32-bit value at `0x86bdd830 + track*48 + index*4`.
+- The words there are 16.16 fixed point cents, and the audio pitch code reads that
+  table (`0x8d5be98a`, `0x8d5c0a7e`, `0x8d5c0aa6`).
+
+**Hypothesis, not verified:**
+
+- **That stock's pad bends held notes through this channel**, and that **one of the
+  twelve words is the pad's pitch bend**. Nothing in the image ties the pad's
+  reading to a particular index yet, and the GUI function that fills the `0xc1`
+  payload has not been found.
+- The reasoning that makes the hypothesis plausible: the pad must move a held note
+  smoothly, this channel carries a continuous value per track, and `0xc3` cannot.
+  Plausible is not proved. The pad's reading could reach the audio side another way
+  that this note has not traced.
+
+Until the GUI function is read, treat "the pad uses index N" as an assumption, not
+as a finding. It is also why step 1 of A3 below is a search, not a lookup.
 
 ### The route that gives a smooth bend: A3
 
 Hook the GUI side, where this value is computed, and put our bend in its place:
 
-1. **Find the GUI function that fills the `0xc1` payload** and the index it uses
-   for pitch bend. The sender `0x8d4dca04` has no direct caller, so this comes
-   from whoever builds the modulation words each controller update.
+1. **Find the GUI function that fills the `0xc1` payload**, and learn there which
+   index carries pitch bend, if any. The sender `0x8d4dca04` has no direct caller,
+   so this comes from whoever builds the modulation words each controller update.
 2. **Hook that function** through the ABI's existing pattern, as `track_control`
    hooks `8c0baade` and others. The hook replaces the bend word with the
    extension's value in 16.16 cents, or adds the extension's offset to it while
