@@ -320,16 +320,51 @@ each motion callback, exactly as `monitor_input` is renewed.
   because word 47 is set to 0 while the extension owns the bend. That is the
   trade the owner asked for.
 
+## Pitch units of the `0xc3` message (9 Dec 2026): whole semitones
+
+Question: can a retune give a smooth bend, or only whole semitones?
+
+**Answer: whole semitones.** The message carries MIDI pitch numbers in single
+bytes, so there is no room for a fraction of a semitone.
+
+How I checked, from the two functions I read in full:
+
+- The sender `0x8d4dc534(R0, R1, R2, arg4)` builds one 28-byte packet and puts
+  four bytes in it: `B[SP+0x1c] = R0`, `B[SP+0x1d] = R1`, `B[SP+0x1e] = R2`,
+  `B[SP+0x1f] = arg4`. Each argument is stored with a byte store (`B[...]`), not a
+  16- or 32-bit store. The id `0xc3` is in `R1` and the board object in `R0` at
+  the send.
+- The only caller, `0x8d58c532` in stock's per-tick remap, passes `R1 = R7` (the
+  note's source pitch, a byte read from the note record) and `R2` (the pitch the
+  remap computed), plus `R0 = B[P5]` and `arg4 = B[P5+5]` from the same record.
+- The function that computes `R2`, `0x8d58c418`, adds the project transpose to a
+  pitch and then keeps it inside one octave by adding or subtracting 12:
+  `R1 = 0x7f` (127), subtract 12 while above it, add 12 while below 0, and return
+  the low byte. Only whole semitones exist in that arithmetic.
+
+`docs/abi-1.2.1.md:1131` names `0x8d58c418` independently as "the project
+transpose", which agrees with this reading.
+
+### What that means for the bend
+
+- A bend built on `0xc3` steps by semitones. It cannot glide.
+- There is also an edge case: a note whose bent pitch passes 127 wraps down an
+  octave, because `0x8d58c418` subtracts 12. A bend near the top of the range
+  will jump, not clamp. The extension must clamp its bend so the sum stays in
+  0..127.
+- Smoothness in stock's own pitch bend comes from the modulation path (word 47),
+  which is applied continuously, not from a retune. So "smooth" and "route A"
+  do not go together: route A buys the gesture and the pad-off control, not a
+  glide.
+
 ## Open questions left by the decision
 
 1. **Does the Shift deferral rule change break other extensions?** A claim that
 defers Shift changes what Shift does on every screen while a chord is pending.
 The maintainers have to accept it; if they do not, the feature falls back to a
 claim on a free key plus a modifier the runtime already defers.
-2. **How fine is the bend step?** The `0xc3` message takes a pitch, not a
-fraction. Stock's own bend is smooth; a retune is whole steps unless the audio
-side takes a fractional pitch. The first version can use one semitone a press and
-say so; a smooth bend needs the audio side's pitch units.
+2. **How fine is the bend step? Answered above:** one semitone, because `0xc3`
+carries whole pitches. A smooth bend needs the modulation path, not a retune.
 3. **What happens to a note that starts while the bend is held?** It should start
 bent. The first version can retune it on the next callback, which may be heard as
 a short step.
