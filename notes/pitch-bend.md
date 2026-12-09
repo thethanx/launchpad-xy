@@ -421,13 +421,52 @@ if the value is not there, the header's pointer and a second build follow it.
 
 How to read it:
 
-1. Install the candidate below, boot, and pull the log: `python sdk.py device pull <folder>`.
+1. Install the candidate below, boot, and pull and check the log: in
+   `open-xy-personal`, run `../open-xy/.venv/bin/python tools/pull_log.py`. It lists
+   `logs/`, pulls the newest log to `~/opxy-logs/` and prints the checks below.
 2. On the device, set `engine.bendrange` on the track to a value used nowhere else in
    the project, set `highpass` to a second one, and save the project.
-3. Boot again, pull the new log, and compare the two sets of `bend_probe` lines: the word
+3. Boot again, run the same command, and compare the two sets of `bend_probe` lines: the word
    that changed from 8191 to the first value is the bend range's, and the one that
    changed to the second is `highpass`. A dump is whole when its `base` line comes first
    and `done <n>` equals the number of word lines (`n` is hex, as the offsets are).
+   `tools/pull_log.py` checks those three, and `--file <copy>` checks a copy already pulled.
+   **The log closes too early, so the dump goes to a file.** Each boot's log ends at
+   about 5.3 s with `[close log file]`, after `switched output mode to: audio`, in stock's
+   boot too (2026-12-09: stock 104 lines, 6,832 bytes, close at 7.51 s; a candidate boot 70
+   lines, 4,296 bytes, close at 5.38 s; the two differ only in the `producer_factory ... not
+   registered` lines, which follow the presets on disk). Stock's logger keeps a 64 KiB ring
+   (`tooling/l2_loader.py`), so a line written after the close never reaches the disk. The
+   probe therefore writes `user/bend_probe.txt` through newlib's `fopen`/`fwrite`/`fclose`
+   (`0x8fed0348`, `0x8fed0780`, `0x8fed00ae`, as `project_files.hpp` calls them) and keeps
+   the log line as a second carrier. Its first line, `awake`, is written before the project
+   is looked for: it says the tick runs even when no project is loaded. Read it with
+   `python tools/pull_log.py --probe`.
+
+   **The new OS runs** (2026-12-09, `candidate-20261209-1313`, SDK `a3894c58`): the device
+   wrote `user/bend_probe.txt`, 76 bytes, holding `bend_probe done 5f` — 95 word lines, so
+   the scan reached the end of the window — over the tail of an older word line
+   (`fbb:03fffff fbc:ffffffff fbd:03fffff`). So the log never showed the dump only because
+   its file closes at 5.3 s, and the tick does run.
+
+   **The first whole dump, and what it lacks.** `candidate-20261209-1322` gave a whole dump
+   (`~/opxy-logs/bend_probe.2.txt`, 7,347 bytes): `base 86bd027c 1000`, `pointer 8563dc68`,
+   `done 62`, 98 word lines, 487 nonzero words. It holds **no 8191** — the default
+   `engine.bendrange` — and no 200, 1200 or 2400, so that window carries no bend range. The
+   project pointer is a different address from the GUI object, so the next build reads the
+   loaded project's own block from it (`candidate-20261209-1327`, hash `b916f4e7…`, SDK
+   `143bea78`); `pull_log.py` now takes any `base <address> 1000` line.
+
+   **Stock's newlib ignores the append mode.** Each line was written with `fopen(path,
+   "ab")` and `fclose`, and every line landed at offset 0, so only the last one survived.
+   The file now stays open from the `awake` line to the `done` line. Build
+   `candidate-20261209-1322` (hash `1448869c…`, SDK `4d08def5`) carries that.
+
+   **A wrong check, withdrawn:** the size of `upgrade/firmware/blackfin/bin/os.ldr` does
+   not say which OS boots. `docs/build.md` states that the firmware writer reads
+   `/os.ldr`, not the upgrade directory, so that copy can stay at stock's 2,373,336 bytes
+   after a good write. Use the device's machine menu instead: this candidate leaves out
+   Macro Osc and Timestretch, so their absence is the sign that the new OS runs.
 4. Set the ramp to the word's value and delete `bend_probe.cpp` and its call in
    `bend::tick`: it is a diagnostic, not part of the feature.
 
@@ -493,6 +532,44 @@ What is **not** checked, and decides whether this works:
 2. **The range.** Still part 0's 200-cent stand-in, because the `engine.bendrange`
    reader is not traced. See [the reader section](#the-enginebendrange-reader-not-found-and-what-that-rules-out).
 3. **Anything on the device.** No build, no run.
+
+## The bend does not reach a stock engine's voices (2026-12-09, open)
+
+The latch works on the device and the ramp moves (`bend_state` line: `latch 1`, `takes 5`,
+`peak 52`). The pitch does not. The state file's `hook 0` says the hook at `8d518820` —
+which the notes above call stock's synth voice render — **never runs**, and it did not run
+either with a stock engine playing nor with the build's own machines. So that address is
+not the render a sounding track uses, and the scale in `bend_pitch.cpp` has no effect.
+
+What is now in place beyond the hook: `voice.cpp.in` scales the increments just before a
+machine's own render, and `tooling/adapters.py` emits that call only for a build with
+`bend_keys` (SDK `d1581ed6`; the generated `fm2op/voice.cpp:292` carries it and
+`module.map` resolves the symbol). That path is untested on a device.
+
+Where the strip's bend enters stock's pitch is still untraced, and the strip's own bend
+works on every engine. Finding the value it writes is the shortest way to a bend that
+follows the track's range.
+
+## The unit of `bendrange`: 8191 is 2 semitones, so 200 cents was right
+
+Found without a dump, 2026-12-09:
+
+| Fact | Evidence |
+| --- | --- |
+| The device has a **bend range control**: shift + M2 (the envelopes page), light grey knob | TE's OP-XY guide, section 14.2: "rotate the light grey knob to adjust the bend range, this is the pitch range of the pitch bend" |
+| Its states are **off, 1 to 7 semitones, and one octave** | midi.guide OP-XY CC table, CC30: "Off; 1-7 St; 8=Octave"; the 2024 manual shows "off … 1 semitone …" |
+| Preset `bendrange` **8191 is 2 semitones**, i.e. **200 cents** | two community references read the field as q15 over the nine steps: `op-xy-agent/docs/research/30-presets-samples.md` ("8191→6, 13653→10, 19113→14, 28671→21, 32767→24" on a finer scale) and `op-xy-replica` ("nine equal steps … 8191 on 2") |
+
+The stand-in `kBendRangeCents = 200` is therefore **the default preset's real range,
+not a guess**, and it stays (2026-12-09, SDK `cfca080f`, `candidate-20261209-1351`, image
+`cc662724…`): `bend_probe.cpp` and its call in `bend::tick` are deleted, and
+`tooling/native.py` links the three bend units only. The last probe pair
+(`bend_probe.5.txt` with the track at 2 semitones, `bend_probe.6.txt` at 7) changed 13
+words, 9 of them addresses that moved together by `0xa00`; **no word held the bend
+range**, so the value the audio side uses is not in the GUI's shared memory. What stays open: a track set to another range still ramps to 200
+cents, and the field's unit is not yet read from the device itself. To confirm both,
+set the track's bend range on the device and read the value it shows (a zero-cost
+check), and change it between two dumps to find the word the GUI keeps.
 
 ## The plan
 
@@ -745,3 +822,60 @@ Kept short, because these are settled:
 - The pad's calibration looks dormant: two copies, neither read.
 - The retune through `0xc3` was the first plan and is now only a fallback, because
   it cannot give a smooth bend.
+
+## The 0xa1 crossing carries one word, and any index (2026-12-10)
+
+Traced at the owner's request, statically, with `tools/stock_image.py dis`.
+
+| Fact | Evidence |
+| --- | --- |
+| `8d5acf28`, the setter the unit calls, writes the live word at `project + 0x4080 + track*0xe8 + index*4` and then calls `8d5acd9c(project, track, index)` | dis `0x8d5acf9c` `[P1] = R7`, `0x8d5acf9e` `CALL 0x8d5acd9c`; `R0` = project, `R1` = track as a byte, `R2` = index as a byte |
+| `8d5acd9c` publishes **one** word, not the track's 58: it has no loop, and the packet carries the track and the index as two bytes | `0x8d5acda4`..`0x8d5ace16` has no loop; `B[SP+0x34] = R5` (track) and `B[SP+0x35] = R6` (index) at `0x8d5ace5e`, `0x8d5ace62` |
+| It sends nothing while bit 0 of the per-track flag word at `project + 0x3e80 + track*8` is set **and** the word equals the live word. The setter writes the live word just before the call, so that compare is always equal | `0x8d5acdea`..`0x8d5ace16`: `R3 = 1 & flag`, `R7 = [I0]`, `R2 = [live + index*4]`, `CC = R7 == R2`, `IF !CC` send, else return |
+| So the send happens only while that flag bit is clear. The bit is not identified yet | the dis above; nothing here writes that word |
+| The audio side's case for id `0xa1` (table `0x840ab554`, entry 0) is `0x8d5b1982`: the track byte from `B[P5+2]`, the record base `0x84eab39c`, then `CALL 0x8d518d78` | `dump 0x840ab554` (first word `0x8d5b1982`), dis `0x8d5b1982` |
+| `8d518d78(record, track, index, value)` stores at `record + track*0xe8 + index*4` and **bounds the index not at all** | dis `0x8d518d78`: `R3 = 0xe8`, `R1 *= R3`, `R0 += R1`, `R2 <<= 2`, `R0 += R2`, `[P1] = value` |
+| `8d5ad5bc` is not an alternative crossing: it writes the pattern's stored copy (`0x3864 + index*4`) and calls `8d5ad564` | dis `0x8d5ad5bc` |
+| The adapter's `parameters` is the track record stock renders the voice with, so `parameters[36]` is that record's word 36 | `synth_shift.hpp` header; `voice.cpp.in` `@PREFIX@_render(self, output, parameters)` |
+
+**Conclusion.** The payload count and the receiver's bounds do **not** skip word 36.
+The crossing can carry it. The only gate found that can drop the message silently is
+the flag bit at `project + 0x3e80 + track*8`.
+
+**What decides it next**, in order:
+
+1. The 3-way probe now on the device (`candidate-20261210-0050`): a word of 0 in the
+   record plays an octave down; any other word plays a fifth up; unchanged pitch means
+   the render never reaches the scale. Its state file keeps the session extremes of the
+   GUI's `sent` word and the live word, so it is read after the bend is released.
+2. If the record holds 0 while the GUI's send count rises, the gate above dropped the
+   message. The next crossing to try is that flag word: read it, clear bit 0 across the
+   tick, publish, then put it back.
+3. If the record holds our factor, the crossing works and the fault is on the read side.
+   The next step then is to read the record directly with stock's own reader,
+   `8d518d94(0x84eab39c, voice[kTrack])`, as `idle_cut.cpp` does, instead of
+   `parameters[36]`.
+
+## Morph's pitch pad, read from the public repositories (2026-12-10)
+
+Checked `github.com/erhenius` at the owner's request.
+
+| Fact | Evidence |
+| --- | --- |
+| `OP-XY-MORPH` holds a machine (`machine/morphcapture`, SDK 1.40) and GUI code. It has **no pitch-bend hook**: `grep -i bend` finds only a Morph phrase shape, display text for the bend range, and the pad-mode key | clone of `erhenius/OP-XY-MORPH`, branch `main` |
+| It uses the pitch pad through the SDK: `ctrl::request_pitch_pad(bool)`, `ctrl::pitch_pressure(i32&)`, `ctrl::pitch_pad_waiting()` | `machine/morphcapture/control.cpp:610`, `:1588`, `:1647` |
+| Those calls are not in our checkout. They arrive with the SDK the Morph builds use: `erhenius/open-xy`, commit `46fd94db1631ba9c146a854d2277399ea5885689`, "Integrate shared track controller capabilities used by Morph gui2d28 v12" | `docs/INSTALLATION.md` in `OP-XY-MORPH` |
+| That SDK patches stock's physical pitch-pad dispatch at **`0x8d5b27f6`** (`CALL`, before `ffe37526`), symbol `sdk_aux_pitch_contact`, service `aux_pitch_contact`, enabled by a machine's `pitchPad` flag | `profiles/opxy-1.2.1.json:3200-3208`, `:220` |
+| The hook `sdk_aux_pitch_contact(controller, track, pressure, source)` lets a claiming machine **swallow** the contact; otherwise it forwards to stock's `8d5974e0` | `sdk/platform/opxy-1.2.1/physical_input.inc:57-66` |
+| Stock's own contact handler `8d5974e0` keeps the live bend at `project + 0x30e8 + track*0x1c`, a 28-byte block for each of 16 tracks, and calls `8d597450`; the same routine shape at `8d597540` and `8d5975a0` uses `+0x32a8` and `+0x3468` for the other two sources | dis `0x8d5974e0`, `0x8d597540`, `0x8d5975a0` |
+| Neither repository touches the 64 pitch increments or stock's voice render: their audio side only reads `0x11902c00`, exactly as ours does | `grep -i increments sdk/` in the fork; `machine/morphcapture/engine.cpp` |
+
+So Morph gives no pitch hook and no bend carrier. What it does give is the **claim hook for
+the strip** and the place the GUI keeps the bend. Neither carries a value to the audio
+board by itself.
+
+**The lead worth following:** if the strip bends a machine track on the device, then stock
+does send a bend to the audio side on some path. That path starts at `8d597450`
+(`8d5962e8`, `8d5973f8`, then `8d593c18`, `8d595e98`, `8d595f8c`, `8d5962c8`). Finding its
+message is worth more than another guess at the crossing, because that message is known to
+reach a machine voice's pitch.
