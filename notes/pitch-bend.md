@@ -182,14 +182,55 @@ What Route 1 still must settle before code:
    the bend moving, or a `notify` popup on each toggle (`notify` needs the action).
 4. **The bend itself**, per the plan below.
 
+## Part 0 as written
+
+Status: written, host-tested, **not built, not on a device**. Worktree
+`open-xy-personal/worktrees/pitch-bend`, branch `pitch-bend`.
+
+| Piece | Where |
+| --- | --- |
+| Latch and take | `sdk/platform/opxy-1.2.1/bend_latch.hpp`, `bend_latch.cpp` (new) |
+| Two call sites | `extension_stock.cpp`: `bend::tick()` in `sdk_extensions_controller_update` before stock's call, so this update's keys see the new latch; `if (bend::take(event)) return;` at the top of `sdk_extensions_key` |
+| Unit registration | `tooling/native.py`: `bend_latch` in `SDK_UNITS`, `UNIT_SERVICES['bend_latch'] = 'extensions'` |
+| Host test | `tests/fixtures/bend_latch_service.cpp`, run against a host double of `stock.hpp` |
+
+The rules as written:
+
+1. **A tap is a Shift press shorter than 250 ms.** A longer press is a hold and
+   cancels a pending tap, so a long hold plus a quick tap does not toggle.
+2. **Two taps whose releases are within 300 ms toggle the latch.** A third tap
+   starts a new pair, so it does not undo the last toggle.
+3. **The take is a press of key 53 or 54 while the latch is set.** The first press
+   decides the route and its repeats and release follow it, so a release still
+   goes to the same place if the latch clears mid-hold. This is `player_buttons.cpp`'s
+   rule, with the latch instead of the player page.
+4. **Nothing else changes.** Any other key, and 53/54 while the latch is off, go on
+   to `control_router.route` exactly as before. The unit is linked with the
+   extensions service, so it is in every build with a key owner.
+
+What was checked, and how:
+
+- The unit compiles with `-Wall -Werror` against the real `stock.hpp`, and
+  `extension_stock.cpp` parses with the two new calls, both with the host compiler.
+- `bend_latch_service.cpp` builds and passes: taps too far apart do not latch; two
+  taps do; a repeat and the release are taken; a hold does not complete a pair; a
+  taken press keeps its release when the latch clears; other keys are never taken.
+- The device compiler on this Mac fails on any unit (it hands host assembly to the
+  Blackfin assembler), so **this code has not been compiled for the OP-XY**.
+- The SDK's Python checks need Python 3.10 or later; this Mac has 3.9.6, so
+  `native.py` was only parsed, not imported.
+
+Not done, and part of the same feature: the take currently only counts presses
+(`bend::presses`), and nothing reads them yet. The bend itself is part 2.
+
 ## The plan
 
 Three parts. The first two are verified; the third has one unread unit.
 
-0. **The mode switch.** A latch byte in DDR, toggled by a Shift double tap counted
-   on the controller-update hook, and a take of 53/54 in the SDK's key unit while the
-   latch is set. The key site's 12 bytes stay the SDK's; our code sits in the router
-   that the SDK's entry calls. See [The mode switch](#the-mode-switch-double-tap-shift).
+0. **The mode switch.** Written: see [Part 0 as written](#part-0-as-written). A latch
+   toggled by a Shift double tap counted on the controller-update hook, and a take of
+   53/54 in the SDK's key unit while the latch is set. The key site's 12 bytes stay the
+   SDK's; our code sits in the router that the SDK's entry calls.
 1. **Silence the pad.** On the first nonzero bend, save word 47 and write 0 with
    `8d5acea8`. Keep it 0 while the bend is held, because the pad republishes every
    controller update. Restore the saved value on release, track change, project
