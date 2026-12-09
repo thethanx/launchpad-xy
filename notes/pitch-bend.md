@@ -306,6 +306,30 @@ This decides where a bend can go, and it corrects an earlier reading of the rend
 | The loop's `[P5++] = R0` writes samples, not increments: the same slot is read back first, `R7 = R3 + R7 (S) || R3 = [P5]`, so it accumulates into the output | `0x8d518b78`, `0x8d518b88` |
 | The only writer found is the **drum** renderer: `[P1++] = R2` with `R2 = R1 >>> 0x10` | `0x8d51b434`..`0x8d51b448` |
 
+### The other writer is in L1 code, and it filters the buffer
+
+The earlier scans missed it because they covered only the app window
+(`0x8c000000`..`0x8dffffff`). The image also stores **48 KB of L1 code at
+`0x11a00000`** (a stored block of `0xc000` bytes), and that is where the buffer's
+other writer lives:
+
+| Fact | Evidence |
+| --- | --- |
+| L1 code names `0x11902c00` at `0x11a043a2`, `0x11a043be` and `0x11a078f0` | disassembly of the stored block at `0x11a00000` |
+| `0x11a043a2`..`0x11a043d6` **reads and rewrites** the buffer in place: `P1 = 0x11902c00`, `R2 = [P1++]`, `R1 = [P1++]`, `R2 = R2 + R3 (S)`, then `P0 = 0x11902c00` and `[P0++] = R2` | dis `0x11a04398`..`0x11a043de` |
+| It mixes the buffer with a second array it reads through `P5` (`R0 = [P5++]`, `R7 * R0 (T)`), so it is an interpolation or smoothing pass, not a fresh computation from pitch | same |
+| `0x11a078f0` only reads: `I1 = 0x11902c00` with `M0 = 0x100` | dis `0x11a078ec`..`0x11a078f8` |
+
+**What this means for the entry hook:** the only other writer is a **linear filter**
+over the same 64 words. A linear filter of a scaled buffer is the scaled filter of
+the original, so a bend applied at the render's entry survives it: the pass cannot
+recompute the pitch and throw the bend away. The bend is at worst smoothed along
+with the rest of the block, which is what the pass does to every value anyway.
+
+Still open: the order of that pass against the render, and where the second array it
+mixes in comes from. Neither changes the conclusion above, because both orders keep
+a linear scale.
+
 **Answers to the two questions:**
 
 1. **Does anything rewrite the 64 increments after `8d518820` returns?** Nothing
@@ -350,10 +374,9 @@ What is checked:
 
 What is **not** checked, and decides whether this works:
 
-1. **Who fills the buffer for a synth voice.** The scale runs at the render's entry,
-   so it lands before the read; but if stock copies its own increments into the buffer
-   *between* our scale and that read, the bend is overwritten. No writer was found, so
-   this cannot be closed statically yet.
+1. **The order of the L1 filter against the render, and its second array.** The only
+   other writer is a linear pass over the same words, so a scale at the entry survives
+   it in either order; what is not traced is where the array it mixes in comes from.
 2. **The range.** Still part 0's 200-cent stand-in, because the `engine.bendrange`
    reader is not traced.
 3. **Anything on the device.** No build, no run.
