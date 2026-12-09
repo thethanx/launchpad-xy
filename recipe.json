@@ -95,7 +95,15 @@
   "layout": {
     "previous_package": null
   },
-  "evidence": [],
+  "evidence": [
+    {
+      "date": "2026-12-09",
+      "what": "stock OS 1.2.1 input",
+      "detail": "pulled from the OP-XY at /upgrade/firmware/blackfin/bin/os.ldr in MTP mode; device reported 1.2.1+0@483bb625016390d8ab89a80f0b86261dbde5921a",
+      "sha256": "60358afdaa9b58ed40411602f6d5d4e1e3e02553ff2da7e25038e71dd002b52f",
+      "path": "/Users/thethanx/Library/Application Support/OPXY-SDK/private/stock-1.2.1/os.ldr"
+    }
+  ],
   "rollback": {
     "snapshot": "history/20261209T004648-promote-probe-rollback.json",
     "delivery": null
