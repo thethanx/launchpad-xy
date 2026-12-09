@@ -320,6 +320,39 @@ each motion callback, exactly as `monitor_input` is renewed.
   because word 47 is set to 0 while the extension owns the bend. That is the
   trade the owner asked for.
 
+## Can Shift `+`/`-` move the strip's own value? (9 Dec 2026)
+
+Short answer: **not with anything found so far, and not its bend range either.**
+
+What the strip's values are, and what is known about each:
+
+| Part | Evidence | Reachable? |
+| --- | --- | --- |
+| Pressure, two halves | TE's guide: "pressure sensitive, bends down on the left, up on the right"; the calibration page's `press left` / `press right`, `leftmax` / `rightmax` | No live value found |
+| Calibration record `0x84eb59e8` | Six points (1024/2048/512 and 3216/6432/1608) plus `0x28c26`, written by `0x8d548150` | Written, never read: no code and no pointer reaches it |
+| Bend range `bendrange` | A preset field (`tooling/default_preset.json`), on the shifted instrument page per TE's guide | No word index, no address |
+| Where the strip's effect enters pitch | The modulation pair word 46 (target) and word 47 (amount), both verified | Only as parameters; the source value is not exposed |
+
+Two more senders were read this round and are not the strip: `0x8d5ad078` (`0xa9`)
+writes a value into a table at `R4 + 0x3f00` for each of eight tracks
+(`0x8d5ad1aa`..`0x8d5ad1c6`), and `0x8d5b6d5c` (`0xb8`) writes one word into a
+table at `0x86bd9c84` before posting. Neither carries a pressure value.
+
+### What this means
+
+- Shift `+`/`-` **cannot** increment the strip's value: the value is not in a place
+  the SDK can write, and the calibration that would give it a meaning is not even
+  read by stock.
+- The extension **cannot** reuse the strip's bend range, because `bendrange` has
+  no word index or address in this image. The range has to come from
+  `extension.json`.
+- What the extension *can* reuse is the strip's **off** switch and its routing:
+  word 47 (amount) and word 46 (target). Setting word 47 to zero silences the
+  strip exactly as the preset's own "off" does.
+
+So the shape of the feature does not change from the decision: silence word 47,
+and hold the bend in the extension with its own range.
+
 ## Pitch units of the `0xc3` message (9 Dec 2026): whole semitones
 
 Question: can a retune give a smooth bend, or only whole semitones?
