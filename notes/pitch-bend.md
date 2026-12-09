@@ -397,7 +397,8 @@ bend range; a preset's fields are below it (`+0x3864` is a pattern's stored copy
 same 58). Each word that is not 0 goes out as `<offset>:<value>`, five to a line,
 sixteen lines a tick, so the GUI never waits for the whole scan. Two header lines give
 the base and the word count, and the value at the project pointer `0x840a0524`: a project
-kept somewhere else is a second build's read, from that value.
+kept somewhere else is a second build's read, from that value. The last line is
+`done <n>`, the number of word lines the dump wrote.
 
 A word is eight digits so the columns line up, an offset as few as it needs, and "the
 offset	the line's" is not needed: the base line gives it, so `address = base + offset *
@@ -425,18 +426,20 @@ How to read it:
    the project, set `highpass` to a second one, and save the project.
 3. Boot again, pull the new log, and compare the two sets of `bend_probe` lines: the word
    that changed from 8191 to the first value is the bend range's, and the one that
-   changed to the second is `highpass`.
+   changed to the second is `highpass`. A dump is whole when its `base` line comes first
+   and `done <n>` equals the number of word lines (`n` is hex, as the offsets are).
 4. Set the ramp to the word's value and delete `bend_probe.cpp` and its call in
    `bend::tick`: it is a diagnostic, not part of the feature.
 
-**The candidate package** (2026-12-09): `builds/candidate-20261209-1148/`, built from
+**The candidate package** (2026-12-09): `builds/candidate-20261209-1157/`, built from
 `scratch/probe-five.json` with `build --proposed`, so the recipe is untouched and its
 layout is not recorded. Five machines (fm2op, Karplus, Chords, Ring Mod, Ping Pong: Macro
 Osc and Timestretch are left out because this Mac cannot compile them, `workflow.md`),
-the three core extensions, `bend_keys`, SDK `352cd1f1`, image `a0d5007f…`, nine files.
+the three core extensions, `bend_keys`, SDK `5fb7219b`, image `a16fd95b…`, nine files.
 Checks on the built image: it carries `bend_probe`'s tag, and the hook site at
 `0x8d518820` changed from `00e80f00` to `dee22cac`, the jump. **Nothing is installed**,
-and no device has run it. `candidate-20261209-1140` is the three-window read it replaces.
+and no device has run it. `candidate-20261209-1148` (one window, no `done` line) and
+`candidate-20261209-1140` (three windows) are the builds it replaces.
 
 What the build found and fixed: `extern "C"` gives a Blackfin symbol a leading
 underscore, and both the router (`__asm__`, `extension_stock.cpp`) and the hook
@@ -455,7 +458,7 @@ the dump, so the word is pinned by two values and not by one default.
 
 ## Part 2 as written
 
-Status: written, host-tested, **built with the probe as `candidate-20261209-1148`, not
+Status: written, host-tested, **built with the probe as `candidate-20261209-1157`, not
 installed, not on a device**. The bend now reaches every sounding synth voice. Worktree
 `open-xy-personal/worktrees/pitch-bend`.
 
