@@ -388,35 +388,52 @@ Checked on 2026-12-09. Two things stand in the way.
 | `python sdk.py device list` (`open-xy`) | `FAIL: Expected one OP-XY in file-transfer mode, found none` |
 | Any way to read a word of the device's RAM | None over MTP, which moves files only. The device's diagnostic channel is USB MIDI (`tools/benchmark.py`, which needs `python -m pip install python-rtmidi`), and the firmware answers only the requests its own build carries (`docs/profiling.md`) |
 
-So the read takes a build, an install and a log read. **The probe is written**
-(2026-12-09): `sdk/platform/opxy-1.2.1/bend_probe.cpp`, linked with `bend_keys` and
-called once per boot from `bend::tick` as soon as the project is loaded. It writes the
-project pointer, the 64 words below the track block and each of the eight tracks' 58
-words to the device's own log: ten words of eight hex digits to a line, tagged
-`bend_probe`, through `0x8c042efc` (the logger `usb_host.cpp` already uses, level 3).
-`docs/build.md` puts the device's log in `logs/`, and `usb_host.cpp` calls it the file
-the logger starts at each boot; neither has been read here.
+So the read takes an install and a log read, and **the probe is written and built**
+(2026-12-09). `sdk/platform/opxy-1.2.1/bend_probe.cpp` is linked with `bend_keys` and
+called from `bend::tick` once the project is loaded. It scans three windows the whole way
+through and logs every word that is not 0 as `<offset>:<value>`, five to a line,
+twenty-four lines a tick, so the GUI does not wait for the whole scan.
+
+| Window | Base | Words | Why |
+| --- | --- | --- | --- |
+| `0` | `0x86bd027c`, the GUI's project object (`docs/abi-1.2.1.md`) | `0x2000` (32 KiB) | the struct that holds the track block at `+0x4080`; its last known field is `+0x47c0` |
+| `1` | whatever `0x840a0524` points at, when it is another struct | `0x2000` | the pointer `extension_stock.cpp` reads as the project |
+| `2` | `0x84eab39c`, the audio side's copy of the tracks' words | `0x740` | what the sounding voices read |
+
+Each window starts with a `base` line that gives its address and word count, so no
+offset is guessed: `address = base + offset * 4`. The logger is stock's
+`0x8c042efc(3, "bend_probe", 1, "%s", ...)`, the one `usb_host.cpp` uses, whose lines
+stop at 120 characters; `docs/build.md` puts the device's log in `logs/`, and
+`usb_host.cpp` calls it the file the logger starts at each boot. Neither has been read
+here.
 
 How to read it:
 
-1. Build a package that selects the extension, install it, and boot.
+1. Install the candidate below, boot, and pull the log: `python sdk.py device pull <folder>`.
 2. On the device, set `engine.bendrange` on the track to a value used nowhere else in
-   the project, set `highpass` to a second one, and save.
-3. Pull `logs/` (`python sdk.py device pull <folder>`), take the `bend_probe` lines, and
-   find those two values. The word between them is the bend range's, and the word after
-   it is `highpass`.
-4. Delete `bend_probe.cpp` and its call in `bend::tick` when the word is known: it is a
-   diagnostic, not part of the feature.
+   the project, set `highpass` to a second one, and save the project.
+3. Boot again, pull the new log, and compare the two sets of `bend_probe` lines: the word
+   that changed from 8191 to the first value is the bend range's, and the one that
+   changed to the second is `highpass`.
+4. Set the ramp to the word's value and delete `bend_probe.cpp` and its call in
+   `bend::tick`: it is a diagnostic, not part of the feature.
 
-Checked here: `bend_latch.cpp`, `bend_probe.cpp` and `bend_pitch.cpp` compile for the
-device with the SDK's own flags (`-Wall -Werror`, `-mcpu=bf707`, `-S` then `bfin-elf-as`),
-and both host fixtures still pass. **Not run:** no package is built and nothing is
-installed. A plain `bfin-elf-g++ -c` fails on this Mac: the toolchain's `g++` looks for a
-bare `as`, so GCC's output reaches Apple's assembler. The SDK's own path never does that,
-because it compiles to assembly and assembles with the toolchain's `bfin-elf-as`.
+**The candidate package** (2026-12-09): `builds/candidate-20261209-1140/`, built from
+`scratch/probe-five.json` with `build --proposed`, so the recipe is untouched and its
+layout is not recorded. Five machines (fm2op, Karplus, Chords, Ring Mod, Ping Pong: Macro
+Osc and Timestretch are left out because this Mac cannot compile them, `workflow.md`),
+the three core extensions, `bend_keys`, SDK `718357c9`, image `c438f2f2…`, nine files.
+Checks on the built image: it carries `bend_probe`'s tag, and the hook site at
+`0x8d518820` changed from `00e80f00` to `dee22cac`, the jump. **Nothing is installed**,
+and no device has run it.
 
-Two of the recipe's machines (Macro Osc and Timestretch) still cannot build on this Mac
-(`workflow.md`), so a probe package here either leaves them out or is built on Windows.
+What the build found and fixed: `extern "C"` gives a Blackfin symbol a leading
+underscore, and both the router (`__asm__`, `extension_stock.cpp`) and the hook
+(`.extern`, `bend_pitch_hooks.s`) name the bare one, so the first link missed
+`sdk_bend_latch_take`, `sdk_bend_latch_tick` and `sdk_bend_pitch_scale`. Each definition
+now carries its own `__asm__` label. A plain `bfin-elf-g++ -c` fails on this Mac (its
+`g++` looks for a bare `as`, which is Apple's); the SDK's own path compiles to assembly
+and assembles with the toolchain's `bfin-elf-as`, so a build here works.
 
 One fact to lean on, from the preset file and **not** from memory:
 `tooling/default_preset.json` puts `highpass` (default 0) directly after
@@ -427,8 +444,9 @@ the dump, so the word is pinned by two values and not by one default.
 
 ## Part 2 as written
 
-Status: written, host-tested, **not built, not on a device**. The bend now reaches
-every sounding synth voice. Worktree `open-xy-personal/worktrees/pitch-bend`.
+Status: written, host-tested, **built once as `candidate-20261209-1140` with the probe,
+not installed, not on a device**. The bend now reaches every sounding synth voice.
+Worktree `open-xy-personal/worktrees/pitch-bend`.
 
 | Piece | Where |
 | --- | --- |
