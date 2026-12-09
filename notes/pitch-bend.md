@@ -59,6 +59,35 @@ is `0x8c000000`..`0x8dffffff`, 1,861,260 stored bytes.
 The word **names** are verified. That the pad's reading reaches pitch through the
 46/47 pair is **not** verified; see [Open questions](#open-questions).
 
+### The assigned pitch bend value is the preset's `engine.bendrange`
+
+| Fact | Evidence |
+| --- | --- |
+| Stock's preset keys are a string pool in the image, and `bendrange` is one of them, directly after `engine`: `... version, engine, bendrange, volume, transpose, detune, width, tuning.scale, tuning.root, highpass, modulation, modwheel, target, amount, aftertouch, pitchbend, velocity ...` | `strings bend` finds `bendrange` at `0x8403a39c`; `dump 0x8403a330 0x140` shows the neighbours |
+| There is a second pool with the same keys, from a second preset version, at `0x84040bb4`: `... mtime, engine, bendrange, playmode, poly, volume, params, envelope ...` | `dump 0x84040b40 0x100` |
+| The harness's copy of stock's default preset has exactly that key: `"engine": {"bendrange": 8191, "volume": 16384, "transpose": 0, ...}` | `tooling/default_preset.json:3` |
+| **No live track word holds a range.** The 16 words from 42 are: modwheel target/amount, aftertouch target/amount, **pitchbend target**, **pitchbend amount**, velocity sens, portamento type, tuning, width, transpose, tuning root, high pass, velocity target/amount, detune | `words 42` over the table at `0x8406e640` |
+
+The bend range is therefore a **preset (engine) field, not one of the track's live
+words**. Each track holds its own preset, so the value is per track in practice,
+but it reaches the track through the preset, not through the 58-word table.
+
+What this does **not** establish:
+
+1. **The unit of 8191.** In the same preset `volume` is 16384 and `modulation.*.amount`
+   is 16384. If 16384 is unity, `bendrange` 8191 is about 0.5 of something, and the
+   same default would be 2 semitones only if that something is 4 semitones. A Q15
+   reading gives 0.9999. Neither is proven.
+2. **Where the running firmware reads it.** No stored pointer to either pool string
+   exists (a scan of every stored payload finds none), so the parser reaches the
+   keys another way. The reader of the `engine.bendrange` field is not traced yet.
+3. **Whether the pad's own bend already uses it.** That would show the mapping
+   directly, but the pad's chain is still untraced ([Open questions](#open-questions)).
+
+So part 0's 200-cent stand-in stays in the code, and the note says why. The next
+step is to trace the preset parser to the field's offset, which gives both the
+unit and the live address the ramp should read.
+
 ### The pad and its calibration
 
 | Fact | Evidence |
@@ -456,11 +485,11 @@ related to it. It is recorded here as an open lead, not as a fact.
 1. **The double-tap window and the controller-update rate.** Not measured here.
    `0x8c0baaf0` runs once a GUI loop; 300 ms must be a whole number of those. The
    same rate sets how coarsely the 600 cents a second ramp lands.
-2. **Which word holds the assigned pitch bend value.** The preset has `bendrange`
-   8191 (`tooling/default_preset.json:3`) and `modulation.pitchbend` amount 16384,
-   and the note's word map names 46 pitchbend target and 47 pitchbend amount. None
-   of these is verified as the range in cents or semitones the keys should reach.
-   Until it is, part 0's 200 cents is a stand-in.
+2. **The unit of `engine.bendrange` and where the firmware reads it.** The setting
+   is found ([above](#the-assigned-pitch-bend-value-is-the-presets-enginebendrange));
+   its unit and its reader are not. Until they are, the ramp keeps the 200-cent
+   stand-in. The trace is the preset parser: the key's field offset gives both the
+   unit and the live address to read.
 3. **The unit of the add at `0x8d518130`.** The site is found and shared by start
    and render, and no code in the image fills its table. A device or simulator read
    of `0x84eab118` at two pitches is the cheapest way to get the unit.
