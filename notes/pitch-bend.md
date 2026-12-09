@@ -148,7 +148,7 @@ The per-block path is stock's synth voice render method:
 | Fact | Evidence |
 | --- | --- |
 | Stock's synth voice render starts at `8d518820` (`LINK 0x3c`). It has no direct `CALL` site, so it is a method in stock's voice method table, which stock calls once per 64-sample block while a note sounds | dis `8d518820`; `docs/abi-1.2.1.md:642` |
-| It first moves a block of voice values a tenth of the way to their targets: `R3 = target - current`, `R3 *= R7` with `R7 = 429496730` (`0x1999999A`, one tenth in Q32), `R2 = current + R3`, stored back | dis `8d518844`..`0x8d518872` |
+| It first moves a block of voice values a fifth of the way to their targets: `R3 = target - current`, `R3 = R3 * R7 (T)` with `R7 = 429496730` (`0x1999999A`, 0.2 in Q31 through the fractional multiply), `R2 = current + R3`, stored back | dis `8d518844`..`0x8d518872` |
 | It then computes the voice's 64 per-sample pitch increments into `0x11902c00` (`R2 = 294661120` at `0x8d518a32`), in eight groups of eight, clamping with `MIN(R3, 21474836)` | dis `0x8d518a32`..`0x8d518b18` |
 | `0x11902c00` is the SDK's `kPitchIncrements`: "64 per-sample phase increments of the voice being rendered" | `sdk/platform/opxy-1.2.1/stock.hpp:56` |
 | The drum renderer uses the same buffer at `0x8d51b434`, and publishes it shifted right by 16 | dis `0x8d51b434`; `sdk/platform/opxy-1.2.1/drum_voice.cpp.in:275-278` |
