@@ -345,6 +345,39 @@ a linear scale.
    the table, by a call, never by a jump. The trampoline's stack arithmetic was
    therefore sound; it was simply at the wrong end of the function.
 
+### The `engine.bendrange` reader: not found, and what that rules out
+
+The ramp still uses part 0's 200-cent stand-in. The reader was not traced, and an
+address is **not** known, so none is written here. What the search did establish:
+
+| Finding | Evidence |
+| --- | --- |
+| The key name has exactly **two** copies in the image. Resource pool: `0x8403a39c` (block `0x8403a1f4`), neighbours `version` `0x8403a38c`, `volume` `0x8403a3a8`, `transpose` `0x8403a3b0`. L2 data blob: `0x080326b0` (block `0x080100d4`, `0x2bf2c` bytes) and `0x08034d5c`, a `.preset` field-order pool (`type, drum, name, version, platform, OP-XY, octave, mtime, engine, bendrange, playmode`) | byte scan of the whole 2,373,336-byte image; block map from the loader table |
+| **No code loads any of those addresses.** Search of every 32-bit immediate (stored as a hi16/lo16 pair) in every stored block gives 0 hits for `0x8403a39c`, `0x8403a38c`, `0x8403a000`, `0x84000000`, `0x080326b0`, `0x08030000` | halves search over all 491 payload-bearing blocks, app window and L1 block included |
+| **No stored 32-bit pointer** to any name in the pool. The only pointer of the whole pool is to `gate` | same scan |
+| No name hash: FNV prime `16777619`, FNV offset `0x811c9dc5` and djb2 `5381` appear nowhere | same scan |
+| No defaults blob: `8191` appears only inside UI graphics data (`0x8405xxxx`) and as scattered values, never in a preset-default table | `u16`/`u32` scan with context |
+| The **track word map has no bend-range word**. Table `0x8406e598`: word 42 `modwheel target`, 43 `modwheel amount`, 44 `aftertouch target`, 45 `aftertouch amount`, 46 `pitchbend target`, 47 `pitchbend amount`, 48 `velocity sens`, … 57 `detune`; the pointer run ends at `user11` | pointer table read directly |
+
+The keys are therefore reached through a **runtime base**, not an address in code:
+the pool is inside a loader block, and the reader must take the block's base from the
+load table. A static search for an address cannot reach it. That is why the earlier
+"no stored pointer to either string" held: there is no pointer anywhere.
+
+Two consequences:
+
+- **The unit is not established.** The only scale evidence is the preset field scale:
+  `bendrange` defaults to 8191 beside `volume` 16384 and envelope `sustain` 32767 in
+  the same default preset, so the field is 14-bit. Whether 8191 means 200 cents
+  cannot be shown from the image.
+- **The stand-in stays.** 200 cents is a guess for the default preset only. A track
+  with a different bend range still ramps to 200 cents.
+
+**The route that can close it** is a live read on the device: dump the loaded project
+struct and find the word that is 8191 in a default preset and changes with
+`engine.bendrange`. Tracing statically would need the loader's block table, which is
+built before the app runs.
+
 ## Part 2 as written
 
 Status: written, host-tested, **not built, not on a device**. The bend now reaches
@@ -378,7 +411,7 @@ What is **not** checked, and decides whether this works:
    other writer is a linear pass over the same words, so a scale at the entry survives
    it in either order; what is not traced is where the array it mixes in comes from.
 2. **The range.** Still part 0's 200-cent stand-in, because the `engine.bendrange`
-   reader is not traced.
+   reader is not traced. See [the reader section](#the-enginebendrange-reader-not-found-and-what-that-rules-out).
 3. **Anything on the device.** No build, no run.
 
 ## The plan
