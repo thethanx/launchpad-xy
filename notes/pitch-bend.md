@@ -897,3 +897,16 @@ carrying a word to the audio board. Built as `candidate-20261210-0120`, SDK `9e7
 Open: whether stock's contact moves a **machine** engine's voices (the owner says the strip
 bends every engine). The state file now records the session's extremes of the cents and of
 the pressure sent, for a read after the bend is released.
+
+## The first contact test: the ramp lost its fraction (2026-12-10)
+
+`candidate-20261210-0120` reached the device and ran (its state file has the new fields):
+
+    bend ticks 5796 latch 1 cents 0 track 4 sends 6a centslo -14 centshi 9 press 0 preslo -333 preshi 170
+
+So the keys **did** call stock's pitch contact 106 times. The pitch did not move because the
+value was tiny: the ramp reached only 14 and 9 cents, so stock got at most 170 of the strip's
+8191. `ramp()` computed `elapsed * 600 / 1000000` and returned when that was 0, dropping the
+remainder each tick; the controller update is shorter than one cent's 1666 us, so the ramp
+stood almost still. It now carries the leftover microseconds between ticks (`us_carry`), which
+makes the rate right at any tick rate. Fixed and built as `candidate-20261210-0140`.
