@@ -367,8 +367,8 @@ cents**, one of twelve words per track. The bytes are contiguous: `FP - 6` is
 `SP + 0x1e` land side by side, which is what the handler reads.
 
 One caution: neither the dispatcher nor the setter checks `index`. The twelve-word
-bound comes from the geometry only, so an index of 12 or more would write past the
-last track and into the byte after the table. That is the fine channel: a continuous
+bound comes from the geometry only, so an index of 12 or more writes into the next
+track's words, and past track 7 into the note table at `0x86bdd9b0`. That is the fine channel: a continuous
 pitch offset per track, published by the GUI and applied where stock forms a
 note's pitch (`0x8d5be98a`, `0x8d5c0a7e`, `0x8d5c0aa6` all read that table).
 
