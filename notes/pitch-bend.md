@@ -284,7 +284,7 @@ The bend is behind its own extension now, not the plain extensions service.
 | The render site | The hook record at `0x8d518820` now has `service: bend_keys`, so it is patched only in a build with the capability |
 | The two router calls | `extension_stock.cpp` calls `sdk_bend_latch_take` and `sdk_bend_latch_tick` directly: a build without the capability resolves both symbols to `kit_absent`, whose 0 says "not taken" and "no tick" |
 | Their fallback | `tooling/native.py` `service_fallbacks`: `fallbacks['bend_keys']`, keyed on the capability the units lose, since a fallback under `extensions` would apply only in a build that has no extensions service to call them |
-| The extension | `extensions/bend_keys/extension.json`, a settings extension: capabilities only, no claims, actions or code |
+| The extension | `open-xy-personal/extensions/bend_keys/extension.json`, outside the SDK checkout: a settings extension of capabilities only, no claims, actions or code. The SDK's own `extensions/` folder holds only `cpu`, which its release kit ships (`extensions/README.md`), and `tests/test_cpu_capabilities.py` and `tests/test_release.py` both check that it holds nothing else |
 
 So a build without `bend_keys` has no latch, no key take, stock's bytes at
 `0x8d518820`, and two calls to `kit_absent` (a `R0 = 0; RTS`) where the bend would be.
