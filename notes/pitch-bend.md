@@ -400,8 +400,10 @@ What the code does:
   `record = 0x86bdd830 + track*48`.
 - In `8d5c09d6` the word that is read is chosen by a semitone class.
   `R2 = x + 0x3c` (60), `R1 = note + 0x90` (144), `R5 = R1 - R2`, so
-  `R5 = note - x + 84`. Then `R1 = R5 / 3` (magic `715827883`), `R1 *= 12`,
-  `R6 = R5 - R1`, which is `R5 mod 12`.
+  `R5 = note - x + 84`. Then the divide-by-12 idiom: `(R7:6) = R5 * 715827883`
+  (`0x2AAAAAAB`), `R1 = R7 >>> 1` (the product's top 32 bits shifted, about
+  `R5 / 12`), `R1 *= 12`, `R6 = R5 - R1`. The remainder `R6` is `R5 mod 12`, so
+  `R6` is a semitone class in 0..11.
 - `R2 = R6 << 2`, `P4 = record + R6*4`, and `R1 = [P4]` is the word for that class.
   Beside it, `P1 = 0x86bdd9b0 + (x+60)*4` gives the note's base pitch, and the code
   adds `100 * class` cents on top. So a degree is 100 cents plus its stored offset.
