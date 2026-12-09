@@ -5,9 +5,10 @@ file or command that shows it. Guesses and withdrawn routes are at the end.
 
 Status: no SDK source changed. Worktree `open-xy-personal/worktrees/pitch-bend`
 (branch `pitch-bend`, from `origin/staging` 8f34babd). The per-block site is found
-(`8d518820`), and its increment loop is **phase domain**, so no field there holds
-cents. The cents-to-increment conversion is still unread; scaling the 64 values at
-`0x11902c00` is the option that works with what is known.
+(`8d518820`), and the pitch field it converts is `[P3+0x28]`, with one add at
+`0x8d518130` shared by a new note and a held one. Its unit is not proven, because
+the tables it uses are runtime data. Scaling the 64 values at `0x11902c00` is the
+option that works with what is known.
 
 ## The feature
 
@@ -130,11 +131,12 @@ Two parts. The first is verified; the second has one unread site.
    `8d5acea8`. Keep it 0 while the bend is held, because the pad republishes every
    controller update. Restore the saved value on release, track change, project
    change, and when the extension stops.
-2. **Bend in cents.** Reserve eight DDR words, one a track, in 16.16 fixed point.
-   Add the track's word in the voice render `8d518820`, before it turns the
-   voice's pitch into the 64 increments at `0x11902c00`, and write it from the
-   motion callback once per controller update. Stock's pitch arithmetic is already
-   in cents, so this costs one add a block.
+2. **Bend in cents.** Reserve eight DDR words, one a track, in 16.16 fixed point,
+   and write them from the motion callback once per controller update. The insert
+   is one add at `0x8d518130`, where the note's tuning joins the pitch the render
+   converts, and that path serves a held note and a new one. The add is one a block
+   a voice, but its unit is not yet proven, so scaling the 64 values at
+   `0x11902c00` is the fallback that needs no unit beyond the ratio.
 
 Why a native patch: the fine pitch lives on the audio core. The GUI side reaches it
 only by message, and the only fine message found (`0xc1`) is the scale channel.
@@ -183,23 +185,40 @@ The helpers:
 | `8d5180e8` | Reads a table with 20-byte entries at `0x84eaafc4` and `0x84eab118`, and copies a word from it when its second argument is not 0 |
 | Table `0x84050a84` | 8-byte entries of two Q31 words, read at `P0 = 0x84050a84 + 8*frac` with `frac = value & 0x7f` and an octave index from `value >> 7`. The loop interpolates between two neighbours with weights from the fraction. Entry 0 is `(0x4c3119e8, 0xffff19e8)`, entry 1 `(0x4c301970, 0x00001a60)`: the first word falls very slowly and the second rises from about zero |
 
-**No field in this loop holds pitch in cents.** Every value it reads is either a
-phase accumulator it advances itself or a weight. The cents that `8d5c0a70`
-computes are converted to an increment before this point, and the loop then works
-in the phase and coefficient domain: `8d5180a0` is a phase wrap, and the table at
-`0x84050a84` is indexed like a waveform lookup, not like a pitch.
+### The conversion is `8d5180e8` (verified)
 
-### What that means for the insert
+The render does convert the note's pitch. It calls the helper `8d5180e8` twice a
+block, once for the block's pitch and once for the next one:
 
-| Option | Cost | State |
-| --- | --- | --- |
-| Add cents to a smoothed control before the loop | one add a block | Needs the pitch control in the smoothed block at `[P3+0x38]` onward, which the slew loop at the top of the render fills from its parameter array. Not yet named |
-| Scale the 64 increments after `0x11902c00` is written | 64 multiplies a block | Works today: the buffer and its address are known, and multiplication by a cents ratio is exact |
-| Hook the cents-to-increment conversion | one site | The cheapest if the conversion is one place; not yet located |
+| Fact | Evidence |
+| --- | --- |
+| First call: `R0 = [P3+0x24]`, `R1 = [P3+0x28]`, `R2 = [P3+0x20]` | `0x8d51896e`, arguments set at `0x8d518962`..`0x8d51896a` |
+| Second call: the same, with `R1 = [P3+0x28] + 1` | `0x8d51897c`..`0x8d518988` |
+| The loop then interpolates between the two results across the block's 64 samples | `0x8d518a3e`..`0x8d518b40` |
+| Inside the helper, `R2 *= 0x14` (20) indexes a table of 20-byte records at `0x84eaafc4`, and `[record+0x4]` is copied to the caller's pointer | `0x8d5180ee`..`0x8d518110` |
+| `R0 *= 0x28` (40) indexes a table of 40-byte records at `0x84eab118`, and **`[record+0x20]` is added to the pitch**: `R1 = R1 + R7` | `0x8d518112`..`0x8d518134` |
+| The result is `0x84caad44 + index*40` plus that product, so the output is an absolute value looked up by index with the pitch as a term | `0x8d518124`..`0x8d51813e` |
+| The helper has four callers: the two in this render, and `0x8d568ade` and `0x8d568af8` in the note-start path, with the same bracketed pitch and pitch+1 | dis each |
 
-So the plain answer to "which field holds pitch in cents" is **none of the
-increment loop's fields**. The search moves to the conversion the render uses
-before the loop, and the smoothed control block is the best place to look.
+So the pitch field the render converts is **`[P3+0x28]`**, and the place the note's
+tuning joins it is the one add at **`0x8d518130`**. That add is shared by a new note
+and a sounding one, which is exactly the property the feature needs.
+
+### Can our offset go there as one add?
+
+| Question | Answer |
+| --- | --- |
+| Is there a single add site? | Yes, `0x8d518130` (`R1 = R1 + R7`), in a helper with four callers |
+| Is it one add for a held note and a new one? | Yes: the start path and the render both call the same helper |
+| Is its unit cents? | **Not established.** The three tables (`0x84eaafc4`, `0x84eab118`, `0x84caad44`) are **runtime data**: they are not stored in the image, so their contents cannot be read here. `[P3+0x28]` is advanced by 1 between the two calls in one block, which is a step, not a scale |
+
+So the add is the right site, and the one thing missing is the unit. Two ways to
+settle it: find what fills `0x84eab118` at boot, or read the table on a device or
+simulator while a note sounds.
+
+Until that is known, the provable option stays: scale the 64 values at
+`0x11902c00` by the cents ratio. It costs 64 multiplies a block and needs no unit
+beyond the ratio itself.
 
 ### What the SDK change needs
 
@@ -226,11 +245,10 @@ before the loop, and the smoothed control block is the best place to look.
 
 ## Open questions
 
-1. **Where the render's cents become increments.** The increment loop is phase
-   domain, so the conversion sits before it. The smoothed control block at
-   `[P3+0x38]` onward, filled from the render's parameter array, is the first
-   place to look; the note-start path (`8d5c0a70`) computes the cents it would
-   convert.
+1. **The unit of the add at `0x8d518130`.** The site is found and shared by start
+   and render. What is missing is whether `[P3+0x28]` and `[0x84eab118+40*idx+0x20]`
+   are cents, and the tables are runtime data, so the image cannot say. Read
+   `0x84eab118` on a device or find what fills it at boot.
 2. **Where stock applies the pad's bend.** Now that the per-block site is known,
    this is a narrower question: does the pad's value change one of those fields,
    or does it reach the increments another way? An answer may show a better insert
