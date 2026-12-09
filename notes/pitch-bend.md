@@ -379,6 +379,27 @@ struct and find the word that is 8191 in a default preset and changes with
 `engine.bendrange`. Tracing statically would need the loader's block table, which is
 built before the app runs.
 
+### The live read: not done, and what it needs
+
+Checked on 2026-12-09. Two things stand in the way.
+
+| Check | Result |
+| --- | --- |
+| `python sdk.py device list` (`open-xy`) | `FAIL: Expected one OP-XY in file-transfer mode, found none` |
+| Any way to read a word of the device's RAM | None over MTP, which moves files only. The device's diagnostic channel is USB MIDI (`tools/benchmark.py`, which needs `python -m pip install python-rtmidi`), and the firmware answers only the requests its own build carries (`docs/profiling.md`) |
+
+So the read takes three steps, and the second is a write to the device that needs the
+owner's explicit yes: a build with a small unit that sends the project's words on a
+MIDI request, installed with `sdk.py device push`, then a capture with a default
+preset loaded.
+
+One fact to lean on, from the preset file and **not** from memory:
+`tooling/default_preset.json` puts `highpass` (default 0) directly after
+`engine.bendrange` (8191). That the loaded struct keeps this order is the hypothesis
+the read tests. A better test than "the word that is 8191": set `bendrange` to a value
+used nowhere else in the project and `highpass` to another, then look for that pair in
+the dump, so the word is pinned by two values and not by one default.
+
 ## Part 2 as written
 
 Status: written, host-tested, **not built, not on a device**. The bend now reaches
