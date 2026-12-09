@@ -372,8 +372,8 @@ track's words, and past track 7 into the note table at `0x86bdd9b0`.
 
 ### Verified, and what is only a hypothesis
 
-Keep these apart. The route below depends on the second list, and the second list
-is not proved.
+Keep these apart. The hypothesis below was later checked against the pitch routine
+and **retracted**; the next section gives the reason.
 
 **Verified against the image:**
 
@@ -386,47 +386,59 @@ is not proved.
 - The words there are 16.16 fixed point cents, and the audio pitch code reads that
   table (`0x8d5be98a`, `0x8d5c0a7e`, `0x8d5c0aa6`).
 
-**Hypothesis, not verified:**
+### Read stock's pitch routine: the twelve words are scale degrees (verified)
 
-- **That stock's pad bends held notes through this channel**, and that **one of the
-  twelve words is the pad's pitch bend**. Nothing in the image ties the pad's
-  reading to a particular index yet, and the GUI function that fills the `0xc1`
-  payload has not been found.
-- The reasoning that makes the hypothesis plausible: the pad must move a held note
-  smoothly, this channel carries a continuous value per track, and `0xc3` cannot.
-  Plausible is not proved. The pad's reading could reach the audio side another way
-  that this note has not traced.
+Reading the pitch routine changes the answer. It also retracts the earlier idea
+that one of the twelve words could be the pad's bend. The twelve words are **not**
+twelve modulation sources. Each one is the cents offset of a semitone class in the
+track's scale.
 
-Until the GUI function is read, treat "the pad uses index N" as an assumption, not
-as a finding. It is also why step 1 of A3 below is a search, not a lookup.
+What the code does:
 
-### The route that gives a smooth bend: A3
+- `8d5c0a70(track, note, x)`: `R3 = 0x30` (48), `R0 = track * 48`,
+  `R7 = 0x86bdd830`, `R0 = R7 + R0`, then `CALL 8d5c09d6(record, note, x)` with
+  `record = 0x86bdd830 + track*48`.
+- In `8d5c09d6` the word that is read is chosen by a semitone class.
+  `R2 = x + 0x3c` (60), `R1 = note + 0x90` (144), `R5 = R1 - R2`, so
+  `R5 = note - x + 84`. Then `R1 = R5 / 3` (magic `715827883`), `R1 *= 12`,
+  `R6 = R5 - R1`, which is `R5 mod 12`.
+- `R2 = R6 << 2`, `P4 = record + R6*4`, and `R1 = [P4]` is the word for that class.
+  Beside it, `P1 = 0x86bdd9b0 + (x+60)*4` gives the note's base pitch, and the code
+  adds `100 * class` cents on top. So a degree is 100 cents plus its stored offset.
 
-Hook the GUI side, where this value is computed, and put our bend in its place:
+That is a scale table: twelve degrees, one offset each, and the index is the
+degree. **Pitch bend is not one of the twelve.** The dirty byte at
+`0x86bdac70 + track` fits too: changing a degree has to rebuild the 128-entry note
+table, which the loop at `0x8d5c0b1c` does.
 
-1. **Find the GUI function that fills the `0xc1` payload**, and learn there which
-   index carries pitch bend, if any. The sender `0x8d4dca04` has no direct caller,
-   so this comes from whoever builds the modulation words each controller update.
-2. **Hook that function** through the ABI's existing pattern, as `track_control`
-   hooks `8c0baade` and others. The hook replaces the bend word with the
-   extension's value in 16.16 cents, or adds the extension's offset to it while
-   it is nonzero. Stock still does the sending, so there is no race and no queue.
-3. **Silence the pad as A already does** while the extension owns the bend: write
-   word 47 = 0 and restore it on release.
-4. **Read Shift and `+`/`-` in the motion callback**, as already designed, and keep
-   the bend in the extension's own state.
+So `0xc1` sets a scale degree. It cannot bend a held note. The route that hooked
+it is withdrawn.
 
-This is cheaper than the retune loop of A and than any audio-side patch: one GUI
-hook, one word substituted, no per-note walk, and the resolution is hundredths of
-a cent.
+### The sender has no caller (verified negative)
 
-### Fallback: A2, one add on the audio side
+`0x8d4dca04` builds the `0xc1` packet, but nothing in the stored image reaches it:
+no `CALL` in the whole disassembly targets it, and no stored 32-bit word holds its
+address. Its neighbours have the same shape with their own ids: `0x8d4dc980`
+sends `0xc0` (`R1 = 0xc0` at `0x8d4dc9b2`) and `0x8d4dcab0` sends `0xa8`
+(`R1 = 0xa8` at `0x8d4dcab6`). The family exists; this member's trigger is not
+visible, so it may be reached indirectly or go unused in 1.2.1.
 
-If the GUI function cannot be hooked cleanly, the same result comes from the
-audio side: reserve eight words (16.16 cents) in DDR, add `bend[track]` where the
-track's pitch is formed, and write them from the motion callback. It costs a
-stock-code patch with its stock bytes and a verified result, which is the pattern
-`pitch_constants` and `sample_voice` already use.
+### The route that gives a smooth bend: A2, one add on the audio side
+
+With the scale channel out, the smooth bend has to be added where stock forms a
+voice's pitch:
+
+1. **Reserve eight words of DDR** (16.16 cents), one a track, owned by the SDK.
+2. **Add them where pitch is formed**, in the patch's own code, the way
+   `pitch_constants` rewrites two sites and `sample_voice` patches the sampler.
+   The cents arithmetic is already there, so an offset costs one add.
+3. **Write them from the motion callback**, once per controller update.
+4. **Silence the pad as A already does:** word 47 = 0 while the extension owns the
+   bend, restored on release.
+
+One thing is still unread: where a **sounding** voice takes a change of pitch each
+block. The three readers of the scale table are at note-start time and in a copy,
+so the per-block site is the next step, and it is the site this patch would touch.
 
 ### What it replaces, and what stays
 
@@ -436,26 +448,31 @@ stock-code patch with its stock bytes and a verified result, which is the patter
 | Portamento glide between semitone steps | Rejected: the steps are still semitone jumps, and glide adds lag that the gesture does not have |
 | Posting our own `0x83` payload | Rejected earlier and still: stock posts `0x83` every controller update, so the two writers race |
 | Overlaying one of the 58 live words (track control, SDK 1.9) | **Promising and free of SDK change**, but no word is proven to be a fine pitch the audio side applies to held notes. Worth one test, not a plan |
+| Hooking the `0xc1` cent channel (the withdrawn A3) | **Withdrawn**: the channel sets scale degrees, and the twelve words hold no bend |
 
 `0xc3` stays only as the fallback for a build without the native patch, where a
 stepped bend is better than none.
 
 ### Still open before the patch can be written
 
-1. **Which of the twelve indices is pitch bend**, and what the other eleven are.
-2. **Which GUI function builds the `0xc1` payload**, since that is what A3 hooks.
-3. How an already sounding voice takes a change in that word: the three readers
-   are at note-start time and in a table copy, so the per-block application is
-   still to be read.
+1. **Where a sounding voice takes a pitch change each block.** This is the site
+   A2 patches, and it is the one thing still missing before a patch can be
+   written. The scale-table readers are at note-start time and in a copy.
+2. **Where stock applies the pad's bend.** The pad is smooth, so some audio path
+   takes its value every block. Finding that path may show a better site than A2,
+   or confirm that a new cents offset is the simplest way.
+3. **What the twelve scale degrees are called in the UI**, so the note does not
+   call them modulation words again.
 
-One device test would answer all three quickly: hold a note, touch the pad, and
-watch which of the twelve words changes. That needs the owner's instruction, so
-none of this is verified on a device.
+A device test that holds a note and touches the pad would show the effect quickly,
+but it needs the owner's instruction. None of this is verified on a device.
 
-### Recommendation: A
+### Recommendation: A, with A2 inside it
 
-A is the only route that gives the behaviour the owner asked for with addresses
-this note has verified. It also makes "the pad is off" true in stock's own terms:
+The bend mechanism changes from A's retune to A2's cents offset, because whole
+semitones are not acceptable and the scale channel cannot bend. The silencing half
+stays: word 47 = 0 while the extension owns the bend. That makes "the pad is off"
+true in stock's own terms:
 word 47 is exactly the control the guide says turns the pitch bend's pitch
 modulation off. C would be smaller at the call site, but a feature cannot be
 built on an address that does not exist yet, and the search has stopped.
@@ -481,28 +498,30 @@ each motion callback, exactly as `monitor_input` is renewed.
    `exclusive: true`, with no `requires` (like `monitor_input`): one owner per
    build, and only a `motion` subscriber may ask for it.
 3. **`MotionActions`** gains one function, appended last, taking a signed bend in
-   the units stock's `0xc3` message uses, and returning a refusal when the track
-   is not an instrument track.
+   **cents in 16.16 fixed point**, the unit stock's own pitch arithmetic uses, and
+   returning a refusal when the track is not an instrument track.
 4. **A bit** in `sdk/platform/extension_runtime.hpp` in registry order, and the
    action's scope set to motion.
 5. **The adapter** in `sdk/platform/opxy-1.2.1/extension_stock.cpp`:
+   - an audio-side patch (route A2) that adds the extension's cents word to the
+     track's pitch where a voice's pitch is formed, plus its eight DDR words;
    - on the first nonzero bend, save word 47 and write 0 to it live (`8d5acea8`),
-     so the pad stops adding pitch;
-   - each callback, walk the project's note records as `8d58c474` does, and send
-     `0xc3` (`8d4dc534`) for each note whose pitch changed by the bend;
+     so the pad stops adding pitch, and keep it 0 while the bend is held;
    - on release, a track change, a project or pattern change, or when the
-     extension stops, restore word 47 and send one `0xc3` per note with no
-     offset;
+     extension stops, write the bend word back to 0 and restore word 47;
    - refuse, changing nothing, on the MIDI and CV aux tracks, since stock's own
      remap never retunes them (`docs/abi-1.2.1.md:1133-1137`).
+
+   The `0xc3` retune is no longer part of the adapter. It stays only as the
+   fallback in a build without the audio-side patch.
 6. **The extension** (`extension.cpp`): the claim's chord handling, a `DoubleTap`
    for the Shift latch, one fixed range from `extension.json` for the first
    version, and the bend clamp. No saved state: the SDK has none for extensions.
 
 ### What this costs, and what it does not do
 
-- Code: two live writes, one loop over the project's notes per controller update,
-  and a restore path. Bounded, no allocation.
+- Code: one add per voice pitch on the audio side, eight DDR words, two live writes
+  and a restore path. Bounded, no allocation, no per-note walk.
 - It does not change the preset: word 47 is written live, not stored, so the user's
   own bend amount comes back when the extension releases it. Pattern locks and
   saved presets keep the stored value.
