@@ -90,16 +90,14 @@ saved per pattern at `+0x3864`. `bendrange` is not one of the 58 words; it is a
 preset field elsewhere, which fits the SDK's own preset template
 (`tooling/default_preset.json`).
 
-### The lever is a calibrated stick, not a key
+### The lever has a calibration page
 
-Strings in the image name its calibration page: `pitchbend.svg` (`0x84057f38`),
-`fader1`, `fader2`, `stick`, `leftmax`, `rightmax`, `editor`, `calibrate`,
-`press left`, `press right`, `calibrating..`, `l: %d`, `r: %d`
-(`0x84057f30`..`0x84057fe0`). The page's constructor at `0x8d54d584` reads its
-rows through `8d520308` and the live values through `[P4 + 0x20]`, where `P4`
-is `0x84eb5a60`. The calibration range and the two halves of the stick are what
-that page stores, so the lever is a two-part analog control with its own
-calibration record, and stock reads its live value from a controller object.
+Strings in the image name it: `pitchbend.svg` (`0x84057f38`), `fader1`,
+`fader2`, `stick`, `leftmax`, `rightmax`, `editor`, `calibrate`, `press left`,
+`press right`, `calibrating..`, `l: %d`, `r: %d` (`0x84057f30`..`0x84057fe0`).
+The page's builder is at `0x8d54d584`. This first pass guessed that the page read
+the lever's live value through `[P4 + 0x20]` with `P4 = 0x84eb5a60`; the second
+search disproved that, and the entries below replace it.
 
 ## Second search (9 Dec 2026)
 
@@ -155,17 +153,66 @@ The sender functions are consecutive and build one packet each:
 | `0x8d4dc674` | `0xb7` |
 | `0x8d4dc6a8` | `0xc9` |
 
-One of these carries a bend. `0xc3` is the documented retune of one held note,
-so it is not the bend: a bend moves the whole track at once.
+I first guessed that one of these carries a bend. The third search shows that
+none does: they are a live-note release, a Stop cleanup ping and a project
+publication ping. `0xc3` is the documented retune of one held note.
 
-### Still open
+## Third search (9 Dec 2026): the callers
 
-The live value the stick feeds into modulation is still not found, and neither is
-the message that carries it. The next step is to find the callers of the
-single-value senders (`0xa7`, `0xb7`, `0xc9`) and of `0x8d548a54` /
-`0x8d548d5c`: the caller that also reads the calibration record `0x84eb59e8` is
-the stick's own path. That value decides both remaining questions: how to write
-a bend of our own, and how to silence the rocker while ours is active.
+Method: for each address I searched the whole disassembly for `CALL 0x0x<addr>`
+and read each calling function at its `LINK`/`RTS` boundaries. Roles come from
+`docs/abi-1.2.1.md`, which names several of these sites independently.
+
+### Who calls the single-value senders
+
+| Sender | Callers | Role |
+| --- | --- | --- |
+| `0x8d4dc584` (`0xa7`) | `0x8d594ad8`, `0x8d597d6e` | Live-note routine in the `0x8d594xxx` region the ABI names for normalised onset and release (`0x8d594376`, `0x8d59420a`), and the routine at `0x8d597d20` that holds stock's **Stop cleanup** hook `0x8d597db8` |
+| `0x8d4dc674` (`0xb7`) | `0x8d597d8c` | Same Stop cleanup routine, right after `0xa7` |
+| `0x8d4dc6a8` (`0xc9`) | `0x8d5989da` | `0x8d5989c0`, which the ABI names as **project publication** (`docs/abi-1.2.1.md:2777-2780`) |
+
+So the three messages are a live-note release, a Stop cleanup ping and a project
+publication ping. None of them is a bend. The `0xa7` sender takes one byte and
+writes it into a 40-byte packet; Stop passes `0xff`.
+
+### What `0x8d548a54` and `0x8d548d5c` are
+
+Both are four-line getters of the page framework: each tests a flag byte
+(`0x84eb5a6c` and `0x84eb5af0`) and then returns a pointer (`0x84eb5a74`,
+`0x84eb5af8`) unless the flag says the object is absent. `0x8d548a54` is called
+every GUI tick from `0x8d523d6c`, and from the two controller paths at
+`0x8d5b3a4c` and `0x8d5b4ea4`; `0x8d548d5c` once, from `0x8d523d44`. They read
+no lever value.
+
+### Verified negative: nothing reads the calibration record directly
+
+Two scans, both empty apart from the initialiser:
+
+1. Every 32-bit immediate in the 1,861,260 disassembled bytes was resolved and
+   filtered to `0x84eb59e0`..`0x84eb5ac0`. The only hit is `0x84eb59e8` itself,
+   at `0x8d548150`.
+2. Every stored payload was searched for the four bytes of the pointer
+   `0x84eb59e8`. No pointer to the record exists anywhere in the image.
+
+So the function this search was after does not exist: none of the five callers,
+and no other code, reads the calibration record `0x84eb59e8` by address. The
+record is written by its initialiser and by the page through the framework, and
+nothing takes its value back out.
+
+### What this means
+
+- The pitch-bend page and its record look **dormant** in this image: a page that
+  stores a calibration nobody reads. That fits a firmware shared with another
+device, but that is a hypothesis, not a finding.
+- The bend the extension wants is therefore not reachable through the messages
+  above. Track words 46 and 47 remain the only confirmed bend state.
+
+### Next step
+
+The next search is the audio side's own modulation input: which message, if any,
+carries a per-track bend value into the audio copy of the track words at
+`0x84eab39c`, and which receiver writes it. The message table there is the one
+place a live bend must appear if this image has one at all.
 
 ## The unknown that decides the design
 
@@ -186,7 +233,9 @@ Two candidate routes, in order of preference:
   still needs silencing, so this route also needs the lever's path.
 
 Route A is smaller and cannot fight stock. Route B needs the same silencing work,
-so the lever search comes first either way.
+so the lever search comes first either way. The third search below found that the
+calibration record has no reader, so the lever's value may not exist on this
+image at all; that has to be settled before either route can be chosen.
 
 ## Work breakdown for the SDK pull request (against staging)
 
