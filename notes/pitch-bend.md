@@ -910,3 +910,26 @@ value was tiny: the ramp reached only 14 and 9 cents, so stock got at most 170 o
 remainder each tick; the controller update is shorter than one cent's 1666 us, so the ramp
 stood almost still. It now carries the leftover microseconds between ticks (`us_carry`), which
 makes the rate right at any tick rate. Fixed and built as `candidate-20261210-0140`.
+
+## Simplified after the contact worked (2026-12-10)
+
+The audio-side scaling is cut, because stock bends the voice before a machine renders it.
+Deleted: `bend_pitch.cpp`, `bend_pitch.hpp`, its host fixture, its entry in `SDK_UNITS` and
+`UNIT_SERVICES`, and the adapter's emission (`@BEND_SCALE@`, `@BEND_START@` in
+`voice.cpp.in`; `bend=` in `tooling/adapters.py` and its two callers in `tooling/native.py`).
+`profiles/extensions.json` has `bend_keys` as `{"build": true}`: it changes no machine code
+now, so `extensions.adapter_capabilities()` is `('idle',)` and `tests/test_cpu_capabilities.py`
+says so.
+
+What is left is one unit, `bend_latch.cpp`: the double tap, the take of 53/54, the ramp with
+its carried microseconds, and one call into stock's contact `0x8d5974e0` with the controller
+argument `0x860c6adc`, the selected track, the pressure and source 0. A contact goes out on a
+change, at most 50 a second, and a held value repeats every 100 ms; a release sends 0.
+
+The diagnostic stays for the device test: `user/bend_state.txt` twice a second now holds
+`bend latch <h> track <h> centslo <s> centshi <s> sends <h> preslo <s> preshi <s>`. It shows
+whether the ramp travelled and what stock was told; the next test decides on `preshi`.
+
+Checks: `tests/test_pipeline.py`, `tests/test_cpu_capabilities.py` and `tests/test_voices.py`
+pass (65 tests, 3 skipped), and the host latch fixture passes with `-Wall -Werror`. Built as
+`candidate-20261210-0200`, image `d25e3a31…`, 580 bytes smaller than `-0140`.
