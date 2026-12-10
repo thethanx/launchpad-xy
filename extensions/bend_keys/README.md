@@ -7,8 +7,8 @@ Stock: `-` alone changes the octave, and Shift with `+` or `-` transposes the
 track. With this extension, tap Shift twice: `-` and `+` become a momentary pitch
 bend of the selected track, down and up, up to 200 cents. Hold a key to bend,
 let go to return, and tap Shift twice again to give the keys back to stock. Each
-change shows one line on the screen, `+/- Pitch bend active` or
-`+/- pitch bend deactivated`.
+change shows `+/- Pitch bend active` or `+/- pitch bend deactivated` in the middle
+of the screen.
 
 The bend is stock's own: the keys call the entry stock's strip dispatch calls,
 so the track's bend range applies and the voices of any engine move, on any kind

@@ -956,3 +956,26 @@ extensions table and a `## Bend keys` section (as `## Aux Brain` has), and
 `extensions/bend_keys/README.md` is the extension's own page. The extension itself is a
 settings extension: `extension.json` naming the `bend_keys` build capability, so the
 builder's Extensions step turns it on and off, and `sdk.py settings apply` refuses it.
+
+## The message moves to the middle of the screen (2026-12-10)
+
+The owner saw both texts on the device, but found them easy to miss in the top row. Stock's
+popup `0x8d549168` takes a **line number** as its second argument, not a flag. The publish part
+stores that argument in the byte at `0x840579dc` (`0x8d54917a`) and the third one at
+`0x840579dd` (`0x8d549232`). The renderer `0x8d5493e0` reads the first byte
+(`0x8d549406`), and its two branches draw the same text with the same size and the same
+horizontal centre `240 - width/2`: at **y 17** when the byte is not 0 (`R1 = 0x11` at
+`0x8d549474`) and at **y 116** when it is 0 (`R1 = 0x74` at `0x8d5494d0`). The screen is 480 x
+220, so 116 is the middle and 17 is the top row. The draw call is `0x8d6006d0`, whose first
+three arguments are x, y and size: other callers pass y 75 (`0x8d54e1ec`) and y 10
+(`0x8d55cf30`).
+
+Stock uses both values itself, so 0 is a normal message and not a hidden one:
+`0x8d535b68` passes 1 with a 5-second duration, while `0x8d5685fc` and `0x8d571a04` pass 0
+with 5 and 2 seconds.
+
+The unit now passes `kPopupMiddle = 0`: `0x8d549168(text, 0, 0, 0x3f800000u)`. The host
+fixture records the line and asserts 0 for both texts. Not seen on the device yet.
+
+The two README/doc sentences say "in the middle of the screen" now, and `docs/extensions.md`
+says why.
