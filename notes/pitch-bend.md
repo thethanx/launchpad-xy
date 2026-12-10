@@ -1073,3 +1073,15 @@ device files stay until they are deleted over MTP by hand.
 
 The merged commit `cae06997` is built as `candidate-20261210-0038`, image `3636805f…`, 9 files.
 That is the image to test on the device before the pull request. Not pushed.
+
+## Device test of the merged branch (2026-12-10)
+
+`candidate-20261210-0038`, image `3636805f…`, from the squashed commit `cae06997`, went to the
+device with `sdk.py device push` (9 files; only `os.ldr` differed from `-0014`). The owner
+tested it and reported every check passing: the two middle messages, a held `-` and `+` that
+bends and returns, stock's octave and transpose with the mode off, and no stuck bend after a
+track change. The pull request draft carries this.
+
+Still on the device: `user/bend_probe.txt` and `user/bend_state.txt`. A push replaces only its
+nine files and `sdk.py device` has no remove, so they need a file-transfer mount and a plain
+`rm`. Tried on 10 Dec 2026 at 11:30: the device was not mounted, so nothing was read or deleted.

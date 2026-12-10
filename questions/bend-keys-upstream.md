@@ -82,10 +82,10 @@ repository with a catalog entry; this pull request is the SDK side.
   `staging` 1059d7ae on this Mac: `test_check_cache`, `test_device_identity`,
   `test_machine_records`, `test_players`, `test_sample_services`, `test_voice_heap`. No module
   that covers this change fails.
-- Device: image <hash>, five machines and this capability. Recorded: bend mode on and
-  off with the two popups in the middle of the screen; a held `-` and `+` bends the
-  selected track and returns on release; the keys transpose as before with the mode off;
-  a track left mid-bend is cleared. <date>
+- Device: image `3636805f…` (`candidate-20261210-0038`, built from `cae06997`). The owner
+  tested it on 2026-12-10 and reported every check passing: both middle messages, a held `-`
+  and `+` that bends and returns, stock's octave and transpose with the mode off, and no stuck
+  bend after a track change.
 ```
 
 ## Before posting
@@ -94,6 +94,5 @@ repository with a catalog entry; this pull request is the SDK side.
 2. `sdk.py check`: run it in Docker (`sh local/tools/ci-docker.sh --jobs 4`) before posting,
    because this Mac has no Docker daemon. The native run above gives the same six failures on
    untouched `staging`, so CI is the check that counts.
-3. Device test the build from this branch, and put its image hash in `Checks`. The build of this
-   commit is `candidate-20261210-0038`, image `3636805f…`; it is not on the device yet.
+3. Device test is done (image `3636805f…`); the owner reported a pass on 2026-12-10.
 4. Push the branch to a fork, then open the pull request with `staging` as the base.
