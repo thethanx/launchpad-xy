@@ -1037,3 +1037,17 @@ What is still fragile, most likely first:
 
 Delivered as `candidate-20261210-0014`, image `3dfb3eb5…`, 9 files, from SDK `518273d5`.
 Not pushed: this is a review build, and the owner has not asked for a device test of it.
+
+## Probe leftovers checked (2026-12-10)
+
+Nothing probe-shaped is left in the firmware path: no `bend_probe`, `bend_pitch` or
+`bend_state` in the SDK unit, the profile, `tooling/native.py`, the docs or a delivery's nine
+files. The one leftover in code was `tools/pull_log.py`: its whole dump check, `--probe` and
+`--state` modes served the deleted probe, and every run ended "FAIL no bend_probe lines". It
+now pulls the newest log, or prints a copy with `--file`, and checks nothing.
+
+What stays on disk, and is not in the firmware: the build and source caches under
+`scratch/` and `sources/` (probe-era trees, 269 MB and 613 MB), old copies in `~/opxy-logs`,
+and, on the device, `user/bend_probe.txt` and `user/bend_state.txt` from earlier builds. A
+push replaces only the nine files it carries, and `sdk.py device` has no remove, so those two
+device files stay until they are deleted over MTP by hand.
