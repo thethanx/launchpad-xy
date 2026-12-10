@@ -1085,3 +1085,17 @@ track change. The pull request draft carries this.
 Still on the device: `user/bend_probe.txt` and `user/bend_state.txt`. A push replaces only its
 nine files and `sdk.py device` has no remove, so they need a file-transfer mount and a plain
 `rm`. Tried on 10 Dec 2026 at 11:30: the device was not mounted, so nothing was read or deleted.
+
+Deleted on 10 Dec 2026 over MTP, with a one-off script on `tooling.device` (`Listings.delete`;
+`sdk.py device` has no remove). Read first, then removed:
+
+- `user/bend_probe.txt`, 16,566 bytes, sha256 `64aed5d0…`: the last probe build's dump,
+  `bend_probe awake`, `base 86bd427c 1000`, `pointer 8563dc68`, about 100 lines of
+  `word:value` around the stock bend state (first block `20:40000000` … `332:4ccccccd`, a
+  second block from `4:00000100` with the strings `Launchpad Mini`, `PO-1` and `WIDI Master`
+  visible as words), and `bend_probe done db`.
+- `user/bend_state.txt`, 79 bytes, sha256 `5b3b21df…`: one diagnostic line,
+  `bend latch 1 track 4 centslo -c8 centshi c8 sends 1ba preslo -1fff preshi 1fff`, the state
+  from the test where the owner heard the bend.
+
+`user/` now holds `patterns/`, `tunings/`, `init_complete` and `op1.json` only.
