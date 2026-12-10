@@ -94,5 +94,6 @@ repository with a catalog entry; this pull request is the SDK side.
 2. `sdk.py check`: run it in Docker (`sh local/tools/ci-docker.sh --jobs 4`) before posting,
    because this Mac has no Docker daemon. The native run above gives the same six failures on
    untouched `staging`, so CI is the check that counts.
-3. Device test the build from this branch, and put its image hash in `Checks`.
+3. Device test the build from this branch, and put its image hash in `Checks`. The build of this
+   commit is `candidate-20261210-0038`, image `3636805f…`; it is not on the device yet.
 4. Push the branch to a fork, then open the pull request with `staging` as the base.

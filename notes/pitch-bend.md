@@ -1070,3 +1070,6 @@ device files stay until they are deleted over MTP by hand.
   failing module covers this change.
 - The issue and pull request drafts are in `questions/bend-keys-upstream.md`. Nothing is
   pushed, and no issue is opened.
+
+The merged commit `cae06997` is built as `candidate-20261210-0038`, image `3636805f…`, 9 files.
+That is the image to test on the device before the pull request. Not pushed.
