@@ -1177,3 +1177,18 @@ Pushed `candidate-20261210-1254` to the device at 12:57 (PASS, 9 files, only `os
 and read back; transfer record `20261210-125714-801508`). The device needs a restart to load
 it, then the owner tests Shift with `-`/`+`, the 1-4 BAR button and Metronome with them, and a
 bend with a note held.
+
+## Metronome screen: a probe for its number (2026-12-10)
+
+The owner reports one more stock use: on the metronome screen, `-`/`+` have their own job in
+general, not only with the Metronome key held. The docs name only screens 0/1 (instrument, aux),
+5 (project), 7 (mix), 13 (bar), 40/41 (arrange, song) and 4/8/9 (sample browser, player page,
+stock browser); the metronome page's number is not written down. The screen word `8400b9d0` has
+no literal in the image (stock reads it through a base register), and the page's gui ids
+(`metronome_level`, `metro`, `tempo_val`, `tempo.svg` at `8406ec9c..8406ed3c`) are reached
+through pointer tables, so a static read did not give the number in a reasonable time.
+
+Probe branch `probe-screen` (commit `e923dae2`) shows `s=NNN`, the current screen number, in
+the bend popup instead of the latch message, for 3 s. Built as `probe-20261210-1306`, image
+`26dedf66…`, pushed at 13:06. The owner restarts, double taps Shift on the metronome screen and
+on a track page, and reports both numbers. The probe commit is not for upstream.
