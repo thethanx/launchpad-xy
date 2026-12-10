@@ -933,3 +933,26 @@ whether the ramp travelled and what stock was told; the next test decides on `pr
 Checks: `tests/test_pipeline.py`, `tests/test_cpu_capabilities.py` and `tests/test_voices.py`
 pass (65 tests, 3 skipped), and the host latch fixture passes with `-Wall -Werror`. Built as
 `candidate-20261210-0200`, image `d25e3a31…`, 580 bytes smaller than `-0140`.
+
+## Working, and on the screen (2026-12-10)
+
+The device test passed: the log of `candidate-20261210-0200` read
+`bend latch 1 track 4 centslo -c8 centshi c8 sends 1ba preslo -1fff preshi 1fff`, and the
+owner heard the pitch bend. So the direct call into stock's entry `0x8d5974e0` with the
+strip's controller `0x860c6adc` does move a machine engine, and the whole audio-side idea
+(and the "this may be the MIDI path, not the strip" doubt) is closed.
+
+The diagnostic is deleted: no file write every 500 ms, no `cents` extremes, no counter. What
+is left in `bend_latch.cpp` is the double tap, the take of 53/54, the carried-microsecond
+ramp, and the send rule (a change, a held value every 100 ms, 0 at once on release).
+
+Each change of the latch shows stock's short popup `0x8d549168(text, 1, 0, 0x3f800000u)`:
+`+/- Pitch bend active` and `+/- pitch bend deactivated`. `0x3f800000` is 1.0 s as binary32;
+stock keeps its own copy of the text, so a literal is safe (sample_studio_host.cpp copies only
+because its text is built at run time).
+
+Docs follow the open-xy house style: `docs/extensions.md` gains a row in the Settings
+extensions table and a `## Bend keys` section (as `## Aux Brain` has), and
+`extensions/bend_keys/README.md` is the extension's own page. The extension itself is a
+settings extension: `extension.json` naming the `bend_keys` build capability, so the
+builder's Extensions step turns it on and off, and `sdk.py settings apply` refuses it.
