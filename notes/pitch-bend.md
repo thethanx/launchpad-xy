@@ -1149,3 +1149,26 @@ message now says the window and the control rule. Built as `candidate-20261210-1
 
 Pushed `candidate-20261210-1203` at 12:10 (PASS, 9 files, only `os.ldr` copied and read back).
 The device needs a restart to load it; the owner tests the 200 ms window and the two held controls.
+
+## Fresh review: Shift is stock's too (2026-12-10)
+
+A read of the guard with fresh eyes found one gap: `free_to_bend` asked stock's held-key query
+but not `shift_held()`, so a press of `-`/`+` with Shift down was still taken. Stock sends a
+Shift press to its own shifted key handler (`8c0b5b80`, ABI page "the extensions' key site"),
+which this unit does not trace, so taking it overrides a stock use — the thing the guard
+exists to prevent. `extension_stock.cpp`'s `unmodified` already asks both, so the guard now
+starts with `if (shift_held()) return false;`.
+
+The host fixture gained three checks: Shift held keeps `-` and `+` (presses and releases) and
+does not clear the latch, a held control outranks a held note, and with `-` taken and held `+`
+is still the bend's, so the two keys cancel. The last one matters because a taken key never
+enters stock's held list, so it cannot block its pair.
+
+`tests.test_bend_latch` with the four module checks pass (82 tests, 3 skipped). `contrib check`
+passes and `check_private_files --tree HEAD` passes (942 blobs) on the amended commit
+`406f40fb`. Built `candidate-20261210-1254`, image `07c6df69…` (9 files). Push refused: the
+device was not in file transfer, so the owner has not tested this build.
+
+`docs/extensions.md`, the extension's README and the PR draft now say "no other control and no
+Shift". The draft also lost a stale claim: it named `0x8d518820` as the key site's hook record;
+the site is `0x8c0b6184` with stock bytes `ffe3eafd00da0208783c0000`.
