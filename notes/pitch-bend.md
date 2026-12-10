@@ -947,7 +947,8 @@ is left in `bend_latch.cpp` is the double tap, the take of 53/54, the carried-mi
 ramp, and the send rule (a change, a held value every 100 ms, 0 at once on release).
 
 Each change of the latch shows stock's short popup `0x8d549168(text, 1, 0, 0x3f800000u)`:
-`+/- Pitch bend active` and `+/- pitch bend deactivated`. `0x3f800000` is 1.0 s as binary32;
+`+/- pitch bend activated` and `+/- pitch bend deactivated` (renamed 10 Dec 2026 at the
+owner's request). `0x3f800000` is 1.0 s as binary32;
 stock keeps its own copy of the text, so a literal is safe (sample_studio_host.cpp copies only
 because its text is built at run time).
 
