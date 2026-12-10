@@ -985,3 +985,8 @@ Delivered as `candidate-20261210-2356`, image `13e30af0…`, 9 files, from `scra
 repinned to SDK `05dc3ea0`. Checks: the host latch fixture passes with `-Wall -Werror` and
 asserts the middle line for both texts; `tests.test_documentation` and `tests.test_extensions`
 pass (20 tests). Not pushed: the device was no longer in file-transfer mode.
+
+The wordings changed on the owner's request: `+/- pitch bend activated` and
+`+/- pitch bend deactivated`, so the two read as one pair. Delivered as
+`candidate-20261210-2359`, image `f7dc4879…`, 9 files, from SDK `4e058f22`. Both strings are
+in the image; the fixture passes. Not pushed yet: the device was not in file-transfer mode.
