@@ -10,6 +10,11 @@ Hold a key to bend, let go to return, and tap Shift twice again to give the keys
 back to stock. Each change shows `+/- pitch bend activated` or
 `+/- pitch bend deactivated` in the middle of the screen.
 
+Bend mode takes a press only when no other control is held: with the 1-4 BAR
+button or Metronome down, `-` and `+` keep the job stock gives them there (the
+bar count, the metronome), so bend mode overrides no other control. A keyboard
+key held down does not stop a bend.
+
 The bend is stock's own: the keys call the entry stock's strip dispatch calls,
 so the track's bend range applies and the voices of any engine move, on any kind
 of track. The latch stores no pitch, so no note is left bent, and a track you leave mid-bend

@@ -1127,3 +1127,22 @@ fixture, which now checks that releases 250 ms apart latch and 300 ms apart do n
 
 Built as `candidate-20261210-1154`, image `4712dc46…`, from commit `b4ba34a9`, and pushed to the
 device (PASS, 9 files, only `os.ldr` copied). The device needs a restart to load it.
+
+## Back to 200 ms, and other controls keep their keys (2026-12-10)
+
+The owner went back to the 200 ms window, and reported that holding another button with +/- has
+its own stock job: the 1-4 BAR button and Metronome. Bend mode took those presses.
+
+`kDoubleTapUs` is 200000 again, and the host fixture checks the window's two edges at 200 and
+250 ms. The fix for the other controls is in `take()`: a press is taken only when `free_to_bend`
+says no other control is held. It asks stock's held-key query `0x8d5b7d7c` (the one
+`extension_stock.cpp`'s `unmodified` uses) for every code 0..55, skipping the keyboard keys
+26..49 and minus/plus themselves, so a note held with the bend still bends and a held control
+keeps its stock chord. The 1-4 BAR button's own key number was not found in the docs, so the
+check takes every control rather than naming two; if it still steals the keys, that button is
+not in the 0..55 query and needs a probe.
+
+`tests.test_bend_latch`, `test_extensions`, `test_pipeline`, `test_cpu_capabilities` and
+`test_documentation` pass (82 tests, 3 skipped). The branch is one commit, `2a24f7f7`, and its
+message now says the window and the control rule. Built as `candidate-20261210-1203`, image
+`60451a30…`. Not pushed yet: the device was not in file transfer.

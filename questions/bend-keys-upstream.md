@@ -10,7 +10,7 @@ double tap makes -/+ a momentary pitch bend`, based on `origin/staging` 1059d7ae
 
 **Goal**
 
-A new build capability, `bend_keys`. Two Shift taps, the second released no more than 250 ms
+A new build capability, `bend_keys`. Two Shift taps, the second released no more than 200 ms
 after the first, set bend mode; the same double tap clears it, and a Shift press longer than
 250 ms is a hold and is not a tap.
 
@@ -50,7 +50,10 @@ A new build capability, `bend_keys`, and one GUI-side unit, `bend_latch`.
 It counts Shift's double tap on the controller update, from the state stock's own
 leaf `0x8d51f184` reads, and shows a popup on each change. While the latch is set it
 takes the `-` and `+` keys in the extensions' key router, before stock's dispatch, so
-they do not change the octave and do not transpose the track. The held key sends the
+they do not change the octave and do not transpose the track. A press is taken only
+when no other control is held, so with the 1-4 BAR button or Metronome down the keys
+keep their stock job there (the bar count, the metronome); a keyboard key held down
+does not stop a bend. The held key sends the
 bend to the entry stock's strip dispatch calls,
 `0x8d5974e0(0x860c6adc, track, pressure, 0)`, so the track's own bend range applies
 and any engine follows. A taken press keeps its repeats and its release, as stock's
@@ -86,10 +89,11 @@ repository with a catalog entry; this pull request is the SDK side.
   tested it on 2026-12-10 and reported every check passing: both middle messages, a held `-`
   and `+` that bends and returns, stock's octave and transpose with the mode off, and no stuck
   bend after a track change.
-- Device, 250 ms window: image `4712dc46…` (`candidate-20261210-1154`, commit `b4ba34a9`) is
-  on the device for the owner's test. <result>
-- The window is 250 ms between the two releases. It was 300 ms, then 200 ms, and the owner chose
-  250 ms after trying the shorter one.
+- Device, final build: image `60451a30…` (`candidate-20261210-1203`, commit `2a24f7f7`) is
+  built, with the 200 ms window and the other-control rule, and goes on the device for the
+  owner's test. <result>
+- The window is 200 ms between the two releases. It was 300 ms; the owner tried 250 ms and chose
+  200 ms.
 ```
 
 ## Before posting
