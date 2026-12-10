@@ -1,0 +1,27 @@
+# Bend keys
+
+A settings extension: only `extension.json`, declaring the SDK's `bend_keys`
+capability. It links one small GUI-side unit, `bend_latch`, and no machine code.
+
+Stock: `-` alone changes the octave, and Shift with `+` or `-` transposes the
+track. With this extension, tap Shift twice: `-` and `+` become a momentary pitch
+bend of the selected track, down and up, up to 200 cents. Hold a key to bend,
+let go to return, and tap Shift twice again to give the keys back to stock. Each
+change shows one line on the screen, `+/- Pitch bend active` or
+`+/- pitch bend deactivated`.
+
+The bend is stock's own: the keys call the entry stock's strip dispatch calls,
+so the track's bend range applies and the voices of any engine move, on any kind
+of track. The latch stores no pitch, so no note is left bent.
+
+Select it in the builder's Extensions step, or build it into firmware beside your
+machines:
+
+```sh
+python ../open-xy/sdk.py build --machine <folder> ... --extension extensions/bend_keys --stock-os <stock os.ldr> --out <dir>
+```
+
+`bend_keys` is a build capability, so `sdk.py settings apply` can't add it to an
+existing image.
+
+Needs the SDK's `bend_keys` capability. OS 1.2.1 only.
