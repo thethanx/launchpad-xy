@@ -1172,3 +1172,8 @@ device was not in file transfer, so the owner has not tested this build.
 `docs/extensions.md`, the extension's README and the PR draft now say "no other control and no
 Shift". The draft also lost a stale claim: it named `0x8d518820` as the key site's hook record;
 the site is `0x8c0b6184` with stock bytes `ffe3eafd00da0208783c0000`.
+
+Pushed `candidate-20261210-1254` to the device at 12:57 (PASS, 9 files, only `os.ldr` copied
+and read back; transfer record `20261210-125714-801508`). The device needs a restart to load
+it, then the owner tests Shift with `-`/`+`, the 1-4 BAR button and Metronome with them, and a
+bend with a note held.
