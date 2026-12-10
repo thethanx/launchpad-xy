@@ -979,3 +979,8 @@ fixture records the line and asserts 0 for both texts. Not seen on the device ye
 
 The two README/doc sentences say "in the middle of the screen" now, and `docs/extensions.md`
 says why.
+
+Delivered as `candidate-20261210-2356`, image `13e30af0…`, 9 files, from `scratch/probe-five.json`
+repinned to SDK `05dc3ea0`. Checks: the host latch fixture passes with `-Wall -Werror` and
+asserts the middle line for both texts; `tests.test_documentation` and `tests.test_extensions`
+pass (20 tests). Not pushed: the device was no longer in file-transfer mode.
