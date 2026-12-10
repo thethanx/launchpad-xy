@@ -35,7 +35,9 @@ Decided with the owner:
 Claims do take chords: `metronome_checkpoint` is key 1 with `chords: [50, 53, 54]`
 (`profiles/extensions.json:5`), and `tooling/extensions.py:61-65` accepts chord
 keys below 56 except 26..49. So `53` (`-`) and `54` (`+`) are legal chord keys.
-The Shift half is asked in [`../questions/shift-claim.md`](../questions/shift-claim.md).
+The Shift half is not available to an extension: no key number and no press event (see
+[The two blockers](#the-two-blockers)). No upstream ask is open; the personal build takes the
+keys in the SDK's own router instead.
 
 ## Verified facts
 
@@ -189,7 +191,8 @@ return to the drawn pitch when let go.
 2. **No Shift press event.** A double tap needs press edges. Shift never enters the
    key queue, so the edges must be counted by polling `0x0803be1c`.
 
-Both are recorded upstream in `../questions/shift-claim.md`, shapes A, B and C.
+Neither is available to an extension, and no upstream ask is open, so the personal build uses
+Route 1 below.
 
 ### The two routes
 
@@ -201,10 +204,10 @@ Both are recorded upstream in `../questions/shift-claim.md`, shapes A, B and C.
 | Cost | No new fixed site: the 12 bytes at `0x8c0b6184` stay the SDK's. Work is a new key unit (or a branch in the router `sdk_extensions_key`) and its selection in the profile's `symbols` | None to us; the site stays stock's |
 | Risk | A build for 1.2.1 only, and the router is stock's own code path, so a change there must not delay the forward | A deferral rule for Shift must be agreed with the maintainers |
 
-**Recommendation: Route 1 for this firmware, and keep Route 2 as the upstream
-proposal.** Route 1 needs no permission and no key number, and the diversion shape
-is already proven by `player_buttons.cpp`. Route 2 is the right long-term home, and
-`../questions/shift-claim.md` already asks for it.
+**Recommendation: Route 1 for this firmware.** Route 1 needs no permission and no key
+number, and the diversion shape is already proven by `player_buttons.cpp`. Route 2 would be
+the long-term home, but it needs an accepted upstream change and no ask is open, so this
+build owns the patch.
 
 What Route 1 still must settle before code:
 
@@ -798,10 +801,8 @@ related to it. It is recorded here as an open lead, not as a fact.
    this is a narrower question: does the pad's value change one of those fields,
    or does it reach the increments another way? An answer may show a better insert
    point than option 1 above.
-6. **Shift as a claim key or a held bit.** Drafted for the maintainers in
-   [`../questions/shift-claim.md`](../questions/shift-claim.md). The answer decides
-   whether the gesture needs one SDK change or two, and whether Route 1 (our own
-   patch) is temporary or permanent.
+6. **Shift as a claim key or a held bit.** Not asked upstream. The personal build takes
+   the keys in the SDK's own router and polls the Shift bit, so Route 1 is permanent here.
 
 A device test would answer questions 1 and 2 quickly: hold a note, touch the pad,
 and watch what moves, and watch the Shift bit while double tapping. That needs the owner's instruction. Nothing here is
