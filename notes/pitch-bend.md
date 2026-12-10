@@ -1051,3 +1051,22 @@ What stays on disk, and is not in the firmware: the build and source caches unde
 and, on the device, `user/bend_probe.txt` and `user/bend_state.txt` from earlier builds. A
 push replaces only the nine files it carries, and `sdk.py device` has no remove, so those two
 device files stay until they are deleted over MTP by hand.
+
+## Upstream preparation (2026-12-10)
+
+- Merged `origin/staging` 1059d7ae into the branch (48 commits). Four conflicts, all resolved
+  as a union: the profile's service list (kept `l2_data` and `bend_keys`), `test_pipeline.py`'s
+  two service lists (kept `late_blocks` and `bend_keys`), `test_cpu_capabilities.py`'s comment
+  (took upstream's, which now covers `l2_data`), and `builder/core.mjs`'s `PROFILE_SHA256`,
+  which is the SHA-256 of `profiles/opxy-1.2.1.json` and was recomputed after the resolution
+  (`49e11a51…`).
+- Squashed the 60 commits into one, `cae06997`, on top of 1059d7ae: 13 files, 529 insertions.
+  The pre-squash branch stays local as `backup/pitch-bend-pre-squash`.
+- `contrib check pitch-bend`: PASS. `check_private_files.py --tree HEAD`: PASS, 942 blobs.
+- `sdk.py check --jobs 4`, natively, with node from `local/tools/env.sh` (this Mac has no Docker
+  daemon): 1478 tests in 143 modules, 144 skipped. Six modules fail, and each fails with the
+  same tests on untouched `staging` 1059d7ae: `test_check_cache`, `test_device_identity`,
+  `test_machine_records`, `test_players`, `test_sample_services`, `test_voice_heap`. So no
+  failing module covers this change.
+- The issue and pull request drafts are in `questions/bend-keys-upstream.md`. Nothing is
+  pushed, and no issue is opened.
