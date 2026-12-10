@@ -86,6 +86,8 @@ repository with a catalog entry; this pull request is the SDK side.
   tested it on 2026-12-10 and reported every check passing: both middle messages, a held `-`
   and `+` that bends and returns, stock's octave and transpose with the mode off, and no stuck
   bend after a track change.
+- Device, 200 ms window: image `c26d1b5e…` (`candidate-20261210-1148`, commit `7f26dd03`) is
+  on the device for the owner's feel test. <result>
 ```
 
 ## Before posting
