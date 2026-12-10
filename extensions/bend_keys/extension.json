@@ -2,7 +2,7 @@
   "id": "bend_keys",
   "name": "Bend keys",
   "description": "Shift, double tapped, makes -/+ a momentary pitch bend; the next double tap gives back their stock octave and transpose keys.",
-  "note": "Hold - or + to bend, let go to return. The bend range is fixed.",
+  "note": "Hold - or + to bend, let go to return. The bend moves over the track's own bend range.",
   "claims": [],
   "actions": [],
   "capabilities": [

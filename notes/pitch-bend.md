@@ -1032,8 +1032,8 @@ What is still fragile, most likely first:
    pair, so a stall between the taps loses the gesture. A queued Shift event would not.
 5. **The travel is the track's own bend range**, not 200 cents: full-scale pressure is the
    strip's full deflection, and stock scales it by `engine.bendrange`. So a track set to seven
-   semitones bends seven. The "200 cents" in the docs and the builder text is true only for
-   the default preset.
+   semitones bends seven. The docs, the extension's description and its README say so now;
+   before 10 Dec 2026 they said "200 cents", which is true only for the default preset.
 
 Delivered as `candidate-20261210-0014`, image `3dfb3eb5…`, 9 files, from SDK `518273d5`.
 Not pushed: this is a review build, and the owner has not asked for a device test of it.

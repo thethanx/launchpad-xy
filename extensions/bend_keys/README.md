@@ -5,10 +5,10 @@ capability. It links one small GUI-side unit, `bend_latch`, and no machine code.
 
 Stock: `-` alone changes the octave, and Shift with `+` or `-` transposes the
 track. With this extension, tap Shift twice: `-` and `+` become a momentary pitch
-bend of the selected track, down and up, up to 200 cents. Hold a key to bend,
-let go to return, and tap Shift twice again to give the keys back to stock. Each
-change shows `+/- pitch bend activated` or `+/- pitch bend deactivated` in the middle
-of the screen.
+bend of the selected track, down and up, as far as the track's own bend range.
+Hold a key to bend, let go to return, and tap Shift twice again to give the keys
+back to stock. Each change shows `+/- pitch bend activated` or
+`+/- pitch bend deactivated` in the middle of the screen.
 
 The bend is stock's own: the keys call the entry stock's strip dispatch calls,
 so the track's bend range applies and the voices of any engine move, on any kind
