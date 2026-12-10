@@ -10,7 +10,7 @@ double tap makes -/+ a momentary pitch bend`, based on `origin/staging` 1059d7ae
 
 **Goal**
 
-A new build capability, `bend_keys`. Two Shift taps, the second released no more than 200 ms
+A new build capability, `bend_keys`. Two Shift taps, the second released no more than 250 ms
 after the first, set bend mode; the same double tap clears it, and a Shift press longer than
 250 ms is a hold and is not a tap.
 
@@ -86,8 +86,10 @@ repository with a catalog entry; this pull request is the SDK side.
   tested it on 2026-12-10 and reported every check passing: both middle messages, a held `-`
   and `+` that bends and returns, stock's octave and transpose with the mode off, and no stuck
   bend after a track change.
-- Device, 200 ms window: image `c26d1b5e…` (`candidate-20261210-1148`, commit `7f26dd03`) is
-  on the device for the owner's feel test. <result>
+- Device, 250 ms window: image `4712dc46…` (`candidate-20261210-1154`, commit `b4ba34a9`) is
+  on the device for the owner's test. <result>
+- The window is 250 ms between the two releases. It was 300 ms, then 200 ms, and the owner chose
+  250 ms after trying the shorter one.
 ```
 
 ## Before posting

@@ -1116,3 +1116,14 @@ so a device test of the new window needs a new build.
 Built the 200 ms window as `candidate-20261210-1148`, image `c26d1b5e…` (sha256 of `install/os.ldr`),
 from commit `7f26dd03`. `sdk.py device push` with the device in file transfer: PASS, 9 files, only
 `os.ldr` copied and read back. The device is ready for the owner's feel test of the shorter window.
+
+## The window is 250 ms (2026-12-10)
+
+The owner tried 200 ms and asked for the difference: `kDoubleTapUs` is 250000, halfway between
+the original 300 ms and the 200 ms. `kTapMaxUs` stays 250000, so a press of 250 ms or less is a
+tap. The same three places follow: the constant's comment, `docs/extensions.md`, and the host
+fixture, which now checks that releases 250 ms apart latch and 300 ms apart do not.
+`tests.test_bend_latch` and `tests.test_extensions` pass (22 tests).
+
+Built as `candidate-20261210-1154`, image `4712dc46…`, from commit `b4ba34a9`, and pushed to the
+device (PASS, 9 files, only `os.ldr` copied). The device needs a restart to load it.
