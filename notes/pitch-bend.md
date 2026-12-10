@@ -1146,3 +1146,6 @@ not in the 0..55 query and needs a probe.
 `test_documentation` pass (82 tests, 3 skipped). The branch is one commit, `2a24f7f7`, and its
 message now says the window and the control rule. Built as `candidate-20261210-1203`, image
 `60451a30…`. Not pushed yet: the device was not in file transfer.
+
+Pushed `candidate-20261210-1203` at 12:10 (PASS, 9 files, only `os.ldr` copied and read back).
+The device needs a restart to load it; the owner tests the 200 ms window and the two held controls.
