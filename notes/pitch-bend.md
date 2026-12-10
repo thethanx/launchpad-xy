@@ -1099,3 +1099,16 @@ Deleted on 10 Dec 2026 over MTP, with a one-off script on `tooling.device` (`Lis
   from the test where the owner heard the bend.
 
 `user/` now holds `patterns/`, `tunings/`, `init_complete` and `op1.json` only.
+
+## The double-tap window is 200 ms (2026-12-10)
+
+At the owner's request `kDoubleTapUs` went from 300000 to 200000, so the two tap releases must
+be 200 ms apart at most, not 300. `kTapMaxUs` stays 250000: a Shift press under 250 ms is still
+a tap, and a longer one a hold that clears a waiting tap. Because the time runs from the first
+release to the second, a 50 ms tap leaves 150 ms between presses.
+
+Changed with the constant: the comment above it, the `Bend keys` section of `docs/extensions.md`,
+and `tests/fixtures/bend_latch_service.cpp`, which now checks both edges — releases 200 ms apart
+latch, 250 ms apart do not. `tests.test_bend_latch` and `tests.test_extensions` pass (22 tests).
+The pull request draft says 200 ms too. The image tested earlier (`3636805f…`) still holds 300 ms,
+so a device test of the new window needs a new build.

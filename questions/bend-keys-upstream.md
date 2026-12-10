@@ -10,7 +10,7 @@ double tap makes -/+ a momentary pitch bend`, based on `origin/staging` 1059d7ae
 
 **Goal**
 
-A new build capability, `bend_keys`. Two Shift taps, the second released less than 300 ms
+A new build capability, `bend_keys`. Two Shift taps, the second released no more than 200 ms
 after the first, set bend mode; the same double tap clears it, and a Shift press longer than
 250 ms is a hold and is not a tap.
 
