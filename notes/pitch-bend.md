@@ -1034,3 +1034,6 @@ What is still fragile, most likely first:
    strip's full deflection, and stock scales it by `engine.bendrange`. So a track set to seven
    semitones bends seven. The "200 cents" in the docs and the builder text is true only for
    the default preset.
+
+Delivered as `candidate-20261210-0014`, image `3dfb3eb5…`, 9 files, from SDK `518273d5`.
+Not pushed: this is a review build, and the owner has not asked for a device test of it.
