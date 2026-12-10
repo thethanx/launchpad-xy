@@ -12,7 +12,8 @@ of the screen.
 
 The bend is stock's own: the keys call the entry stock's strip dispatch calls,
 so the track's bend range applies and the voices of any engine move, on any kind
-of track. The latch stores no pitch, so no note is left bent.
+of track. The latch stores no pitch, so no note is left bent, and a track you leave mid-bend
+is cleared at once.
 
 Select it in the builder's Extensions step, or build it into firmware beside your
 machines:

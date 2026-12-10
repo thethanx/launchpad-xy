@@ -991,3 +991,46 @@ The wordings changed on the owner's request: `+/- pitch bend activated` and
 `+/- pitch bend deactivated`, so the two read as one pair. Delivered as
 `candidate-20261210-2359`, image `f7dc4879…`, 9 files, from SDK `4e058f22`. Both strings are
 in the image; the fixture passes. Not pushed yet: the device was not in file-transfer mode.
+
+## Review: the unit, the take and the test (2026-12-10)
+
+A fresh pass over `bend_latch.cpp`, its two calls in `extension_stock.cpp` and the host
+fixture. What changed:
+
+- **`sent` is gone.** `last_pressure` and `last_send` both start at 0, and that already stops
+  the first send and both rules, so a third word said nothing new. `apply` now reads: the same
+  value goes out again only while it is held, every 100 ms; a changed value waits 20 ms.
+- **`cents()` is gone.** It was in the header for the fixture alone. The fixture now asserts
+  what stock is told, which is what matters: 12 cents is -491, the stop is -8191.
+- **A track left mid-bend is cleared.** This was a real defect. `apply` compared only the
+  pressure, so a track change while bent sent nothing to the old track, and the release sent 0
+  to the new one: the old track kept its bend until another bend reached it. Now a change of
+  `selected_track()` sends 0 to the track it left, then the current bend to the new one.
+- **The fixture is a real test.** `tests/test_bend_latch.py` builds it as every other host
+  fixture is built: the real `stock.hpp` with `at` mapped to `host_stock_address`, the unit
+  copied beside it, and `sdk.py check` runs it. The hand-made `/tmp/hostbend/stock.hpp` mirror
+  is gone, so fixture and header can no longer drift apart unseen.
+
+Checks: `tests.test_bend_latch`, `test_extensions`, `test_documentation` and
+`test_cpu_capabilities` pass (56 tests, 3 skipped).
+
+What is still fragile, most likely first:
+
+1. **The take ignores the screen and the input gate.** `sdk_extensions_key` takes 53/54 before
+   `control_router.route`, so with the latch set those keys reach nothing else: a library
+   dialog or a menu that expects `+`/`-` gets nothing. Stock's own take in
+   `player_buttons.cpp` requires input enabled (`0x08023c48`) and its own screen. The input
+   gate is one condition; the screen needs a rule about which screens count.
+2. **A player with `shiftButtons` moves the key site.** The profile switches `0x8c0b6184` from
+   `sdk_extensions_key_queue` to `sdk_buttons_key_queue`, so the take never runs: the latch
+   still shows its message while `+`/`-` keep stock's job. Build without such a player, or
+   teach the buttons router the same call.
+3. **The tick needs the extensions service.** `sdk_bend_latch_tick` is called from
+   `sdk_extensions_controller_update`, which exists only in a build with that service. A
+   `bend_keys` build without extensions has no latch, and no key site either.
+4. **The double tap is counted on the GUI loop.** Two edges more than 300 ms apart are not a
+   pair, so a stall between the taps loses the gesture. A queued Shift event would not.
+5. **The travel is the track's own bend range**, not 200 cents: full-scale pressure is the
+   strip's full deflection, and stock scales it by `engine.bendrange`. So a track set to seven
+   semitones bends seven. The "200 cents" in the docs and the builder text is true only for
+   the default preset.
