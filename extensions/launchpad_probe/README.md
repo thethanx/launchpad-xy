@@ -17,8 +17,9 @@ the SDK change in [`notes/upstream-proposal.md`](../../notes/upstream-proposal.m
 3. On interface 0 only, reads the configuration descriptor, logs `cfg` and one
    `ep` line per endpoint, then claims the interface and logs `claim`.
    Every other interface is declined.
-4. Every 64 controller updates, one 64-byte interrupt read with a 20 ms timeout.
-   It logs `in` only when the result changes, so an idle pad adds no lines.
+4. Every 8 controller updates, one 64-byte interrupt read with a 5 ms timeout.
+   Every read with bytes writes an `in` line with up to 12 of them, so each
+   press has its own line. An empty read writes one line, then stays quiet.
 5. Every 512 controller updates, the brightness message with value 64, logged as
    `brightness`.
 6. If the pad goes away, `remove` logs the counts.

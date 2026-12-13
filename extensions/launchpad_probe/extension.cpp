@@ -22,9 +22,9 @@ const u16 kFlags = static_cast<u16>(usb::match::vendor | (kProduct ? usb::match:
 // Probe 2 logs the endpoints. Set these from its lines before the next build.
 const u8 kInEndpoint = 0x81, kOutEndpoint = 0x01;
 const u8 kInType = 3, kOutType = 3;             // 3 interrupt, 2 bulk
-const u16 kInLength = 64;                       // a multiple of the endpoint's packet size
-const u32 kReadEvery = 64, kSendEvery = 512;    // controller updates between them
-const u32 kTimeout = 20;                        // ms; a read with no data must not stall
+const u16 kInLength = 64;                       // a multiple of 4, 8, 16, 32 and 64
+const u32 kReadEvery = 8, kSendEvery = 512;     // controller updates between them
+const u32 kTimeout = 5;                         // ms; a read with no data must not stall
 const u8 kBrightness = 64;                      // 0 to 127; probe 8 asks how much current it takes
 
 usb::Device device;
@@ -148,22 +148,28 @@ void descriptors() {
     }
 }
 
-// Probe 4: one read a short while, logged only when its result changes.
+// Probe 4: a read every few updates. Every read that brings bytes is logged, so
+// each press has its own line; an empty read is logged once and then stays quiet.
 void read() {
     const i32 result = services.transfer(device, kInEndpoint, kInType, incoming, kInLength, kTimeout);
-    const u32 state = result < 0 ? 0x80000000u | static_cast<u32>(-result) : static_cast<u32>(result);
-    if (state == last_status) return;
-    last_status = state;
-    ++reads;
-    start("in");
-    status(result);
     if (result > 0) {
+        ++reads;
+        last_status = 0;
+        start("in");
         field("bytes", static_cast<u32>(result));
-        for (u32 i = 0; i < static_cast<u32>(result) && i < 6; ++i) {
+        for (u32 i = 0; i < static_cast<u32>(result) && i < 12; ++i) {
             put(" ");
             put_hex(incoming[i], 2);
         }
+        if (result > 12) put(" ...");
+        emit();
+        return;
     }
+    const u32 state = result == 0 ? 0u : 0x80000000u | static_cast<u32>(-result);
+    if (state == last_status) return;
+    last_status = state;
+    start("in");
+    status(result);
     emit();
 }
 
@@ -215,7 +221,7 @@ void remove(const usb::Services& offered, const usb::Device&, u32) {
     field("vid", device.vendor_id);
     field("pid", device.product_id);
     field("updates", updates);
-    field("changes", reads);
+    field("reads", reads);
     emit();
 }
 
