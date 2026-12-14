@@ -1,8 +1,0 @@
-{
-  "id": "launchpad_probe",
-  "name": "Launchpad probe",
-  "description": "Probe: logs a Novation pad's USB identity, configuration and endpoints, claims its first interface, reads its input and sets its brightness.",
-  "note": "Probe only: no grid, no LED layout, no pattern changes. Plug the pad in before the XY starts.",
-  "claims": [],
-  "actions": []
-}
