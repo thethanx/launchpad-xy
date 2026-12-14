@@ -83,9 +83,13 @@ Build `candidate-20261214-0018`, image `3f616715`, SDK `8a81ebc8`, core-machines
 `7635fd4b`. It compiles and links; **it has not run on a device.**
 
 Build `candidate-20261214-0030`, image `0a97d954`, SDK `5e417bc3`, core-machines
-`0ef1f20d`: CC 108 to 123 and the stub's R0/R1 fix. It compiles and links; **it
-has not run on a device.** The device root `/os.ldr` holds it: pulled back, it
-hashes `0a97d954`, the same as the build. The boot partition is not written yet.
+`0ef1f20d`: CC 108 to 123 and the stub's R0/R1 fix. The device root `/os.ldr`
+held it: pulled back, it hashed `0a97d954`, the same as the build.
+
+**Works on the device, 14 Dec 2026.** The owner wrote `candidate-20261214-0030`
+to the boot partition and reports the feature works as intended: a CC moves the
+pattern on its track, track 5 no longer crashes, and no launch changes another
+setting.
 
 Still to do before a pull request: the host test for the range and the ignore
 rule, the `docs/extensions.md` and `docs/abi-1.2.1.md` sections, and the device
@@ -100,8 +104,9 @@ without touching R0, which is why only track 5 failed. The stub now ends with
 `R0 = P1` and `R1 = B[P1 + 1]`, the record and the CC number, as stock expects.
 
 One side effect was found: a launch on track 5 also set stock's sustain, because
-old CC 64 means both. **Moved, 14 Dec 2026: the track CCs are now 108 to 123**, a
-range stock does not use at all, so no launch can change another setting.
+old CC 64 means both. **Moved, 14 Dec 2026: the track CCs are now 108 to 123, a
+range stock does not use at all, so no launch can change another setting.** The
+R0/R1 fix stays: it makes the stub correct for any CC, not only track 5's.
 
 ## This is an upstream change, not an extension
 
