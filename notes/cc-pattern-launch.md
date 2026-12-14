@@ -84,7 +84,8 @@ Build `candidate-20261214-0018`, image `3f616715`, SDK `8a81ebc8`, core-machines
 
 Build `candidate-20261214-0030`, image `0a97d954`, SDK `5e417bc3`, core-machines
 `0ef1f20d`: CC 108 to 123 and the stub's R0/R1 fix. It compiles and links; **it
-has not run on a device.**
+has not run on a device.** The device root `/os.ldr` holds it: pulled back, it
+hashes `0a97d954`, the same as the build. The boot partition is not written yet.
 
 Still to do before a pull request: the host test for the range and the ignore
 rule, the `docs/extensions.md` and `docs/abi-1.2.1.md` sections, and the device
