@@ -91,9 +91,25 @@ to the boot partition and reports the feature works as intended: a CC moves the
 pattern on its track, track 5 no longer crashes, and no launch changes another
 setting.
 
-Still to do before a pull request: the host test for the range and the ignore
-rule, the `docs/extensions.md` and `docs/abi-1.2.1.md` sections, and the device
-test that a CC moves a track's pattern.
+**Done, 14 Dec 2026, the three things a pull request needed:**
+
+- **The host test.** `tests/test_pattern_cc.py` (six tests) and
+  `tests/fixtures/pattern_cc.cpp`. The header now holds the range, the `Request`
+  it makes and the two rules, so the fixture reaches them: CC 107 and 124 take
+  nothing, value 0 and 17 take nothing, each of the 16 numbers names its track,
+  each of the 16 values names its pattern, and a pattern at or above the count
+  is refused. It also checks the registry entry, the service, both sites against
+  the stock bytes and both stubs' first and last lines, and that no extension
+  leaves the sites stock and the units unlinked.
+- **The docs.** A table row and a section in `docs/extensions.md`, and a table
+  row and a section in `docs/abi-1.2.1.md` that give the two sites, the stub's
+  register contract and the paste.
+- **`contrib check pattern-cc-cap` passes**, after `feature integrate` brought
+  in `origin/staging` (`64342ad3`). Eight commits, eleven files.
+
+Build `candidate-20261214-0047`, image `0d492119`, SDK `9abad63c`. The image is
+the same as `candidate-20261214-0046`, built before the merge, so the merge
+changed no firmware. It is not on a device.
 
 **Defect, 14 Dec 2026: every launch on track 5 crashed the XY.** Track 5 is CC
 64, and CC 64 is also stock's sustain. Stock's CC 1 and CC 64 handlers take the
