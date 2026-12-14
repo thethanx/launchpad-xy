@@ -111,6 +111,18 @@ Build `candidate-20261214-0047`, image `0d492119`, SDK `9abad63c`. The image is
 the same as `candidate-20261214-0046`, built before the merge, so the merge
 changed no firmware. It is not on a device.
 
+**Size, 14 Dec 2026.** 11 files, 464 lines added, 1 line deleted. Five are new
+files: the SDK's `pattern_cc.hpp`, `pattern_cc.cpp` and `pattern_cc_hooks.s`, and
+the test and its fixture. No stock code line changes. The other six get added
+lines only: the profile's service and its two 8-byte hook records, one row in
+`profiles/extensions.json`, three lines in `tooling/native.py`, and the
+`PROFILE_SHA256` line in `builder/core.mjs`. The capability is off in a build that
+does not select it, and the sites keep stock's bytes then.
+
+The one conflict point is `PROFILE_SHA256`: any merge that changes the profile
+makes that line clash. `feature integrate` hit it against `a808dacd` and only
+that line clashed; the fix is to write the digest of the merged profile.
+
 **Cleaned, 14 Dec 2026.** The branch holds no Launchpad, probe or grid text: a
 search of the firmware diff, the tests, the extension and the docs finds none.
 Nothing from the Launchpad method and nothing from probes 9 and 10 is in it,
