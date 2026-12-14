@@ -111,6 +111,16 @@ Build `candidate-20261214-0047`, image `0d492119`, SDK `9abad63c`. The image is
 the same as `candidate-20261214-0046`, built before the merge, so the merge
 changed no firmware. It is not on a device.
 
+**Cleaned, 14 Dec 2026.** The branch holds no Launchpad, probe or grid text: a
+search of the firmware diff, the tests, the extension and the docs finds none.
+Nothing from the Launchpad method and nothing from probes 9 and 10 is in it,
+because the work started from `origin/staging` after the probes were removed.
+Tidied: the two `#pattern-cc` anchors now follow the section heading, the
+capability's table row sits last in the order the sections run, and the header
+and stub comments say what stock does without a date or a probe. Build
+`candidate-20261214-0058`, image `0d492119`, the same image, so no behavior
+changed. Six tests pass and `contrib check` passes.
+
 **Defect, 14 Dec 2026: every launch on track 5 crashed the XY.** Track 5 is CC
 64, and CC 64 is also stock's sustain. Stock's CC 1 and CC 64 handlers take the
 message record in R0 (`8d58e5a0` does `P0 = R0`, then `R3 = B[P0 + 2]`). The
