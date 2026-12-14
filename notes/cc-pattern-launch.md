@@ -119,9 +119,41 @@ lines only: the profile's service and its two 8-byte hook records, one row in
 `PROFILE_SHA256` line in `builder/core.mjs`. The capability is off in a build that
 does not select it, and the sites keep stock's bytes then.
 
-The one conflict point is `PROFILE_SHA256`: any merge that changes the profile
-makes that line clash. `feature integrate` hit it against `a808dacd` and only
-that line clashed; the fix is to write the digest of the merged profile.
+### Merge points, 14 Dec 2026
+
+`PROFILE_SHA256` in `builder/core.mjs` is the one line that always clashes: any
+merge that changes the profile changes it. `feature integrate` hit it against
+`a808dacd`, and only that line clashed. To fix it, write the digest of the merged
+profile:
+
+```
+shasum -a 256 profiles/opxy-1.2.1.json
+```
+
+and put that value in the `PROFILE_SHA256` line.
+
+Three other places take added lines, so a branch that adds the same kind of line
+close by can clash; keep both lines:
+
+- `tooling/native.py`: the two unit names in `SDK_UNITS` and the
+  `UNIT_SERVICES` line after `aux_brain`.
+- `profiles/extensions.json`: the `pattern_cc` row after `aux_brain`.
+- `profiles/opxy-1.2.1.json`: the `services` entry and the two hook records,
+  written after `aux_brain`'s.
+
+`docs/extensions.md`, `docs/abi-1.2.1.md` and the core-machines `README.md` take
+whole new sections or one new table row. A clash there is one hunk; keep both.
+
+**The core-machines branch was wrong and is fixed.** The three commits sat on
+`main`, which is 46 commits ahead of `origin/staging`, so a pull request would
+have carried all of them. The branch `extensions/pattern-cc` now starts at
+`origin/staging` and holds the same four commits: the extension's two files and
+one `README.md` table row. Nothing else in that repository changed, so no other
+branch can clash except at that table row. The extension passes
+`sdk.py test --extension extensions/pattern_cc` with the capability branch's SDK.
+
+Recipe pinned to core-machines `9b6a559`; build `candidate-20261214-1541`, image
+`363f722a`, the same image as `candidate-20261214-1533`. `contrib check` passes.
 
 **Cleaned, 14 Dec 2026.** The branch holds no Launchpad, probe or grid text: a
 search of the firmware diff, the tests, the extension and the docs finds none.
