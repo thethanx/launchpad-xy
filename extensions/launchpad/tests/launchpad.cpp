@@ -1,8 +1,8 @@
 // Launchpad session mode end to end: the driver's probe, the mode handshake and
 // LED changes on both pattern pages, with a fake USB device standing in for the
-// pad. Pad presses, mute toggles and arrow page changes are handled by the
-// pattern_notes firmware capability; the extension only writes LEDs and never
-// reads the IN endpoint.
+// pad. Pad presses, mute toggles, arrow page changes and Launch XY options are
+// handled by the pattern_notes firmware capability; the extension only writes
+// LEDs and never reads the IN endpoint.
 #include "extension.cpp"
 #include <cstdio>
 #include <cstring>
@@ -12,11 +12,15 @@ using namespace opxy;
 using namespace opxy::extensions;
 using namespace opxy::extensions::launchpad;
 
-// The pattern_notes capability's page state, stood in for by the host test.
+// The pattern_notes capability's page state and settings hooks, stood in for by
+// the host test.
 static u32 fake_page;
+static bool settings_key_called, settings_poll_called;
 namespace opxy { namespace pattern_notes {
 u32 page() { return fake_page; }
 void set_page(u32 value) { if (value < 2) fake_page = value; }
+void settings_key(u32, bool) { settings_key_called = true; }
+void settings_poll() { settings_poll_called = true; }
 }}
 
 namespace {
@@ -75,7 +79,7 @@ void pump(u32 count = 8) { for (u32 i = 0; i < count; ++i) tick(); }
 }
 
 int main() {
-    CHECK(hooks.context && hooks.usb_host_ready && motion_hooks.motion);
+    CHECK(hooks.context && hooks.queued_control && hooks.usb_host_ready && motion_hooks.motion);
     hooks.usb_host_ready(registry);
     CHECK(registered && std::strcmp(registered->name, "launchpad") == 0);
     const u16 match = registered->matches[0].flags;
@@ -104,7 +108,7 @@ int main() {
     c.transport = {1200, 100, true};
     hooks.context(c);
 
-    // A stale page at connect is reset to page 1 (patterns 1 to 8).
+    // A stale page at connect is reset to page 0 (patterns 1 to 8).
     fake_page = 1;
     // Two updates open the interface and send Programmer mode and brightness.
     pump();
@@ -113,20 +117,22 @@ int main() {
     CHECK(mode_bytes[0] == 0x04 && mode_bytes[1] == 0xf0 && mode_bytes[5] == 0x29);
     CHECK(mode_bytes[12] == 0x04 && mode_bytes[20] == 0x07 && mode_bytes[22] == 0x28 &&
           mode_bytes[23] == 0xf7);
-    // Page 1 pad colours: playing track 0 pattern 0 pulses green; a pattern
+    // Page 0 pad colours: playing track 0 pattern 0 is solid green; a pattern
     // with notes that is not playing is light blue; its empty patterns are
     // dim white; a pattern track 1 does not hold is dark; track 1's current
-    // pattern 2 pulses green.
-    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 21));
+    // pattern 2 is solid green.
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 21));
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(2, 1), 0));
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 1));
-    CHECK(has_message(0x09, 0x92, pad_note(1, 1), 21));
-    // Buttons: Session green; Down green for the active first page, Up dim.
+    CHECK(has_message(0x09, 0x90, pad_note(1, 1), 21));
+    CHECK(!has_message(0x09, 0x92, pad_note(1, 1), 21));
+    // Buttons: Session green; Up green for the active first page, Down dim.
     CHECK(has_message(0x0b, 0xb0, cc::session, 21));
-    CHECK(has_message(0x0b, 0xb0, cc::up, 1));
-    CHECK(has_message(0x0b, 0xb0, cc::down, 21));
+    CHECK(has_message(0x0b, 0xb0, cc::up, 21));
+    CHECK(has_message(0x0b, 0xb0, cc::down, 1));
     CHECK(has_message(0x0b, 0xb0, cc::user, 0));
 
     // A muted track's current pad is red; its other patterns keep their
@@ -136,17 +142,43 @@ int main() {
     hooks.context(c);
     pump(8);
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 5));
-    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
     CHECK(sent_count == 1);  // unchanged pads and buttons are not resent
-    // Unmuting a playing track returns its current pad to pulsing green.
+    // Unmuting a playing track returns its current pad to solid green.
     sent_count = 0;
     c.grid.muted[0] = 0;
     hooks.context(c);
     pump(8);
-    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 21));
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 5));
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 21));
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
+    CHECK(sent_count == 1);
+
+    // A queued pattern (pad pressed, not yet triggered) pulses green while the
+    // playing pattern stays solid green.
+    sent_count = 0;
+    c.grid.queued[0] = 3;  // pattern 3 (index 2) is queued on track 0
+    hooks.context(c);
+    pump(8);
+    CHECK(has_message(0x09, 0x92, pad_note(2, 0), 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 37));
     CHECK(sent_count == 1);
     sent_count = 0;
+    c.grid.queued[0] = 0;
+    hooks.context(c);
+    pump(8);
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
+    CHECK(sent_count == 1);
+    sent_count = 0;
+
+    // The options menu opens from a queued key on the COM screen through the
+    // pattern_notes capability, and motion polls the capability every update.
+    settings_key_called = settings_poll_called = false;
+    const Control key13(13, true);
+    const Actions no_actions = {nullptr, nullptr, nullptr, nullptr};
+    hooks.queued_control(c, key13, no_actions);
+    CHECK(settings_key_called);
+    pump(1);
+    CHECK(settings_poll_called);
 
     // The extension never reads input: stock's MIDI path owns it.
     pump(16);
@@ -157,8 +189,8 @@ int main() {
     pump(4);
     CHECK(sent_count == before);
 
-    // The pattern_notes capability moves to page 2 (patterns 9 to 16) on the
-    // Up arrow. The changed pads and arrow LEDs are sent on the next updates.
+    // The pattern_notes capability moves to page 1 (patterns 9 to 16) on the
+    // Down arrow. The changed pads and arrow LEDs are sent on the next updates.
     sent_count = 0;
     fake_page = 1;
     pump(8);
@@ -167,9 +199,9 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 1));    // pattern 11 is empty
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 0));    // track 1 lacks pattern 9
-    CHECK(has_message(0x09, 0x90, pad_note(1, 1), 0));    // nor the playing pattern
-    CHECK(has_message(0x0b, 0xb0, cc::up, 21));
-    CHECK(has_message(0x0b, 0xb0, cc::down, 1));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 1), 0));    // nor pattern 10
+    CHECK(has_message(0x0b, 0xb0, cc::up, 1));
+    CHECK(has_message(0x0b, 0xb0, cc::down, 21));
 
     // Unplug: no more transfers.
     registered->remove(fake_services, d, 0);

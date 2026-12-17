@@ -34,14 +34,16 @@ const u8 kOff = 0, kDimWhite = 1, kGreen = 21, kLightBlue = 37, kRed = 5;
 struct Led { u8 value; bool pulse; };
 
 // The pad for one track's pattern: dark when the track does not hold it; red
-// when it is the track's current pattern and the track is muted; pulsing green
-// while that unmuted pattern plays; light blue when it has notes; dim white
-// when empty.
+// when it is the track's current pattern and the track is muted; solid green
+// while that unmuted pattern plays; pulsing green while the pattern is queued
+// and waiting for its launch quantization boundary; light blue when it has
+// notes; dim white when empty.
 inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     if (track >= 16 || pattern >= 16 || pattern >= grid.counts[track]) return Led{kOff, false};
     const bool current = grid.current[track] == pattern;
     if (current && grid.muted[track]) return Led{kRed, false};
-    if (playing && current) return Led{kGreen, true};
+    if (grid.queued[track] == pattern + 1) return Led{kGreen, true};
+    if (playing && current) return Led{kGreen, false};
     return Led{grid.notes[track][pattern] ? kLightBlue : kDimWhite, false};
 }
 

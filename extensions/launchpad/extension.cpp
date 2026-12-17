@@ -64,8 +64,8 @@ void send_leds() {
     for (u32 i = 0; i < 8 && messages < 16; ++i) {
         const u8 number = static_cast<u8>(91 + i);
         u8 value = 0;
-        if (number == cc::up) value = page ? kGreen : kDimWhite;
-        else if (number == cc::down) value = page ? kDimWhite : kGreen;
+        if (number == cc::up) value = page ? kDimWhite : kGreen;
+        else if (number == cc::down) value = page ? kGreen : kDimWhite;
         else if (number == cc::session) value = kGreen;
         if (sent_buttons[i] == value) continue;
         sent_buttons[i] = value;
@@ -99,7 +99,12 @@ void context(const Context& c) {
     have_view = true;
 }
 
+void queued_control(const Context&, const Control& c, const Actions&) {
+    opxy::pattern_notes::settings_key(c.key, c.pressed);
+}
+
 void motion(const Motion&, const InputMonitor&, const MotionActions&) {
+    opxy::pattern_notes::settings_poll();
     if (!attached) return;
     if (!ready) { init(); return; }
     if (!have_view) return;
@@ -132,6 +137,7 @@ void host_ready(const usb::Registry& registry) {
 }
 
 }
-extern constexpr Hooks hooks = Hooks().with_context(context).with_usb_host_ready(host_ready);
+extern constexpr Hooks hooks = Hooks().with_context(context).with_queued_control(queued_control)
+    .with_usb_host_ready(host_ready);
 extern constexpr MotionHooks motion_hooks = {motion, nullptr};
 }}}
