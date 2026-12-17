@@ -109,11 +109,11 @@ plays nothing.
 
 ## Launch XY settings
 
-On the COM screen, click encoder 4 to open the Launch XY options selector. The
-selector has four rows:
+On the COM screen, click encoder 4 to open the Launch XY menu on COM's four
+rows:
 
-- `launch on` / `launch off`: turn Launch XY on or off. On by default. Off, pad
-  notes, the top controls and CC 108 to 123 behave as stock.
+- `launch`: Launch XY on or off. On by default. Off, pad notes, the top
+  controls and CC 108 to 123 behave as stock.
 - `quantize`: launch timing. Choices are `off`, `1/32`, `1/16`, `1/8`, `1/4`,
   `1/2`, `1 bar` and `pat end`. Default: `1/32`. `off` starts every launch at
   once, even while playing. Note divisions wait for the next boundary of that
@@ -123,10 +123,15 @@ selector has four rows:
 - `scale`: Keys scale `chromatic`, `major`, `minor` or `brain`. Default:
   `chromatic`.
 
-Use the first encoder to scroll and select the options. M1 goes back to the COM
-screen; it is the only M key the options use. The selector stays on the COM
-screen. The Brain choice reads the Brain track's current root and scale live
-(for example `brain C` and `brain major`).
+The dark grey encoder scrolls the four main rows; inside a submenu it scrolls
+the choices. The light grey encoder opens the selected row's submenu (turn
+right), confirms the highlighted choice and returns to the main menu (turn
+right in a submenu), or goes back one level (turn left). Encoder 4 click also
+opens a submenu or confirms a choice. M1 goes back one level and is the only M
+key the menu uses. A submenu shows up to four choices at once, with `*` beside
+the saved choice. The menu stays on the COM screen; when closed, the stock COM
+and System menus work as normal. The Brain choice reads the Brain track's
+current root and scale live (for example `brain C` and `brain major`).
 
 `brain` follows the XY Brain track. Root `brain` uses the Brain's root pitch
 class. Scale `brain` uses the Brain's resolved scale family: major or minor. If
