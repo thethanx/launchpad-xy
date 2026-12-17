@@ -54,7 +54,9 @@ track's current root and scale.
   Notes use the XY's normal live MIDI note path and record when the track is
   armed. Root notes are green and other notes are white.
 - On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
-  left for the 24 drum sample notes (MIDI 53 to 76).
+  left for the 24 drum sample notes (MIDI 53 to 76), and a 4x3 group of amber
+  pads in the top left for the first 12 percussion punch-in FX. Hold a punch-in
+  pad to run its effect; it pulses amber while held.
 
 The pad is in Programmer mode, so each pad press arrives as a MIDI note (column
 c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's

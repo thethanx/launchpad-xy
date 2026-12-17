@@ -216,19 +216,28 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::down, 21));
 
     // Keys mode: root pads green, other pads white, drum pads light blue,
-    // others off; Keys button green, Session dim, arrows off.
+    // punch-in FX pads amber (pulsing while held), others off; Keys button
+    // green, Session dim, arrows off.
     sent_count = 0;
     fake_mode = 1;
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
     fake_key_state[1][1] = 9;  // drum pad: in range + drum
+    fake_key_state[3][7] = 17;  // punch-in FX pad: in range + punch, top-left
+    fake_key_state[2][7] = 21;  // held punch-in FX pad: in range + punch + held
+    fake_key_state[4][7] = 1;  // first column right of the 4x3 punch group: white
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(7, 2), 3));
     CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));
+    CHECK(has_message(0x09, 0x90, pad_note(0, 3), 9));   // amber punch pad
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 3), 37));
+    CHECK(has_message(0x09, 0x92, pad_note(0, 2), 9));   // pulse amber while held
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(0, 4), 3));  // not a punch pad: white
     CHECK(has_message(0x0b, 0xb0, cc::keys, 21));
     CHECK(has_message(0x0b, 0xb0, cc::session, 1));
     CHECK(has_message(0x0b, 0xb0, cc::up, 0));

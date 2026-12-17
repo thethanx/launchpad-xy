@@ -91,7 +91,9 @@ Pad colours:
 | Green | Root pitch class |
 | White | Another note in the grid |
 | Light blue | Drum pad on a drum track (6x4 box, bottom left) |
-| Dark | Note outside the grid, drum box or MIDI 0 to 127 |
+| Amber | Punch-in FX pad on a drum track (4x3 group, top left) |
+| Pulsing amber | Punch-in FX pad held (effect active) |
+| Dark | Note outside the grid, drum box, punch-in group or MIDI 0 to 127 |
 
 The right column selects the track for Keys mode and Pattern view: the top
 button (CC 89) is track 1, and each button below is the next track down to
@@ -104,8 +106,11 @@ holding a pad, releasing that pad still releases the same mapped note.
 
 When the selected track is a drum track, Keys mode replaces the grid with a
 6-column by 4-row box of light-blue pads in the bottom-left corner. The 24 pads
-play the 24 drum sample notes, MIDI 53 to 76. The rest of the grid is dark and
-plays nothing.
+play the 24 drum sample notes, MIDI 53 to 76. A 4-column by 3-row group of
+amber pads in the top-left corner triggers the first 12 percussion punch-in FX
+(MIDI 53 to 64 on the punch-in FX track). Hold a pad to run its effect and
+release it to stop; the pad pulses amber while held. The rest of the grid is
+dark and plays nothing.
 
 ## Launch XY settings
 
@@ -162,8 +167,9 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   it silences pad notes, toggles mute, creates or queues patterns, and switches
   pages. In Keys mode it maps pad notes and releases to MIDI notes for stock's
   live note path on the selected track, shifts octaves with the arrows, detects
-  drum tracks for the 6x4 drum pad box, and reads the Brain's root and scale.
-  It also opens and drives the stock Launch XY selector from the COM screen.
+  drum tracks for the 6x4 drum pad box and 4x3 punch-in FX group, and reads the
+  Brain's root and scale. It also opens and drives the stock Launch XY selector
+  from the COM screen.
 - The Launchpad extension drives the USB host, sends Programmer mode, brightness
   and LED changes, and reads the page, mode, Keys pad state and grid for the
   LEDs. It never reads the pad's IN endpoint.
