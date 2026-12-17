@@ -164,12 +164,12 @@ int main() {
 
     // Up and down move the pattern page; a missing page 2 pad is dark.
     cancel_button(cc::up, 0x7f);
-    pump(4);
+    pump(40);  // let the diagnostic press blip on pad 0 decay
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));
     pad_press(pad_note(0, 0));
     CHECK(launches == 3);
     cancel_button(cc::down, 0x7f);
-    pump(4);
+    pump(40);
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 21));
 
     // Unplug: no more transfers.

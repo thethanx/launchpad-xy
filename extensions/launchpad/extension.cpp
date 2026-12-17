@@ -32,6 +32,28 @@ u16 sent_pads[kPads];
 u16 sent_buttons[8];
 bool sent_valid;
 
+// Temporary field diagnostics: pad 0 blinks white when a pad press is read and
+// pad 63 pulses green when launch_pattern returns false. Remove after the test.
+u32 debug_input, debug_fail;
+u32 last_read_status;
+
+void log_line(const char* tag, u32 a, u32 b, u32 c) {
+    if (!services.log) return;
+    char text[64];
+    u32 n = 0;
+    while (tag[n] && n < 20) { text[n] = tag[n]; ++n; }
+    const u32 values[3] = {a, b, c};
+    for (u32 i = 0; i < 3; ++i) {
+        text[n++] = ' ';
+        for (u32 shift = 28;; shift -= 4) {
+            text[n++] = "0123456789abcdef"[(values[i] >> shift) & 0xf];
+            if (shift == 0) break;
+        }
+    }
+    text[n] = 0;
+    services.log(text);
+}
+
 alignas(32) u8 incoming[kInLength];
 alignas(32) u8 outgoing[kOutLength];
 
@@ -45,22 +67,32 @@ void reset() {
     updates = 0;
     have_last_ticks = false;
     sent_valid = false;
+    debug_input = 0;
+    debug_fail = 0;
+    last_read_status = 0;
 }
 
 void press(u32 track, u32 pattern, const MotionActions& actions) {
     if (!have_view || track >= 8 || pattern >= 16) return;
-    if (pattern >= view.grid.counts[track]) return;  // no such pattern: ignore the press
+    if (pattern >= view.grid.counts[track]) {  // no such pattern: ignore the press
+        log_line("lp ignore", track, pattern, view.grid.counts[track]);
+        return;
+    }
     if (view.grid.current[track] == pattern) {        // already playing: cancel a pending change
         pending[track] = kPendingNone;
+        log_line("lp same", track, pattern, view.transport.ticks96);
         return;
     }
     if (quantize && view.transport.playing) {
         pending[track] = static_cast<u8>(pattern);
         pending_target = next_bar(view.transport.ticks96);
+        log_line("lp pending", track, pattern, view.transport.ticks96);
         return;
     }
     pending[track] = kPendingNone;
-    actions.launch_pattern(view, track, pattern);
+    const bool ok = actions.launch_pattern(view, track, pattern);
+    if (!ok) debug_fail = 30;
+    log_line(ok ? "lp launch ok" : "lp launch no", track, pattern, view.grid.current[track]);
 }
 
 void drain(const MotionActions& actions, bool restart) {
@@ -74,7 +106,9 @@ void drain(const MotionActions& actions, bool restart) {
         if (pending[t] == kPendingNone) continue;
         const u32 pattern = pending[t];
         pending[t] = kPendingNone;
-        actions.launch_pattern(view, t, pattern);
+        const bool ok = actions.launch_pattern(view, t, pattern);
+        if (!ok) debug_fail = 30;
+        log_line(ok ? "lp drain ok" : "lp drain no", t, pattern, view.transport.ticks96);
     }
 }
 
@@ -92,13 +126,21 @@ void handle_packet(const u8* packet, const MotionActions& actions) {
     if (!value) return;  // note release
     u32 row, column;
     if (!pad_from_note(number, row, column)) return;
+    debug_input = 30;
+    log_line("lp press", column, page * 8 + row, number);
     press(column, page * 8 + row, actions);
 }
 
 void read_input(const MotionActions& actions) {
     const i32 result = services.transfer(device, kInEndpoint, kBulk, incoming, kInLength, kTimeoutMs);
-    if (result <= 0) return;
+    if (result <= 0) {
+        if (result != last_read_status) log_line("lp readstat", static_cast<u32>(result), 0, 0);
+        last_read_status = static_cast<u32>(result);
+        return;
+    }
     const u32 bytes = static_cast<u32>(result);
+    last_read_status = bytes;
+    log_line("lp read", bytes, incoming[2], incoming[3]);
     for (u32 i = 0; i + 4 <= bytes; i += 4) handle_packet(incoming + i, actions);
 }
 
@@ -116,7 +158,9 @@ void send_leds() {
     for (u32 row = 0; row < 8 && messages < 16; ++row) {
         for (u32 column = 0; column < 8 && messages < 16; ++column) {
             const u32 index = row * 8 + column;
-            const Led led = pad_led(view.grid, column, page * 8 + row, playing);
+            Led led = pad_led(view.grid, column, page * 8 + row, playing);
+            if (index == 0 && debug_input) led = Led{3, false};       // white: press read
+            if (index == 63 && debug_fail) led = Led{21, true};       // pulse: launch refused
             const u16 value = code(led);
             if (sent_pads[index] == value) continue;
             sent_pads[index] = value;
@@ -145,13 +189,17 @@ void send_leds() {
 void init() {
     if (init_step == 0) {
         reset();
-        if (services.set_interface) services.set_interface(device, kMidiInterface, 0);
+        i32 result = -1;
+        if (services.set_interface) result = services.set_interface(device, kMidiInterface, 0);
+        log_line("lp setif", static_cast<u32>(result), 0, 0);
         init_step = 1;
         return;
     }
     if (init_step == 1) {
         const u32 length = mode_packets(outgoing);
-        services.transfer(device, kOutEndpoint, kBulk, outgoing, static_cast<u16>(length), kTimeoutMs);
+        const i32 result = services.transfer(device, kOutEndpoint, kBulk, outgoing,
+                                            static_cast<u16>(length), kTimeoutMs);
+        log_line("lp mode", static_cast<u32>(result), 0, 0);
         init_step = 2;
         ready = true;
     }
@@ -176,6 +224,8 @@ void motion(const Motion&, const InputMonitor&, const MotionActions& actions) {
         have_last_ticks = false;
     }
     drain(actions, restart);
+    if (debug_input) --debug_input;
+    if (debug_fail) --debug_fail;
     ++updates;
     if (updates % kReadEvery == 0) {
         read_input(actions);
