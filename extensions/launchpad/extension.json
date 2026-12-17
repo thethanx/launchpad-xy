@@ -1,8 +1,8 @@
 {
   "id": "launchpad",
   "name": "Launchpad session",
-  "description": "Launchpad Mini MK3 on the XY: Pattern view launches, mutes and creates tracks' patterns; Keys mode plays an isomorphic 8x8 note grid.",
-  "note": "Session: Pattern view. Keys: note grid. Arrows: pages. COM encoder 4: Launch XY options.",
+  "description": "Launchpad Mini MK3: Pattern view launches, mutes and creates patterns; Keys plays notes; User sets root, scale, quantization and enable.",
+  "note": "Session: Pattern view. Keys: note grid. User: pad settings. Arrows: pages or octaves.",
   "claims": [],
   "actions": [],
   "capabilities": [

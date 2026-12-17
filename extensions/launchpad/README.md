@@ -3,21 +3,22 @@
 Plug a Launchpad Mini MK3 into the OP-XY's USB-C port. The XY hosts the pad
 directly, with no computer in the chain.
 
-Launch XY has two modes, selected by the top row buttons:
+Launch XY has three modes, selected by the top row buttons:
 
 - **Pattern view** (Session button): launch tracks' patterns with LED feedback.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
+- **User settings mode** (User button): set root note, scale, launch
+  quantization and Launch XY enable with the pads.
 
-On the COM screen, click encoder 4 to open the Launch XY options menu, like
-the stock System settings menu. The dark grey encoder scrolls the sections:
-`enable`, `quantize` and `keys mode`. Enable and quantize change directly with
-the light grey or white encoder; the key column is hidden and their value shows
-in column 3. The menu layout needs to be updated in future updates. Under
-`keys mode`, the mid grey encoder
-selects `root note` or `scale` in column 2, and the light grey or white encoder
-changes the value in column 3. Press M1 or click encoder 4 to close the menu;
-other keys close it and reach stock. `brain` follows the XY Brain track's
-current root and scale.
+In User settings mode, the top two rows are root piano keys: the second row has
+white keys C to B, and the top row has black keys in 2 and 3 groups, with
+`Brain` at the far top-right. Row 3 has the seven Brain mode scales (`major`,
+`dorian`, `phrygian`, `lydian`, `mixo`, `minor`, `locrian`), row 4 column 0 is
+`chromatic`, row 6 selects launch quantization (`off` to `pat end`) and the
+bottom-left pad toggles Launch XY on or off. A selection shows a short popup
+such as `root note: C`, `scale: dorian`, `key/scale: brain` or
+`launch quantization: 1/8`. `brain` follows the XY Brain track's current root
+and scale.
 
 ## Pattern view
 
@@ -80,7 +81,7 @@ and the extension only sends LED changes and never reads the pad's IN endpoint.
 Limits of this build: Keys mode selects tracks 1 to 8 only; tracks 9 to 16 are
 available in Pattern view through the Right arrow bank. While `pattern_notes`
 is on, any MIDI input that delivers a channel 1 note-on in the grid range (11
-to 88) is taken, and channel 1 CC 19 to 97 with a nonzero value changes the
+to 88) is taken, and channel 1 CC 19 to 98 with a nonzero value changes the
 track, page, bank or mode, not only the Launchpad.
 
 Brightness is 40. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.

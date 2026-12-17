@@ -48,7 +48,7 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   The selected track is green and the others are dim white. The selected track
   is also written to stock's selected-track byte so stock routing and menus
   follow it.
-- The active mode button is green and the other is dim white.
+- The active mode button is green and the other mode buttons are dim white.
 
 ## Keys mode (Keys button)
 
@@ -61,8 +61,9 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 - Up and Down arrows transpose Keys mode by one octave per press (12 semitones),
   inside MIDI 0 to 127 and octave limits -4 to +6.
 - Root note selects C to B, or `brain` to use the Brain's stored song key.
-- Scale selects `chromatic`, `major`, `minor`, or `brain` to use the Brain's
-  mode name and seven-note set.
+- Scale selects `chromatic`, the seven Brain mode names `major`, `dorian`,
+  `phrygian`, `lydian`, `mixo`, `minor` and `locrian`, or `brain` to use the
+  Brain's mode name and seven-note set.
 - If the Brain is not available, `brain` falls back to root C and chromatic
   scale.
 - Pad presses use stock's normal live note path on the selected track. Notes
@@ -112,40 +113,36 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   sequenced hits use the stored -30 dB level.
 - The volume level is saved in the project with each drum key.
 
-## Launch XY settings menu
+## User settings mode (User button)
 
-- On the COM screen, click encoder 4 (key 13) to open the menu. The menu uses
-  stock's `prefs_left_menu.svg` and `prefs_generic.svg` artwork and cursor
-  boxes.
-- Column 1 lists sections: `enable`, `quantize` and `keys mode`. The dark grey
-  encoder (encoder 0) scrolls the sections.
-- `enable` and `quantize` have no key column. The light grey or white encoder
-  (encoders 2 and 3) changes the value directly. Their value box shows the value
-  in black text in column 3.
-- **Note:** the menu layout needs to be updated in future updates. The current
-  menu keeps the earlier uncollapsed layout.
-- `keys mode` uses the mid grey encoder (encoder 1) to select `root note` or
-  `scale` in column 2. The light grey or white encoder changes the value in the
-  light value box in column 3.
-- Unused rows and SVG placeholders are hidden and blanked. No asterisks are
-  used.
-- Settings:
-  - `enable`: Launch XY on or off. On by default. Off, pad notes, top controls
-    and CC 108 to 123 behave as stock. Turning it off releases held notes,
-    resets page, mode and octave, and blanks Launchpad LEDs.
-  - `quantize`: `off`, `1/32` (default), `1/16`, `1/8`, `1/4`, `1/2`, `1 bar`,
-    and `pat end`. Note divisions wait for the next boundary in the transport
-    clock. `pat end` waits for the track's current pattern to wrap. A launch
-    while stopped starts at once.
-  - `root note`: `C` to `B` or `brain`. Default `C`.
-  - `scale`: `chromatic`, `major`, `minor` or `brain`. Default `chromatic`.
+- The User button selects a pad settings grid. Pads are counted from the top:
+  - Row 2 has the white keys `C D E F G A B` in columns 0 to 6.
+  - Row 1 has the black keys in a 2 and 3 group: `C#` and `D#` in columns 0 and
+    1, `F#`, `G#` and `A#` in columns 3 to 5, and `Brain` at top-right (column
+    7). Gaps at columns 2 and 6 are dark.
+  - Row 3 columns 0 to 6 are the seven Brain mode names: `major`, `dorian`,
+    `phrygian`, `lydian`, `mixo`, `minor`, `locrian`. Row 4 column 0 is
+    `chromatic`.
+  - Row 6 columns 0 to 7 are launch quantization: `off`, `1/32`, `1/16`, `1/8`,
+    `1/4`, `1/2`, `1 bar`, `pat end`.
+  - Bottom-left (row 8, column 0) toggles Launch XY on or off.
+  - Other pads are dark and do nothing.
+- Pressing a root key sets the root note. Pressing a scale pad sets the scale.
+  Pressing `Brain` sets root and scale to `brain`. Pressing quantization sets the
+  launch timing. Pressing enable toggles Launch XY.
+- The selected root, scale and quantization pads are green; the active `Brain`
+  pad is green when both root and scale are `brain`. White keys are white, black
+  keys purple, scale pads light blue, quantization pads dim white, `Brain`
+  amber, and enable green when on or red when off.
+- Each selection shows a popup for about 2 seconds, for example `root note: C`,
+  `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8` or
+  `launch XY: off`.
+- Turning Launch XY off releases held notes, resets page, bank and octave, and
+  keeps the User settings panel lit so the enable pad can turn it back on.
+  Other modes blank Launchpad LEDs while Launch XY is off.
 - Settings are saved in `user/launchpad.cfg` on the XY (`OXLP` version 2).
   Version 1 files are read and migrated to `1/32`.
-- M1 or a second encoder 4 click closes the menu and swallows its release.
-  Any other key closes the menu and reaches stock, so track and mode keys work.
-- While the menu is open, encoder turns and menu clicks go to a fake controller.
-  Stock COM values cannot change.
-- When the menu is closed, stock COM and System menus work unchanged.
+- The stock COM and System menus are not changed or hooked.
 
 ## Firmware pieces
 
@@ -153,15 +150,16 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   task, applies launch quantization, pastes one 33-byte scene record on the
   controller path, clears the track mute, and saves/loads Launch XY settings.
 - `pattern_notes` (SDK capability): decodes Launchpad notes and top controls,
-  maps Pattern view and Keys mode, handles drum and punch-in pads, volume
-  slider, active note feedback, Brain notes, and the COM options menu. It adds
-  eleven authenticated hook sites on stock OS 1.2.1.
+  maps Pattern view, Keys mode and User settings mode, handles drum and
+  punch-in pads, volume slider, active note feedback, Brain notes, scale masks
+  and stock popup feedback. It adds five authenticated hook sites on stock OS
+  1.2.1.
 - `pattern_notes` public API: page/bank/mode/selected track getters and setters,
-  `key_state` and `key_states` for Keys LEDs, `settings_poll`, and Brain note
-  help for drum tracks.
+  `key_state` and `key_states` for Keys and User settings LEDs, `settings_poll`,
+  and Brain note help for drum tracks.
 - `launchpad` extension: USB host driver, Programmer mode handshake, LEDs and
-  button lights, and per-frame state reads. It reads all 64 Keys states in one
-  call per frame.
+  button lights, and per-frame state reads. It reads all 64 Keys or User
+  settings states in one call per frame.
 - Off, `pattern_notes` leaves stock records unchanged and `pattern_cc` ignores
   CC 108 to 123. Both capabilities are only linked when an extension names them.
 
@@ -176,8 +174,8 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   rewritten in Keys mode.
 - Active note feedback follows note gates, not audio release tails. Short hits
   between display updates can be missed.
-- The stock System > MIDI menu is fixed in stock UI code, so Launch XY stays on
-  the COM encoder 4 trigger.
+- Launch XY settings are on the Launchpad's User button, not in the XY's COM or
+  System menus.
 
 ## Files
 

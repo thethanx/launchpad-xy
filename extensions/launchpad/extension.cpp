@@ -8,10 +8,11 @@
 // pattern_notes build capability turns each grid note into a pattern launch (or
 // a mute toggle for the track's current pattern, or creating the next pattern)
 // in Pattern view, and maps it to a note on the selected track in Keys mode.
-// Session (CC 95) selects Pattern view and Keys (CC 97) selects Keys mode; the
-// top arrows switch pattern pages and track banks in Pattern view. This
-// extension only sends LED changes and reads the page, bank, mode, Keys state
-// and grid state for the LEDs.
+// Session (CC 95) selects Pattern view, Keys (CC 97) selects Keys mode, and
+// User (CC 98) selects the pad settings mode (root, scale, quantization and
+// enable); the top arrows switch pattern pages and track banks in Pattern
+// view. This extension only sends LED changes and reads the page, bank, mode,
+// pad state and grid state for the LEDs.
 
 namespace opxy { namespace extensions { namespace launchpad {
 namespace {
@@ -50,7 +51,8 @@ void send_leds() {
         for (u32 i = 0; i < 8; ++i) sent_tracks[i] = 0xffff;
         sent_valid = true;
     }
-    if (!opxy::pattern_notes::enabled()) {
+    const u32 mode = opxy::pattern_notes::mode();
+    if (!opxy::pattern_notes::enabled() && mode != kModeSettings) {
         // Launch XY off: blank every pad, top button and track light once.
         u32 length = 0, messages = 0;
         for (u32 i = 0; i < kPads && messages < 16; ++i) {
@@ -79,16 +81,16 @@ void send_leds() {
     }
     const u32 page = opxy::pattern_notes::page() < 2 ? opxy::pattern_notes::page() : 0;
     const u32 bank = opxy::pattern_notes::track_bank() < 2 ? opxy::pattern_notes::track_bank() : 0;
-    const u32 mode = opxy::pattern_notes::mode();
-    const bool keys = mode == 1;
+    const bool keys = mode == kModeKeys;
+    const bool settings = mode == kModeSettings;
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
     u32 key_states[kPads];
-    if (keys) opxy::pattern_notes::key_states(key_states);
+    if (keys || settings) opxy::pattern_notes::key_states(key_states);
     for (u32 row = 0; row < 8 && messages < 16; ++row) {
         for (u32 column = 0; column < 8 && messages < 16; ++column) {
             const u32 index = row * 8 + column;
-            const Led led = keys
+            const Led led = (keys || settings)
                 ? key_led(key_states[(7 - row) * 8 + column])
                 : pad_led(view.grid, bank * 8 + column, page * 8 + row, playing);
             const u16 value = code(led);
@@ -102,12 +104,13 @@ void send_leds() {
     for (u32 i = 0; i < 8 && messages < 16; ++i) {
         const u8 number = static_cast<u8>(91 + i);
         u8 value = 0;
-        if (number == cc::session) value = keys ? kDimWhite : kGreen;
+        if (number == cc::session) value = mode == 0 ? kGreen : kDimWhite;
         else if (number == cc::keys) value = keys ? kGreen : kDimWhite;
-        else if (!keys && number == cc::up) value = page ? kDimWhite : kGreen;
-        else if (!keys && number == cc::down) value = page ? kGreen : kDimWhite;
-        else if (!keys && number == cc::left) value = bank ? kDimWhite : kGreen;
-        else if (!keys && number == cc::right) value = bank ? kGreen : kDimWhite;
+        else if (number == cc::user) value = settings ? kGreen : kDimWhite;
+        else if (mode == 0 && number == cc::up) value = page ? kDimWhite : kGreen;
+        else if (mode == 0 && number == cc::down) value = page ? kGreen : kDimWhite;
+        else if (mode == 0 && number == cc::left) value = bank ? kDimWhite : kGreen;
+        else if (mode == 0 && number == cc::right) value = bank ? kGreen : kDimWhite;
         if (sent_buttons[i] == value) continue;
         sent_buttons[i] = value;
         cc_led_packet(outgoing + length, number, value);

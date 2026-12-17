@@ -50,13 +50,22 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     return Led{track >= 8 ? kPurple : kLightBlue, false};
 }
 
-// A Keys mode pad: off out of MIDI range, volume slider pads dim purple (the
+// A Keys or User settings mode pad: off out of range. User settings pads use
+// green for the selected pad, white keys white, black keys purple, scale pads
+// light blue, quantization pads dim white, Brain amber, and the enable pad
+// green when on or red when off. Keys mode: volume slider pads dim purple (the
 // current position bright purple), green on a root pitch class, white on other
 // notes, red while a note is actively playing, light blue on the 24 drum pads
 // of a drum track (white while a drum note plays, red when muted), and amber
 // (pulsing while held) on the 4x3 punch-in FX pads of a drum track.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
+    if (state & 16384u) return Led{(state & 2u) ? kGreen : kRed, false};
+    if (state & 8192u) return Led{(state & 2u) ? kGreen : kAmber, false};
+    if (state & 4096u) return Led{(state & 2u) ? kGreen : kDimWhite, false};
+    if (state & 2048u) return Led{(state & 2u) ? kGreen : kLightBlue, false};
+    if (state & 1024u) return Led{(state & 2u) ? kGreen : kPurple, false};
+    if (state & 512u) return Led{(state & 2u) ? kGreen : kWhite, false};
     if (state & 64u) return Led{(state & 128u) ? kPurple : kDimPurple, false};
     if (state & 16u) return Led{kAmber, (state & 4u) != 0};
     if (state & 32u) return Led{kRed, false};
@@ -65,6 +74,8 @@ inline Led key_led(u32 state) {
     if (state & 2u) return Led{kGreen, false};
     return Led{kWhite, false};
 }
+
+const u32 kModeKeys = 1, kModeSettings = 2;
 
 // Top row buttons, in Programmer mode: CC numbers. The right column selects
 // tracks: 89 (top) is track 1 and 19 (bottom) is track 8.

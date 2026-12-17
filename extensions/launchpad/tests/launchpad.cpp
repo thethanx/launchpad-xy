@@ -1,6 +1,6 @@
 // Launchpad session mode end to end: the driver's probe, the mode handshake and
 // LED changes on both pattern pages, with a fake USB device standing in for the
-// pad. Pad presses, mute toggles, arrow page changes and Launch XY options are
+// pad. Pad presses, mute toggles, arrow page changes and User settings mode are
 // handled by the pattern_notes firmware capability; the extension only writes
 // LEDs and never reads the IN endpoint.
 #include "extension.cpp"
@@ -25,7 +25,7 @@ void set_page(u32 value) { if (value < 2) fake_page = value; }
 u32 track_bank() { return fake_bank; }
 void set_track_bank(u32 value) { if (value < 2) fake_bank = value; }
 u32 mode() { return fake_mode; }
-void set_mode(u32 value) { if (value < 2) fake_mode = value; }
+void set_mode(u32 value) { if (value < 3) fake_mode = value; }
 u32 selected_track() { return fake_track; }
 u32 key_state(u32 column, u32 row_up) { return fake_key_state[column][row_up]; }
 void key_states(u32* states) {
@@ -167,7 +167,7 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::down, 1));
     CHECK(has_message(0x0b, 0xb0, cc::left, 21));
     CHECK(has_message(0x0b, 0xb0, cc::right, 1));
-    CHECK(has_message(0x0b, 0xb0, cc::user, 0));
+    CHECK(has_message(0x0b, 0xb0, cc::user, 1));
     // Right column track select LEDs: selected track 1 green (89 = track 1),
     // the other seven dim white.
     CHECK(has_message(0x0b, 0xb0, 89, 21));
@@ -209,7 +209,8 @@ int main() {
     CHECK(sent_count == 1);
     sent_count = 0;
 
-    // Motion polls the pattern_notes capability every update for menu closure.
+    // Motion polls the pattern_notes capability every update for settings
+    // changes and popups.
     settings_poll_called = false;
     pump(1);
     CHECK(settings_poll_called);
@@ -326,6 +327,37 @@ int main() {
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
     CHECK(has_message(0x0b, 0xb0, cc::keys, 21));
+
+    // User settings mode: settings pads use the new role bits. Green for the
+    // selected pad, white keys white, black keys purple, scales light blue,
+    // quantization dim white, Brain amber, enable green when on / red when off.
+    for (u32 c = 0; c < 8; ++c)
+        for (u32 r = 0; r < 8; ++r) fake_key_state[c][r] = 0;
+    fake_key_state[0][6] = 1 | 2 | 512;   // white C selected
+    fake_key_state[1][6] = 1 | 512;       // white D
+    fake_key_state[0][7] = 1 | 1024;      // black C#
+    fake_key_state[7][7] = 1 | 8192;      // Brain
+    fake_key_state[0][5] = 1 | 2048;      // scale major
+    fake_key_state[0][2] = 1 | 2 | 4096;  // quantization selected
+    fake_key_state[0][0] = 1 | 2 | 16384; // enable on
+    sent_count = 0;
+    fake_mode = 2;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 21));   // selected white key
+    CHECK(has_message(0x09, 0x90, pad_note(1, 1), 3));    // white key
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 49));   // black key purple
+    CHECK(has_message(0x09, 0x90, pad_note(0, 7), 9));    // Brain amber
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));   // scale light blue
+    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // selected quantization
+    CHECK(has_message(0x0b, 0xb0, cc::user, 21));         // User green
+    CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim
+    // Launch XY off keeps the User settings panel visible so enable is reachable.
+    sent_count = 0;
+    fake_enabled = false;
+    fake_key_state[0][0] = 1 | 16384;  // enable off
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 5));    // enable red
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 0));   // panel stays lit
 
     // Unplug: no more transfers.
     registered->remove(fake_services, d, 0);

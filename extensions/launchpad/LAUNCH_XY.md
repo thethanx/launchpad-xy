@@ -4,10 +4,12 @@ Launch XY turns a Launchpad Mini MK3, plugged into the OP-XY's USB-C port, into 
 controller for the XY's patterns and notes. The XY hosts the pad directly. No
 computer is in the chain.
 
-The pad runs in Programmer mode, with brightness 40. Launch XY has two modes:
+The pad runs in Programmer mode, with brightness 40. Launch XY has three modes:
 
 - **Pattern view** (Session button): launch and create patterns.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
+- **User settings mode** (User button): set root note, scale, launch
+  quantization and Launch XY enable with the pads.
 
 ## Pad and buttons
 
@@ -27,8 +29,8 @@ The top row buttons send control changes on channel 1:
 | Keys | 97 |
 | User | 98 |
 
-Session selects Pattern view. Keys selects Keys mode. The active mode button is
-green; the other is dim white.
+Session selects Pattern view. Keys selects Keys mode. User selects User settings
+mode. The active mode button is green; the other two are dim white.
 
 ## Pattern view
 
@@ -83,11 +85,11 @@ With scale set to `chromatic`, each pad is one semitone above its left
 neighbour. For root C the bottom row is C, C#, D, D#, E, F, F#, G, and the row
 above starts on F.
 
-With scale set to `major` or `minor`, pads move by scale degrees: one pad right
-is the next scale degree, and one row up is 3 scale degrees, so each row starts
-on the 4th scale degree above the root. For root C, the row above starts on F.
-The root is the bottom-left pad, and scale notes wrap into higher octaves
-across the grid.
+With scale set to `major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor` or
+`locrian`, pads move by scale degrees: one pad right is the next scale degree,
+and one row up is 3 scale degrees, so each row starts on the 4th scale degree
+above the root. For root C, the row above starts on F. The root is the
+bottom-left pad, and scale notes wrap into higher octaves across the grid.
 
 Up and Down arrows transpose Keys mode by one octave per press (12 semitones).
 Notes that fall outside MIDI 0 to 127 turn dark.
@@ -151,46 +153,50 @@ pads and tap the bottom slider pad again to return them all to the default
 0 dB volume. Hold any pad that is not muted and tap the bottom slider pad to
 mute all held pads. The rest of the grid is dark and plays nothing.
 
-## Launch XY settings
+## User settings mode
 
-On the COM screen, click encoder 4 to open the Launch XY menu. It uses the
-same stock artwork and cursor boxes as the System and Devices menus:
+Press the User button to open the pad settings grid. Pad rows are counted from
+the top:
 
-- **Column 1, sections** (dark grey encoder): `enable`, `quantize` and
-  `keys mode`. The stock outline box marks the selected section.
-- **Enable and quantize**: no submenu. The light grey or white encoder changes
-  the value directly; the key column is hidden and the value box shows it in
-  black text in column 3. **Note:** the menu layout needs to be updated in
-  future updates; the current menu keeps the earlier uncollapsed layout.
-- **Keys mode settings** (mid grey encoder): `root note` then `scale` in column
-  2, marked by the dark key box. The light grey or white encoder changes the
-  selected value, shown in black text in the light value box in column 3. Turn
-  right for the next value and left for the previous value. No asterisks are
-  used, and unused rows are blank.
+| Row | Pads |
+| --- | --- |
+| 1 (top) | Black keys: `C#` and `D#` (columns 1 and 2), `F#`, `G#` and `A#` (columns 4 to 6), `Brain` (column 8, far top-right); columns 3 and 7 are dark gaps |
+| 2 | White keys `C D E F G A B` in columns 1 to 7; column 8 is dark |
+| 3 | Scales `major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor`, `locrian` in columns 1 to 7; column 8 is dark |
+| 4 | `chromatic` at column 1; other pads dark |
+| 6 | Launch quantization `off`, `1/32`, `1/16`, `1/8`, `1/4`, `1/2`, `1 bar`, `pat end` in columns 1 to 8 |
+| 8 (bottom) | Launch XY enable toggle at column 1; other pads dark |
 
-The values are:
+Press a white or black key to set the root note. Press a scale pad to set the
+scale. Press `Brain` to set root and scale to `brain`. Press a quantization pad
+to set the launch timing. Press the bottom-left pad to turn Launch XY on or
+off.
 
-- `enable`: Launch XY on or off. On by default. Off, pad notes, the top
-  controls and CC 108 to 123 behave as stock. Turning it off releases held
-  notes, resets page, mode and octave, and blanks the Launchpad LEDs.
-- `quantize`: launch timing. Choices are `off`, `1/32`, `1/16`, `1/8`, `1/4`,
-  `1/2`, `1 bar` and `pat end`. Default: `1/32`. `off` starts every launch at
-  once, even while playing. Note divisions wait for the next boundary of that
-  division in the transport clock. `pat end` waits for the track's current
-  pattern to wrap and finish. A launch pressed while stopped starts at once.
-- `root note`: Keys root pitch class `C` to `B`, or `brain`. Default: `C`.
-- `scale`: Keys scale `chromatic`, `major`, `minor` or `brain`. Default:
-  `chromatic`.
+Colours: the selected root key, scale pad and quantization pad are green; the
+`Brain` pad is green when both root and scale are `brain`. White keys are white,
+black keys purple, scale pads light blue, quantization pads dim white, `Brain`
+amber, and the enable pad green when on or red when off. All other pads are
+dark.
 
-On a drum track the bottom-left 6x4 drum pads always play their chromatic
-notes 53 to 76. They are not tonal and are not locked to the scale or Brain.
+Each selection shows a popup on the XY screen for about 2 seconds, such as
+`root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`
+or `launch XY: off`.
 
-M1 or a second encoder 4 click closes the menu. Any other key, such as a track
-or mode key, closes the menu and reaches stock, so it switches to that screen
-and the menu disappears. While open, encoder turns drive sections, rows and
-values and stock COM values cannot change. When closed, the stock COM and
-System menus work as normal. The Brain choice reads the Brain track's stored
-key and scale live (for example `brain D` and `brain dorian`).
+Launch quantization choices are `off`, `1/32` (default), `1/16`, `1/8`, `1/4`,
+`1/2`, `1 bar` and `pat end`. `off` starts every launch at once, even while
+playing. Note divisions wait for the next boundary of that division in the
+transport clock. `pat end` waits for the track's current pattern to wrap and
+finish. A launch pressed while stopped starts at once.
+
+Root note choices are `C` to `B` or `brain`. Scale choices are `chromatic`,
+`major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor`, `locrian` or `brain`.
+Default: root `C`, scale `chromatic`.
+
+Turning Launch XY off releases held notes, resets page, bank and octave, and
+keeps the settings panel lit so the enable pad can turn it on again. Other
+modes blank the Launchpad LEDs while Launch XY is off. On a drum track the
+bottom-left 6x4 drum pads always play their chromatic notes 53 to 76. They are
+not tonal and are not locked to the scale or Brain.
 
 `brain` follows the XY Brain track. Root `brain` uses the Brain's stored song
 key. Scale `brain` uses the Brain's resolved mode from stock's parent scale and
@@ -210,10 +216,11 @@ quantization `1/32`.
   For a muted pad, live Launchpad hits are silenced; sequenced hits use the
   stored -30 dB level.
 - While Launch XY is on, any MIDI input on channel 1 that sends a note in the
-  grid range (11 to 88), or CC 91 to 97 with a nonzero value, is taken, not only
-  the Launchpad. With Launch XY off, MIDI behaves as stock.
-- The stock System > MIDI menu is fixed in stock UI code, so Launch XY stays on
-  the COM encoder 4 trigger.
+  grid range (11 to 88), or CC 91 to 98 with a nonzero value, is taken, not only
+  the Launchpad. With Launch XY off, MIDI behaves as stock, except User (CC 98)
+  can still open settings mode to re-enable Launch XY.
+- Launch XY settings are on the Launchpad's User button, not in the XY's COM or
+  System menus.
 
 ## Firmware pieces
 
@@ -229,8 +236,10 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   track, shifts octaves with the arrows, detects drum tracks for the 6x4 drum
   pad box, 4x3 punch-in FX group and right-column volume slider, writes and
   publishes the drum key's level byte for the slider, keeps drum sample notes
-  chromatic past stock's Brain map, and reads the Brain's root and scale. It
-  also opens and drives the stock Launch XY selector from the COM screen.
+  chromatic past stock's Brain map, and reads the Brain's root and scale. In
+  User settings mode it maps piano root keys, scales, Brain, quantization and
+  enable pads, and applies queued settings on the controller path with stock
+  popups.
 - The Launchpad extension drives the USB host, sends Programmer mode, brightness
-  and LED changes, and reads the page, mode, Keys pad state and grid for the
-  LEDs. It never reads the pad's IN endpoint.
+  and LED changes, and reads the page, mode, Keys or User pad state and grid for
+  the LEDs. It never reads the pad's IN endpoint.
