@@ -120,8 +120,8 @@ in the style of the stock System settings menu:
 - **Column 1, sections** (dark grey encoder): `launch` and `keys`. The
   selected section has a `*` before its name.
 - **Column 2, settings** (mid grey encoder): under `launch`, `xy on/off`
-  then `quantize`; under `keys`, `root note` then `scale`. The white outline
-  marks the selected setting row.
+  then `quantize`; under `keys`, `root note` then `scale`. A `*` marks the
+  selected setting.
 - **Column 3, values** (light grey or white encoder): turn right for the next
   value and left for the previous value.
 
