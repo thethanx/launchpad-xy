@@ -114,10 +114,20 @@ dark and plays nothing.
 
 ## Launch XY settings
 
-On the COM screen, click encoder 4 to open the Launch XY menu on COM's four
-rows:
+On the COM screen, click encoder 4 to open the three-column Launch XY menu,
+in the style of the stock System settings menu:
 
-- `launch`: Launch XY on or off. On by default. Off, pad notes, the top
+- **Column 1, sections** (dark grey encoder): `launch` and `keys`. The
+  selected section has a `*` before its name.
+- **Column 2, settings** (mid grey encoder): under `launch`, `xy on/off`
+  then `quantize`; under `keys`, `root note` then `scale`. The white outline
+  marks the selected setting row.
+- **Column 3, values** (light grey or white encoder): turn right for the next
+  value and left for the previous value.
+
+The values are:
+
+- `xy on/off`: Launch XY on or off. On by default. Off, pad notes, the top
   controls and CC 108 to 123 behave as stock.
 - `quantize`: launch timing. Choices are `off`, `1/32`, `1/16`, `1/8`, `1/4`,
   `1/2`, `1 bar` and `pat end`. Default: `1/32`. `off` starts every launch at
@@ -128,15 +138,12 @@ rows:
 - `scale`: Keys scale `chromatic`, `major`, `minor` or `brain`. Default:
   `chromatic`.
 
-The dark grey encoder scrolls the four main rows; inside a submenu it scrolls
-the choices. The light grey encoder opens the selected row's submenu (turn
-right), confirms the highlighted choice and returns to the main menu (turn
-right in a submenu), or goes back one level (turn left). Encoder 4 click also
-opens a submenu or confirms a choice. M1 goes back one level and is the only M
-key the menu uses. A submenu shows up to four choices at once, with `*` beside
-the saved choice. The menu stays on the COM screen; when closed, the stock COM
-and System menus work as normal. The Brain choice reads the Brain track's
-current root and scale live (for example `brain C` and `brain major`).
+M1 closes the menu and is the only M key the menu uses. M2 to M4 and encoder
+clicks do not change values. While the menu is open, all keys and encoder turns
+are consumed by the menu, so stock COM actions and values cannot change. The
+menu stays on the COM screen; when closed, the stock COM and System menus work
+as normal. The Brain choice reads the Brain track's current root and scale live
+(for example `brain C` and `brain major`).
 
 `brain` follows the XY Brain track. Root `brain` uses the Brain's root pitch
 class. Scale `brain` uses the Brain's resolved scale family: major or minor. If
