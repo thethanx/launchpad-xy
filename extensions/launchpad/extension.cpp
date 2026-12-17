@@ -134,8 +134,9 @@ void handle_packet(const u8* packet, const MotionActions& actions) {
 void read_input(const MotionActions& actions) {
     const i32 result = services.transfer(device, kInEndpoint, kBulk, incoming, kInLength, kTimeoutMs);
     if (result <= 0) {
-        if (result != last_read_status) log_line("lp readstat", static_cast<u32>(result), 0, 0);
-        last_read_status = static_cast<u32>(result);
+        const u32 status = static_cast<u32>(result);
+        if (status != last_read_status) log_line("lp readstat", status, 0, 0);
+        last_read_status = status;
         return;
     }
     const u32 bytes = static_cast<u32>(result);
