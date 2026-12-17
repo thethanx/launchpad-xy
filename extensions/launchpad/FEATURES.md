@@ -67,7 +67,9 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   scale.
 - Pad presses use stock's normal live note path on the selected track. Notes
   record when that track is armed.
-- Releasing a pad releases its mapped note. Changing track or mode releases any
+- Releasing a pad releases its mapped note. If several held pads map to the
+  same pitch, the note plays until the last of them is released. Duplicate
+  press or release messages are ignored. Changing track or mode releases any
   notes still held by the Launchpad.
 - Notes outside MIDI 0 to 127 stay dark.
 - Pad colours:
@@ -118,8 +120,10 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 - Column 1 lists sections: `enable`, `quantize` and `keys mode`. The dark grey
   encoder (encoder 0) scrolls the sections.
 - `enable` and `quantize` have no key column. The light grey or white encoder
-  (encoders 2 and 3) changes the value directly. Their value box collapses left
-  into column 2 and shows the value in black text.
+  (encoders 2 and 3) changes the value directly. Their value box shows the value
+  in black text in column 3.
+- **Note:** the menu layout needs to be updated in future updates. The current
+  menu keeps the earlier uncollapsed layout.
 - `keys mode` uses the mid grey encoder (encoder 1) to select `root note` or
   `scale` in column 2. The light grey or white encoder changes the value in the
   light value box in column 3.

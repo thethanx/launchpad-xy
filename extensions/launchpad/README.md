@@ -11,8 +11,9 @@ Launch XY has two modes, selected by the top row buttons:
 On the COM screen, click encoder 4 to open the Launch XY options menu, like
 the stock System settings menu. The dark grey encoder scrolls the sections:
 `enable`, `quantize` and `keys mode`. Enable and quantize change directly with
-the light grey or white encoder; their value box collapses left into column 2,
-because no key column is needed. Under `keys mode`, the mid grey encoder
+the light grey or white encoder; the key column is hidden and their value shows
+in column 3. The menu layout needs to be updated in future updates. Under
+`keys mode`, the mid grey encoder
 selects `root note` or `scale` in column 2, and the light grey or white encoder
 changes the value in column 3. Press M1 or click encoder 4 to close the menu;
 other keys close it and reach stock. `brain` follows the XY Brain track's
@@ -55,8 +56,9 @@ current root and scale.
 - The right column selects the track: the top button (CC 89) is track 1, and
   the bottom button (CC 19) is track 8. The selected button is green.
 - Press a pad to play its note on the selected track; release to release it.
-  Notes use the XY's normal live MIDI note path and record when the track is
-  armed. Root notes are green and other notes are white; any note actively
+  If several held pads map to the same note, it plays until the last of them is
+  released. Duplicate press or release messages are ignored. Notes use the XY's
+  normal live MIDI note path and record when the track is armed. Root notes are green and other notes are white; any note actively
   playing on the selected track, from the XY or from the pad, turns its pad red.
 - On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
   left for the 24 drum sample notes (MIDI 53 to 76), and a 4x3 group of amber

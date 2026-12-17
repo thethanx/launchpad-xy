@@ -110,8 +110,10 @@ selected track button is green; the others are dim white. In Pattern view the
 Left and Right arrows select the track bank instead.
 
 Press a pad to play its mapped note on the selected track; release to release
-it. Notes use the XY's normal live MIDI note path, so they sound on the selected
-instrument track and record when that track is armed. Any note actively playing
+it. If several held pads map to the same note, it plays until the last of them
+is released. Duplicate press or release messages are ignored. Notes use the
+XY's normal live MIDI note path, so they sound on the selected instrument track
+and record when that track is armed. Any note actively playing
 on the selected track, whether from the XY or from the pad, turns its pad red.
 If you change mode while holding a pad, releasing that pad still releases the
 same mapped note.
@@ -157,8 +159,9 @@ same stock artwork and cursor boxes as the System and Devices menus:
 - **Column 1, sections** (dark grey encoder): `enable`, `quantize` and
   `keys mode`. The stock outline box marks the selected section.
 - **Enable and quantize**: no submenu. The light grey or white encoder changes
-  the value directly; the value box shows it in black text and moves left into
-  column 2, because there is no key column.
+  the value directly; the key column is hidden and the value box shows it in
+  black text in column 3. **Note:** the menu layout needs to be updated in
+  future updates; the current menu keeps the earlier uncollapsed layout.
 - **Keys mode settings** (mid grey encoder): `root note` then `scale` in column
   2, marked by the dark key box. The light grey or white encoder changes the
   selected value, shown in black text in the light value box in column 3. Turn
