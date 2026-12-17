@@ -20,36 +20,45 @@ inline u8 pad_note(u32 row, u32 column) {
 }
 
 // Palette values: 0 off, 1 dim white and 21 green were checked on the device;
-// 3 white, 5 red, 7 dim red, 9 amber and 37 light blue are the Mini MK3 palette
-// entries from the Launchpad Mini MK3 Programmer's Reference. Channel 1 (status
-// 0x90) is static; channel 3 (status 0x92) pulses.
+// 3 white, 5 red, 7 dim red, 9 amber, 11 dim amber, 15 dim yellow, 21 green,
+// 37 light blue, 49 purple and 51 dim purple are the Mini MK3 palette entries
+// from the Launchpad Mini MK3 Programmer's Reference. Channel 1 (status 0x90)
+// is static; channel 3 (status 0x92) pulses.
 const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kDimRed = 7, kAmber = 9,
-         kGreen = 21, kLightBlue = 37;
+         kDimAmber = 11, kDimYellow = 15, kGreen = 21, kLightBlue = 37,
+         kPurple = 49, kDimPurple = 51;
 struct Led { u8 value; bool pulse; };
 
 // The pad for one track's pattern: dark when the track does not hold it; dim
-// red just below the last pattern when the track can hold one more, to create
+// amber just below the last pattern when the track can hold one more, to create
 // and launch it; red when the current pattern is muted; solid green while that
-// unmuted pattern plays; pulsing green while the pattern is queued and waiting
-// for its launch boundary; light blue when it has notes; dim white when empty.
+// unmuted pattern plays and has notes; dim yellow while it plays with no notes;
+// pulsing green while the pattern is queued and waiting for its launch
+// boundary; purple when it has notes on tracks 9 to 16, light blue on tracks 1
+// to 8; dim white when empty.
 inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     if (track >= 16 || pattern >= 16) return Led{kOff, false};
     const u32 count = grid.counts[track];
-    if (pattern == count && count > 0 && count < 16) return Led{kDimRed, false};
+    if (pattern == count && count > 0 && count < 16) return Led{kDimAmber, false};
     if (pattern >= count) return Led{kOff, false};
     const bool current = grid.current[track] == pattern;
     if (current && grid.muted[track]) return Led{kRed, false};
     if (grid.queued[track] == pattern + 1) return Led{kGreen, true};
-    if (playing && current) return Led{kGreen, false};
-    return Led{grid.notes[track][pattern] ? kLightBlue : kDimWhite, false};
+    if (playing && current)
+        return Led{grid.notes[track][pattern] ? kGreen : kDimYellow, false};
+    if (!grid.notes[track][pattern]) return Led{kDimWhite, false};
+    return Led{track >= 8 ? kPurple : kLightBlue, false};
 }
 
-// A Keys mode pad: off out of MIDI range, green on a root pitch class, white
-// on other notes, light blue on the 24 drum pads of a drum track, and amber
-// (pulsing while held) on the 4x3 punch-in FX pads of a drum track.
+// A Keys mode pad: off out of MIDI range, volume slider pads dim purple (the
+// current position bright purple), green on a root pitch class, white on other
+// notes, light blue on the 24 drum pads of a drum track (red when muted), and
+// amber (pulsing while held) on the 4x3 punch-in FX pads of a drum track.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
+    if (state & 64u) return Led{(state & 128u) ? kPurple : kDimPurple, false};
     if (state & 16u) return Led{kAmber, (state & 4u) != 0};
+    if (state & 32u) return Led{kRed, false};
     if (state & 8u) return Led{kLightBlue, false};
     if (state & 2u) return Led{kGreen, false};
     return Led{kWhite, false};

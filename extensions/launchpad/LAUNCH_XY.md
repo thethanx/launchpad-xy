@@ -32,8 +32,13 @@ green; the other is dim white.
 
 ## Pattern view
 
-Columns are tracks 1 to 8, left to right. Rows are patterns 1 to 8 on page 1,
-and patterns 9 to 16 on page 2, top to bottom.
+Columns are tracks 1 to 8, left to right, on bank 1. Rows are patterns 1 to 8
+on page 1, and patterns 9 to 16 on page 2, top to bottom.
+
+Press the Right arrow to select tracks 9 to 16 (bank 2); the same columns are
+then tracks 9 to 16, left to right. Press the Left arrow to return to tracks 1
+to 8. The active bank's arrow is green; the other is dim white. The bank starts
+on tracks 1 to 8 when the pad connects.
 
 Pad colours:
 
@@ -41,13 +46,15 @@ Pad colours:
 | --- | --- |
 | Dark | The track does not hold this pattern. A press does nothing. |
 | Dim white | The pattern exists and has no notes. |
-| Light blue | The pattern exists and has notes. |
+| Light blue | The pattern on tracks 1 to 8 exists and has notes. |
+| Purple | The pattern on tracks 9 to 16 exists and has notes. |
 | Pulsing green | The pattern is queued and waits for its launch boundary. |
-| Solid green | The pattern is playing now. |
+| Solid green | The pattern is playing now and has notes. |
+| Dim yellow | The pattern is playing now and has no notes (it plays silence). |
 | Red | The pattern is current and its track is muted. |
-| Dim red | Press to create and launch the track's next pattern. |
+| Dim amber | Press to create and launch the track's next pattern. |
 
-The dim red create pad sits just below the track's last pattern. If the last
+The dim amber create pad sits just below the track's last pattern. If the last
 pattern is on page 1, the create pad is on page 1; otherwise it is on page 2
 (patterns 9 to 16). It does not appear when the track holds 16 patterns. A press
 copies the last pattern into the next slot, clears its notes, raises the count,
@@ -55,7 +62,8 @@ marks the project changed and launches the new empty pattern.
 
 The Up arrow selects page 1 (patterns 1 to 8). The Down arrow selects page 2
 (patterns 9 to 16). The active page's arrow is green; the other is dim white.
-The page starts at page 1 when the pad connects.
+The page starts at page 1 when the pad connects. The Left and Right arrows
+select the track bank as above.
 
 Press a pad to launch that track's pattern. The XY screen does not change, the
 transport does not stop, and a pattern the track does not hold is ignored. The
@@ -95,9 +103,10 @@ Pad colours:
 | Pulsing amber | Punch-in FX pad held (effect active) |
 | Dark | Note outside the grid, drum box, punch-in group or MIDI 0 to 127 |
 
-The right column selects the track for Keys mode and Pattern view: the top
-button (CC 89) is track 1, and each button below is the next track down to
-track 8 (CC 19). The selected track button is green; the others are dim white.
+The right column selects the track for Keys mode: the top button (CC 89) is
+track 1, and each button below is the next track down to track 8 (CC 19). The
+selected track button is green; the others are dim white. In Pattern view the
+Left and Right arrows select the track bank instead.
 
 Press a pad to play its mapped note on the selected track; release to release
 it. Notes use the XY's normal live MIDI note path, so they sound on the selected
@@ -109,8 +118,32 @@ When the selected track is a drum track, Keys mode replaces the grid with a
 play the 24 drum sample notes, MIDI 53 to 76. A 4-column by 3-row group of
 amber pads in the top-left corner triggers the first 12 percussion punch-in FX
 (MIDI 53 to 64 on the punch-in FX track). Hold a pad to run its effect and
-release it to stop; the pad pulses amber while held. The rest of the grid is
-dark and plays nothing.
+release it to stop; the pad pulses amber while held.
+
+The farthest right column (column 7) is a dim purple volume slider for the
+drum pads. It has 8 pads from top to bottom:
+
+| Pad from top | Volume |
+| --- | --- |
+| 1 (top) | +6 dB |
+| 2 | +4 dB |
+| 3 | +2 dB |
+| 4 (default) | 0 dB (the sample's default volume) |
+| 5 | -4 dB |
+| 6 | -8 dB |
+| 7 | -16 dB |
+| 8 (bottom) | Off / muted |
+
+Hold a drum pad, then press a pad in the volume slider to set that drum pad's
+volume. The slider pad for the volume in use is bright purple; the others are
+dim purple. The level is saved in the project with the drum key and plays on
+new hits.
+
+A drum pad at the bottom (off) volume is red to show it is silenced, and its
+live hit sends no note. Hold a muted (red) drum pad and tap the bottom slider
+pad again to return it to the default 0 dB volume. Tapping the bottom slider
+pad on a pad that is not muted mutes it. The rest of the grid is dark and
+plays nothing.
 
 ## Launch XY settings
 
@@ -163,7 +196,10 @@ quantization `1/32`.
 
 ## Limits
 
-- Pattern view shows tracks 1 to 8 only. Tracks 9 to 16 are not wired yet.
+- Keys mode selects tracks 1 to 8 only. Tracks 9 to 16 are available in
+  Pattern view through the Right arrow track bank.
+- The volume slider changes the stock drum key's gain. For a muted pad, live
+  Launchpad hits are silenced; sequenced hits use the stored -30 dB level.
 - While Launch XY is on, any MIDI input on channel 1 that sends a note in the
   grid range (11 to 88), or CC 91 to 97 with a nonzero value, is taken, not only
   the Launchpad. With Launch XY off, MIDI behaves as stock.
@@ -179,12 +215,13 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   clears the track mute, and persists the Launch XY settings.
 - `pattern_notes` decodes the Launchpad notes and top controls. In Pattern view
   it silences pad notes, toggles mute, creates or queues patterns, and switches
-  pages. In Keys mode it maps pad notes and releases to MIDI notes for stock's
-  live note path on the selected track, shifts octaves with the arrows, detects
-  drum tracks for the 6x4 drum pad box and 4x3 punch-in FX group, keeps drum
-  sample notes chromatic past stock's Brain map, and reads the Brain's root and
-  scale. It also opens and drives the stock Launch XY selector from the COM
-  screen.
+  pages and track banks (tracks 1 to 8 or 9 to 16). In Keys mode it maps pad
+  notes and releases to MIDI notes for stock's live note path on the selected
+  track, shifts octaves with the arrows, detects drum tracks for the 6x4 drum
+  pad box, 4x3 punch-in FX group and right-column volume slider, writes and
+  publishes the drum key's level byte for the slider, keeps drum sample notes
+  chromatic past stock's Brain map, and reads the Brain's root and scale. It
+  also opens and drives the stock Launch XY selector from the COM screen.
 - The Launchpad extension drives the USB host, sends Programmer mode, brightness
   and LED changes, and reads the page, mode, Keys pad state and grid for the
   LEDs. It never reads the pad's IN endpoint.

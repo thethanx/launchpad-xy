@@ -9,8 +9,9 @@
 // a mute toggle for the track's current pattern, or creating the next pattern)
 // in Pattern view, and maps it to a note on the selected track in Keys mode.
 // Session (CC 95) selects Pattern view and Keys (CC 97) selects Keys mode; the
-// top arrows switch pattern pages in Pattern view. This extension only sends
-// LED changes and reads the page, mode, Keys state and grid state for the LEDs.
+// top arrows switch pattern pages and track banks in Pattern view. This
+// extension only sends LED changes and reads the page, bank, mode, Keys state
+// and grid state for the LEDs.
 
 namespace opxy { namespace extensions { namespace launchpad {
 namespace {
@@ -77,6 +78,7 @@ void send_leds() {
         return;
     }
     const u32 page = opxy::pattern_notes::page() < 2 ? opxy::pattern_notes::page() : 0;
+    const u32 bank = opxy::pattern_notes::track_bank() < 2 ? opxy::pattern_notes::track_bank() : 0;
     const u32 mode = opxy::pattern_notes::mode();
     const bool keys = mode == 1;
     u32 length = 0, messages = 0;
@@ -86,7 +88,7 @@ void send_leds() {
             const u32 index = row * 8 + column;
             const Led led = keys
                 ? key_led(opxy::pattern_notes::key_state(column, 7 - row))
-                : pad_led(view.grid, column, page * 8 + row, playing);
+                : pad_led(view.grid, bank * 8 + column, page * 8 + row, playing);
             const u16 value = code(led);
             if (sent_pads[index] == value) continue;
             sent_pads[index] = value;
@@ -102,6 +104,8 @@ void send_leds() {
         else if (number == cc::keys) value = keys ? kGreen : kDimWhite;
         else if (!keys && number == cc::up) value = page ? kDimWhite : kGreen;
         else if (!keys && number == cc::down) value = page ? kGreen : kDimWhite;
+        else if (!keys && number == cc::left) value = bank ? kDimWhite : kGreen;
+        else if (!keys && number == cc::right) value = bank ? kGreen : kDimWhite;
         if (sent_buttons[i] == value) continue;
         sent_buttons[i] = value;
         cc_led_packet(outgoing + length, number, value);
@@ -126,6 +130,7 @@ void init() {
     if (init_step == 0) {
         reset();
         opxy::pattern_notes::set_page(0);
+        opxy::pattern_notes::set_track_bank(0);
         opxy::pattern_notes::set_mode(0);
         if (services.set_interface) services.set_interface(device, kMidiInterface, 0);
         init_step = 1;

@@ -8,28 +8,31 @@ Launch XY has two modes, selected by the top row buttons:
 - **Pattern view** (Session button): launch tracks' patterns with LED feedback.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
 
-On the COM screen, click encoder 4 to open the three-column Launch XY options
-menu, like the stock System settings menu. Column 1 (dark grey encoder) scrolls
-sections: `launch` and `keys`. Column 2 (mid grey encoder) scrolls settings:
-under `launch`, `xy on/off` then `quantize`; under `keys`, `root note` then
-`scale`. Column 3 (light grey or white encoder) changes the selected value.
-Press M1 to close the menu; it is the only M key the menu uses. M2 to M4 and
-encoder clicks do not change values. `brain` follows the XY Brain track's
-current root and scale.
+On the COM screen, click encoder 4 to open the Launch XY options menu, like
+the stock System settings menu. The dark grey encoder scrolls the sections:
+`enable`, `quantize` and `keys mode`. Enable and quantize change directly with
+the light grey or white encoder. Under `keys mode`, the mid grey encoder
+selects `root note` or `scale`, and the light grey or white encoder changes
+the selected value. Press M1 or click encoder 4 to close the menu; other keys
+close it and reach stock. `brain` follows the XY Brain track's current root
+and scale.
 
 ## Pattern view
 
-- Columns are tracks 1 to 8, left to right.
+- Columns are tracks 1 to 8, left to right, or tracks 9 to 16 after pressing
+  the Right arrow. The Left arrow returns to tracks 1 to 8. The active bank's
+  arrow is green; the other is dim white. The bank starts on tracks 1 to 8.
 - Rows are patterns 1 to 8 on page 1, and patterns 9 to 16 on page 2, top to
   bottom.
-- The Up arrow selects page 2 (patterns 9 to 16); the Down arrow selects page 1
-  (patterns 1 to 8). The active page's arrow is green; the other is dim white.
+- The Up arrow selects page 1 (patterns 1 to 8); the Down arrow selects page 2
+  (patterns 9 to 16). The active page's arrow is green; the other is dim white.
   The page starts at page 1 each time the pad connects.
 - A dark pad is a pattern the track does not hold. A press does nothing.
-- Dim white is an empty pattern. Light blue is a pattern with notes. Pulsing
-  green is a pattern waiting for its launch. Solid green is the pattern playing
-  now.
-- Just below the last pattern a track holds, a dim red pad creates the next
+- Dim white is an empty pattern. Light blue is a pattern with notes on tracks
+  1 to 8; purple is a pattern with notes on tracks 9 to 16. Pulsing green is a
+  pattern waiting for its launch. Solid green is the playing pattern with
+  notes; dim yellow is the playing pattern with no notes.
+- Just below the last pattern a track holds, a dim amber pad creates the next
   pattern (a copy of the last pattern with its notes cleared) and launches it.
 - Press a pad to launch that track's pattern. The XY screen does not change.
   The launch writes the current scene, so it saves with the project.
@@ -57,16 +60,22 @@ current root and scale.
   left for the 24 drum sample notes (MIDI 53 to 76), and a 4x3 group of amber
   pads in the top left for the first 12 percussion punch-in FX. Hold a punch-in
   pad to run its effect; it pulses amber while held.
+- The rightmost column on a drum track is a dim purple volume slider. Hold a
+  drum pad and tap a slider pad to set its volume: top is +6 dB, the fourth pad
+  down is 0 dB (default), and the bottom is off/muted. A muted drum pad is red;
+  hold a muted pad and tap the bottom again to return it to 0 dB. The slider
+  shows the current volume position in bright purple.
 
 The pad is in Programmer mode, so each pad press arrives as a MIDI note (column
 c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's
 `pattern_notes` build capability turns those into launches or mapped key notes,
 and the extension only sends LED changes and never reads the pad's IN endpoint.
 
-Limits of this build: Pattern view shows tracks 1 to 8 only (tracks 9 to 16 are
-not wired yet). While `pattern_notes` is on, any MIDI input that delivers a
-channel 1 note-on in the grid range (11 to 88) is taken, and channel 1 CC 19 to
-97 with a nonzero value changes the track, page or mode, not only the Launchpad.
+Limits of this build: Keys mode selects tracks 1 to 8 only; tracks 9 to 16 are
+available in Pattern view through the Right arrow bank. While `pattern_notes`
+is on, any MIDI input that delivers a channel 1 note-on in the grid range (11
+to 88) is taken, and channel 1 CC 19 to 97 with a nonzero value changes the
+track, page, bank or mode, not only the Launchpad.
 
 Brightness is 40. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 
