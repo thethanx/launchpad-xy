@@ -1,8 +1,8 @@
 // Launchpad session mode end to end: the driver's probe, the mode handshake and
 // LED changes on both pattern pages, with a fake USB device standing in for the
-// pad. Pad presses and arrow page changes are handled by the pattern_notes
-// firmware capability; the extension only writes LEDs and never reads the IN
-// endpoint.
+// pad. Pad presses, mute toggles and arrow page changes are handled by the
+// pattern_notes firmware capability; the extension only writes LEDs and never
+// reads the IN endpoint.
 #include "extension.cpp"
 #include <cstdio>
 #include <cstring>
@@ -87,7 +87,7 @@ int main() {
     CHECK(registered->probe(fake_services, d, 2) == 0);
     CHECK(registered->probe(fake_services, d, 1) == 1);
 
-    // Track 0 holds 16 patterns: pattern 1 and patterns 9 and 10 have notes.
+    // Track 0 holds 16 patterns: patterns 1, 3, 9 and 10 have notes.
     // Track 1 holds 2 patterns: pattern 2 has notes, both are empty otherwise.
     Context c = {};
     c.recording = {1, 2, 0, 16 * 480, 0, 0, true, true};
@@ -97,6 +97,7 @@ int main() {
     c.grid.counts[0] = 16;
     c.grid.counts[1] = 2;
     c.grid.notes[0][0] = 1;
+    c.grid.notes[0][2] = 1;
     c.grid.notes[0][8] = 1;
     c.grid.notes[0][9] = 1;
     c.grid.notes[1][1] = 1;
@@ -112,17 +113,40 @@ int main() {
     CHECK(mode_bytes[0] == 0x04 && mode_bytes[1] == 0xf0 && mode_bytes[5] == 0x29);
     CHECK(mode_bytes[12] == 0x04 && mode_bytes[20] == 0x07 && mode_bytes[22] == 0x28 &&
           mode_bytes[23] == 0xf7);
-    // Page 1 pad colours: playing track 0 pattern 0 pulses green; its empty
-    // patterns are dim white; a pattern track 1 does not hold is dark.
+    // Page 1 pad colours: playing track 0 pattern 0 pulses green; a pattern
+    // with notes that is not playing is light blue; its empty patterns are
+    // dim white; a pattern track 1 does not hold is dark; track 1's current
+    // pattern 2 pulses green.
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(2, 1), 0));
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 1));
+    CHECK(has_message(0x09, 0x92, pad_note(1, 1), 21));
     // Buttons: Session green; Down green for the active first page, Up dim.
     CHECK(has_message(0x0b, 0xb0, cc::session, 21));
     CHECK(has_message(0x0b, 0xb0, cc::up, 1));
     CHECK(has_message(0x0b, 0xb0, cc::down, 21));
     CHECK(has_message(0x0b, 0xb0, cc::user, 0));
+
+    // A muted track's current pad is red; its other patterns keep their
+    // light-blue or dim-white colours.
+    sent_count = 0;
+    c.grid.muted[0] = 1;
+    hooks.context(c);
+    pump(8);
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 5));
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
+    CHECK(sent_count == 1);  // unchanged pads and buttons are not resent
+    // Unmuting a playing track returns its current pad to pulsing green.
+    sent_count = 0;
+    c.grid.muted[0] = 0;
+    hooks.context(c);
+    pump(8);
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 5));
+    CHECK(sent_count == 1);
+    sent_count = 0;
 
     // The extension never reads input: stock's MIDI path owns it.
     pump(16);
@@ -138,8 +162,10 @@ int main() {
     sent_count = 0;
     fake_page = 1;
     pump(8);
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 21));   // pattern 9 has notes
-    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 21));   // pattern 10 has notes
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 37));   // pattern 9 has notes
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 37));   // pattern 10 has notes
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 1));    // pattern 11 is empty
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 0));    // track 1 lacks pattern 9
     CHECK(has_message(0x09, 0x90, pad_note(1, 1), 0));    // nor the playing pattern
     CHECK(has_message(0x0b, 0xb0, cc::up, 21));

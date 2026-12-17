@@ -26,17 +26,23 @@ inline bool pad_from_note(u32 note, u32& row, u32& column) {
     return true;
 }
 
-// Palette values checked on the device: 0 off, 1 dim white, 21 green. Channel 1
-// (status 0x90) is static; channel 3 (status 0x92) pulses.
-const u8 kOff = 0, kDimWhite = 1, kGreen = 21;
+// Palette values: 0 off, 1 dim white and 21 green were checked on the device;
+// 5 red and 37 light blue are the Mini MK3 palette entries for red and light
+// blue (Launchpad Mini MK3 Programmer's Reference), not yet checked on the
+// device. Channel 1 (status 0x90) is static; channel 3 (status 0x92) pulses.
+const u8 kOff = 0, kDimWhite = 1, kGreen = 21, kLightBlue = 37, kRed = 5;
 struct Led { u8 value; bool pulse; };
 
-// The pad for one track's pattern: dark when the track does not hold it,
-// pulsing green while it plays, green when it has notes, dim white when empty.
+// The pad for one track's pattern: dark when the track does not hold it; red
+// when it is the track's current pattern and the track is muted; pulsing green
+// while that unmuted pattern plays; light blue when it has notes; dim white
+// when empty.
 inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     if (track >= 16 || pattern >= 16 || pattern >= grid.counts[track]) return Led{kOff, false};
-    if (playing && grid.current[track] == pattern) return Led{kGreen, true};
-    return Led{grid.notes[track][pattern] ? kGreen : kDimWhite, false};
+    const bool current = grid.current[track] == pattern;
+    if (current && grid.muted[track]) return Led{kRed, false};
+    if (playing && current) return Led{kGreen, true};
+    return Led{grid.notes[track][pattern] ? kLightBlue : kDimWhite, false};
 }
 
 // Top row buttons, in Programmer mode: CC numbers.

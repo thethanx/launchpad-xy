@@ -5,9 +5,10 @@
 
 // Launchpad session mode for the OP-XY: the XY hosts the pad and lights it in
 // Programmer mode. A pad press arrives at the XY as a MIDI note; the
-// pattern_notes build capability turns each grid note into a pattern launch on
-// the current page and silences the note, and its top arrows switch pages.
-// This extension only sends LED changes and reads the page for the LEDs.
+// pattern_notes build capability turns each grid note into a pattern launch (or
+// a mute toggle for the track's current pattern) on the current page and
+// silences the note, and its top arrows switch pages. This extension only sends
+// LED changes and reads the page and grid state for the LEDs.
 
 namespace opxy { namespace extensions { namespace launchpad {
 namespace {

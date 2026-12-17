@@ -1,8 +1,8 @@
 {
   "id": "launchpad",
   "name": "Launchpad session",
-  "description": "Plug a Launchpad Mini MK3 into the XY: an 8x8 grid launches tracks' patterns with pad colours.",
-  "note": "Columns tracks 1-8; up/down arrows select patterns 1-8 or 9-16. Stock plays no pad note.",
+  "description": "Plug a Launchpad Mini MK3 into the XY: an 8x8 grid launches tracks' patterns with mute and pad colours.",
+  "note": "Columns tracks 1-8; arrows select patterns 1-8 or 9-16; current pad toggles mute.",
   "claims": [],
   "actions": [],
   "capabilities": [

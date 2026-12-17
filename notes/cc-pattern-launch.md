@@ -552,3 +552,25 @@ lines in RAM and does one open, write and close at the end.
    all-track state, then one launch action, on a test build.
 4. The Launchpad driver from the first method still sends the LEDs. Whatever
    reads the presses, the light side is done and measured.
+
+## Mute from a pad, 17 Dec 2026
+
+Stock keeps mute per scene: byte `project + 0x98 + scene*33 + 16 + track`,
+bit `0x02`, with the scene at `project + 6` and project word at `840a0524`.
+Stock's CC 9 handler (`8d58e7be`) calls `8d5934fc(0x860c6adc, track, 2 or 0)`;
+that calls `8d585394(track, flags)` to write the flag (and set project `+0xc`
+change count and `+8 = 1`), then `8d4dc8d2(track, flags)` to publish the mute
+flags to the audio side (shadow byte at `0x08037420 + track`). Stock's player
+mute gate treats flags exactly `2` as muted.
+
+The `pattern_notes` note hook now checks the current scene's pattern for the
+pad's track. If it equals the pad's pattern, it toggles that scene flag with
+the same `8d5934fc` call instead of queueing a launch; this runs on the MIDI
+task as stock's CC 9 does. Otherwise it queues `pattern_cc` as before.
+`Context::grid.muted[16]` reads the flag bits for the Launchpad extension.
+
+LED states on the Launchpad: dark = track lacks pattern; dim white = empty;
+light blue = has notes and is not playing (palette 37); pulsing green = current
+pattern playing unmuted (palette 21); red = current pattern of a muted track
+(palette 5, static). Palette 37 and 5 come from the Mini MK3 palette table and
+are not yet checked on the device.
