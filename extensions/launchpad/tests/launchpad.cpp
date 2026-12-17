@@ -14,7 +14,7 @@ using namespace opxy::extensions::launchpad;
 
 // The pattern_notes capability's page, mode, Keys state and settings hooks,
 // stood in for by the host test.
-static u32 fake_page, fake_mode;
+static u32 fake_page, fake_mode, fake_track;
 static u32 fake_key_state[8][8];
 static bool settings_key_called, settings_poll_called;
 namespace opxy { namespace pattern_notes {
@@ -22,6 +22,7 @@ u32 page() { return fake_page; }
 void set_page(u32 value) { if (value < 2) fake_page = value; }
 u32 mode() { return fake_mode; }
 void set_mode(u32 value) { if (value < 2) fake_mode = value; }
+u32 selected_track() { return fake_track; }
 u32 key_state(u32 column, u32 row_up) { return fake_key_state[column][row_up]; }
 void settings_key(u32, bool) { settings_key_called = true; }
 void settings_poll() { settings_poll_called = true; }
@@ -140,6 +141,11 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::up, 21));
     CHECK(has_message(0x0b, 0xb0, cc::down, 1));
     CHECK(has_message(0x0b, 0xb0, cc::user, 0));
+    // Right column track select LEDs: selected track 1 green (89 = track 1),
+    // the other seven dim white.
+    CHECK(has_message(0x0b, 0xb0, 89, 21));
+    CHECK(has_message(0x0b, 0xb0, 79, 1));
+    CHECK(has_message(0x0b, 0xb0, 19, 1));
 
     // A muted track's current pad is red; its other patterns keep their
     // light-blue or dim-white colours.
@@ -209,22 +215,30 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::up, 1));
     CHECK(has_message(0x0b, 0xb0, cc::down, 21));
 
-    // Keys mode: root pads green, other pads amber, held pads white, others
-    // off; Keys button green, Session dim, arrows off.
+    // Keys mode: root pads green, other pads white, drum pads light blue,
+    // others off; Keys button green, Session dim, arrows off.
     sent_count = 0;
     fake_mode = 1;
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
-    fake_key_state[1][0] = 1;  // next pad: in range + amber
+    fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
-    pump(8);
+    fake_key_state[1][1] = 9;  // drum pad: in range + drum
+    pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
-    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(7, 2), 3));
+    CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));
     CHECK(has_message(0x0b, 0xb0, cc::keys, 21));
     CHECK(has_message(0x0b, 0xb0, cc::session, 1));
     CHECK(has_message(0x0b, 0xb0, cc::up, 0));
     CHECK(has_message(0x0b, 0xb0, cc::down, 0));
+    // Selecting track 3 (CC 69) moves the green right-column LED there.
+    sent_count = 0;
+    fake_track = 2;
+    pump(12);
+    CHECK(has_message(0x0b, 0xb0, 69, 21));
+    CHECK(has_message(0x0b, 0xb0, 89, 1));
 
     // Unplug: no more transfers.
     registered->remove(fake_services, d, 0);

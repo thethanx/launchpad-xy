@@ -28,6 +28,7 @@ bool have_view;
 
 u16 sent_pads[kPads];
 u16 sent_buttons[8];
+u16 sent_tracks[8];
 bool sent_valid;
 
 alignas(32) u8 outgoing[kOutLength];
@@ -45,6 +46,7 @@ void send_leds() {
     if (!sent_valid) {
         for (u32 i = 0; i < kPads; ++i) sent_pads[i] = 0xffff;
         for (u32 i = 0; i < 8; ++i) sent_buttons[i] = 0xffff;
+        for (u32 i = 0; i < 8; ++i) sent_tracks[i] = 0xffff;
         sent_valid = true;
     }
     const u32 page = opxy::pattern_notes::page() < 2 ? opxy::pattern_notes::page() : 0;
@@ -76,6 +78,15 @@ void send_leds() {
         if (sent_buttons[i] == value) continue;
         sent_buttons[i] = value;
         cc_led_packet(outgoing + length, number, value);
+        length += 4;
+        ++messages;
+    }
+    const u32 track = opxy::pattern_notes::selected_track();
+    for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
+        const u8 value = i == track ? kGreen : kDimWhite;
+        if (sent_tracks[i] == value) continue;
+        sent_tracks[i] = value;
+        cc_led_packet(outgoing + length, static_cast<u8>(cc::track_top - i * cc::track_step), value);
         length += 4;
         ++messages;
     }

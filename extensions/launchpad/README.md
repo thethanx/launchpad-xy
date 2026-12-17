@@ -8,10 +8,15 @@ Launch XY has two modes, selected by the top row buttons:
 - **Pattern view** (Session button): launch tracks' patterns with LED feedback.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
 
-On the COM screen, click encoder 4 to open Launch XY options: turn Launch XY on
-or off, select the launch quantization (`off`, note divisions, bar, or pattern
-end), select the Keys root (`C` to `B`, or `brain`), and select the Keys scale
-(`chromatic`, `major`, `minor`, or `brain`).
+On the COM screen, click encoder 4 to open Launch XY options inline: turn Launch
+XY on or off, select the launch quantization (`off`, note divisions, bar, or
+pattern end), select the Keys root (`C` to `B`, or `brain`), and select the Keys
+scale (`chromatic`, `major`, `minor`, or `brain`). Turn the dark grey encoder
+to scroll rows and choices, click the black encoder to select the row in the
+white outline box or confirm a choice, and press key 1 or M1 to go back or close
+the menu. The four rows stay in place; the selected row's choices show in the
+right column with the current choice in brackets. `brain` shows the Brain
+track's current root and scale.
 
 ## Pattern view
 
@@ -38,14 +43,19 @@ end), select the Keys root (`C` to `B`, or `brain`), and select the Keys scale
 - Bottom-left pad is the root; pads move chromatically to the right. Each row
   above starts 5 semitones above the row below (a fourth).
 - With scale `major` or `minor`, pads move by scale degrees: one pad right is
-  the next scale degree, one row up is 4 scale degrees (a fourth), as
-  Launchpad97 does.
+  the next scale degree, and each row starts on the 4th scale degree above the
+  root (3 scale degrees up), so root C starts the row above on F.
+- Up and Down arrows transpose Keys mode by one octave per press.
 - Root note: any pitch class `C` to `B`, or `brain` to use the XY Brain's root.
   Scale: `chromatic`, `major`, `minor`, or `brain` to use the Brain's scale.
   If `brain` is not available, root falls back to C and scale to chromatic.
+- The right column selects the track: the top button (CC 89) is track 1, and
+  the bottom button (CC 19) is track 8. The selected button is green.
 - Press a pad to play its note on the selected track; release to release it.
   Notes use the XY's normal live MIDI note path and record when the track is
-  armed. The root pitch classes are green, other pads amber, held pads white.
+  armed. Root notes are green and other notes are white.
+- On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
+  left for the 24 drum sample notes (MIDI 53 to 76).
 
 The pad is in Programmer mode, so each pad press arrives as a MIDI note (column
 c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's
@@ -54,8 +64,8 @@ and the extension only sends LED changes and never reads the pad's IN endpoint.
 
 Limits of this build: Pattern view shows tracks 1 to 8 only (tracks 9 to 16 are
 not wired yet). While `pattern_notes` is on, any MIDI input that delivers a
-channel 1 note-on in the grid range (11 to 88) is taken, and channel 1 CC 91 to
-97 with a nonzero value changes the page or mode, not only the Launchpad.
+channel 1 note-on in the grid range (11 to 88) is taken, and channel 1 CC 19 to
+97 with a nonzero value changes the track, page or mode, not only the Launchpad.
 
 Brightness is 40. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 

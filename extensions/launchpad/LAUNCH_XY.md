@@ -68,36 +68,49 @@ track keeps the track muted; selecting a new pattern on a muted track unmutes it
 ## Keys mode
 
 The grid is isomorphic. The bottom-left pad is the root; pads move to the right
-from there. Each row above starts 5 semitones above the row below it, so pitch
-classes repeat across the grid.
+from there. Each row above starts 4 scale degrees above the row below it, so
+pitch classes repeat across the grid.
 
 With scale set to `chromatic`, each pad is one semitone above its left
 neighbour. For root C the bottom row is C, C#, D, D#, E, F, F#, G, and the row
 above starts on F.
 
 With scale set to `major` or `minor`, pads move by scale degrees: one pad right
-is the next scale degree, and one row up is 4 scale degrees (a fourth), as
-Launchpad97 does. The root is the bottom-left pad, and scale notes wrap into
-higher octaves across the grid.
+is the next scale degree, and one row up is 3 scale degrees, so each row starts
+on the 4th scale degree above the root. For root C, the row above starts on F.
+The root is the bottom-left pad, and scale notes wrap into higher octaves
+across the grid.
+
+Up and Down arrows transpose Keys mode by one octave per press (12 semitones).
+Notes that fall outside MIDI 0 to 127 turn dark.
 
 Pad colours:
 
 | Colour | Meaning |
 | --- | --- |
 | Green | Root pitch class |
-| Amber | Another pad in the grid |
-| White | Pad is held |
-| Dark | Note would fall outside MIDI 0 to 127 |
+| White | Another note in the grid |
+| Light blue | Drum pad on a drum track (6x4 box, bottom left) |
+| Dark | Note outside the grid, drum box or MIDI 0 to 127 |
+
+The right column selects the track for Keys mode and Pattern view: the top
+button (CC 89) is track 1, and each button below is the next track down to
+track 8 (CC 19). The selected track button is green; the others are dim white.
 
 Press a pad to play its mapped note on the selected track; release to release
 it. Notes use the XY's normal live MIDI note path, so they sound on the selected
 instrument track and record when that track is armed. If you change mode while
 holding a pad, releasing that pad still releases the same mapped note.
 
+When the selected track is a drum track, Keys mode replaces the grid with a
+6-column by 4-row box of light-blue pads in the bottom-left corner. The 24 pads
+play the 24 drum sample notes, MIDI 53 to 76. The rest of the grid is dark and
+plays nothing.
+
 ## Launch XY settings
 
-On the COM screen, click encoder 4 to open Launch XY options. The selector has
-four rows:
+On the COM screen, click encoder 4 to open Launch XY options inline on the COM
+screen. The options have four rows, with the current values to the right:
 
 - `launch on` / `launch off`: turn Launch XY on or off. On by default. Off, pad
   notes, the top controls and CC 108 to 123 behave as stock.
@@ -109,6 +122,17 @@ four rows:
 - `root note`: Keys root pitch class `C` to `B`, or `brain`. Default: `C`.
 - `scale`: Keys scale `chromatic`, `major`, `minor` or `brain`. Default:
   `chromatic`.
+
+Use the dark grey encoder to scroll rows, and click the black encoder to select
+the row in the white outline box (turn Launch XY on or off, or open its choices).
+The four rows stay in place. When a row's choices are open, its right column
+shows a window of the choices with the current choice in brackets, for example
+`off 1/32 [1/16] 1/8`. The dark grey encoder scrolls the choices and the black
+encoder confirms the choice and returns to the row view. Key 1 or M1 goes back
+one level or, from the main rows, closes the menu to the regular COM screen. The
+menu opens inline and does not open another screen. The Brain choice reads the
+Brain track's current root and scale live and shows them in the right column
+(for example `brain C` and `brain major`).
 
 `brain` follows the XY Brain track. Root `brain` uses the Brain's root pitch
 class. Scale `brain` uses the Brain's resolved scale family: major or minor. If
@@ -138,7 +162,9 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
 - `pattern_notes` decodes the Launchpad notes and top controls. In Pattern view
   it silences pad notes, toggles mute, creates or queues patterns, and switches
   pages. In Keys mode it maps pad notes and releases to MIDI notes for stock's
-  live note path, and reads the Brain's root and scale.
+  live note path on the selected track, shifts octaves with the arrows, detects
+  drum tracks for the 6x4 drum pad box, and reads the Brain's root and scale.
+  It also draws and scrolls the inline COM-screen menu.
 - The Launchpad extension drives the USB host, sends Programmer mode, brightness
   and LED changes, and reads the page, mode, Keys pad state and grid for the
   LEDs. It never reads the pad's IN endpoint.

@@ -44,19 +44,21 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     return Led{grid.notes[track][pattern] ? kLightBlue : kDimWhite, false};
 }
 
-// A Keys mode pad: off out of MIDI range, white while held, green on a root
-// pitch class, amber on other pads.
+// A Keys mode pad: off out of MIDI range, green on a root pitch class, white
+// on other notes, and light blue on the 24 drum pads of a drum track.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
-    if (state & 4u) return Led{kWhite, false};
+    if (state & 8u) return Led{kLightBlue, false};
     if (state & 2u) return Led{kGreen, false};
-    return Led{kAmber, false};
+    return Led{kWhite, false};
 }
 
-// Top row buttons, in Programmer mode: CC numbers.
+// Top row buttons, in Programmer mode: CC numbers. The right column selects
+// tracks: 89 (top) is track 1 and 19 (bottom) is track 8.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, drums = 96, keys = 97, user = 98;
+const u8 track_top = 89, track_step = 10, tracks = 8;
 }
 
 // USB-MIDI event packets: 4 bytes each, packet header first. The header holds
