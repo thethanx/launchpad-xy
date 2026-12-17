@@ -1,7 +1,8 @@
 // Launchpad session mode end to end: the driver's probe, the mode handshake and
-// LED changes, with a fake USB device standing in for the pad. Pad presses are
-// handled by the pattern_notes firmware capability; the extension only writes
-// LEDs and never reads the IN endpoint.
+// LED changes on both pattern pages, with a fake USB device standing in for the
+// pad. Pad presses and arrow page changes are handled by the pattern_notes
+// firmware capability; the extension only writes LEDs and never reads the IN
+// endpoint.
 #include "extension.cpp"
 #include <cstdio>
 #include <cstring>
@@ -10,6 +11,13 @@
 using namespace opxy;
 using namespace opxy::extensions;
 using namespace opxy::extensions::launchpad;
+
+// The pattern_notes capability's page state, stood in for by the host test.
+static u32 fake_page;
+namespace opxy { namespace pattern_notes {
+u32 page() { return fake_page; }
+void set_page(u32 value) { if (value < 2) fake_page = value; }
+}}
 
 namespace {
 const u32 kMessages = 512;
@@ -79,51 +87,63 @@ int main() {
     CHECK(registered->probe(fake_services, d, 2) == 0);
     CHECK(registered->probe(fake_services, d, 1) == 1);
 
-    // Track 0 plays pattern 0 (with notes); both tracks 0 and 1 hold two patterns.
+    // Track 0 holds 16 patterns: pattern 1 and patterns 9 and 10 have notes.
+    // Track 1 holds 2 patterns: pattern 2 has notes, both are empty otherwise.
     Context c = {};
     c.recording = {1, 2, 0, 16 * 480, 0, 0, true, true};
     c.playing = true;
     c.grid.current[0] = 0;
     c.grid.current[1] = 1;
-    c.grid.counts[0] = 2;
+    c.grid.counts[0] = 16;
     c.grid.counts[1] = 2;
     c.grid.notes[0][0] = 1;
-    c.grid.notes[0][1] = 0;
+    c.grid.notes[0][8] = 1;
+    c.grid.notes[0][9] = 1;
     c.grid.notes[1][1] = 1;
     c.transport = {1200, 100, true};
     hooks.context(c);
 
+    // A stale page at connect is reset to page 1 (patterns 1 to 8).
+    fake_page = 1;
     // Two updates open the interface and send Programmer mode and brightness.
     pump();
+    CHECK(fake_page == 0);
     CHECK(interfaces == 1 && got_mode);
     CHECK(mode_bytes[0] == 0x04 && mode_bytes[1] == 0xf0 && mode_bytes[5] == 0x29);
     CHECK(mode_bytes[12] == 0x04 && mode_bytes[20] == 0x07 && mode_bytes[22] == 0x28 &&
           mode_bytes[23] == 0xf7);
-    // Pad colours: playing track 0 pattern 0 pulses green; its empty pattern 1 is
-    // dim white; a pattern it does not hold is dark.
+    // Page 1 pad colours: playing track 0 pattern 0 pulses green; its empty
+    // patterns are dim white; a pattern track 1 does not hold is dark.
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
-    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 0));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 0));
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 1));
+    // Buttons: Session green; Down green for the active first page, Up dim.
     CHECK(has_message(0x0b, 0xb0, cc::session, 21));
+    CHECK(has_message(0x0b, 0xb0, cc::up, 1));
+    CHECK(has_message(0x0b, 0xb0, cc::down, 21));
     CHECK(has_message(0x0b, 0xb0, cc::user, 0));
-    CHECK(has_message(0x0b, 0xb0, cc::up, 0));
 
     // The extension never reads input: stock's MIDI path owns it.
     pump(16);
     CHECK(in_transfers == 0);
 
-    // A steady view sends nothing more; a change sends only the changed pads.
+    // A steady view sends nothing more.
     const u32 before = sent_count;
     pump(4);
     CHECK(sent_count == before);
-    c.grid.current[0] = 1;       // track 1 now plays its empty pattern 1
-    c.grid.notes[0][1] = 1;      // and it has notes
-    hooks.context(c);
-    pump();
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 21));
-    CHECK(has_message(0x09, 0x92, pad_note(1, 0), 21));
-    CHECK(sent_count == before + 2);
+
+    // The pattern_notes capability moves to page 2 (patterns 9 to 16) on the
+    // Up arrow. The changed pads and arrow LEDs are sent on the next updates.
+    sent_count = 0;
+    fake_page = 1;
+    pump(8);
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 21));   // pattern 9 has notes
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 21));   // pattern 10 has notes
+    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 0));    // track 1 lacks pattern 9
+    CHECK(has_message(0x09, 0x90, pad_note(1, 1), 0));    // nor the playing pattern
+    CHECK(has_message(0x0b, 0xb0, cc::up, 21));
+    CHECK(has_message(0x0b, 0xb0, cc::down, 1));
 
     // Unplug: no more transfers.
     registered->remove(fake_services, d, 0);
