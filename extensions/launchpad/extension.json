@@ -1,8 +1,8 @@
 {
   "id": "launchpad",
   "name": "Launchpad session",
-  "description": "Plug a Launchpad Mini MK3 into the XY: an 8x8 grid launches tracks' patterns with mute and pad colours.",
-  "note": "Columns tracks 1-8; up patterns 1-8, down 9-16; COM encoder 4 click opens Launch XY options.",
+  "description": "Launchpad Mini MK3 on the XY: Pattern view launches, mutes and creates tracks' patterns; Keys mode plays an isomorphic 8x8 note grid.",
+  "note": "Session: Pattern view. Keys: note grid. Arrows: pages. COM encoder 4: Launch XY options.",
   "claims": [],
   "actions": [],
   "capabilities": [

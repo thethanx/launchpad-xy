@@ -12,13 +12,17 @@ using namespace opxy;
 using namespace opxy::extensions;
 using namespace opxy::extensions::launchpad;
 
-// The pattern_notes capability's page state and settings hooks, stood in for by
-// the host test.
-static u32 fake_page;
+// The pattern_notes capability's page, mode, Keys state and settings hooks,
+// stood in for by the host test.
+static u32 fake_page, fake_mode;
+static u32 fake_key_state[8][8];
 static bool settings_key_called, settings_poll_called;
 namespace opxy { namespace pattern_notes {
 u32 page() { return fake_page; }
 void set_page(u32 value) { if (value < 2) fake_page = value; }
+u32 mode() { return fake_mode; }
+void set_mode(u32 value) { if (value < 2) fake_mode = value; }
+u32 key_state(u32 column, u32 row_up) { return fake_key_state[column][row_up]; }
 void settings_key(u32, bool) { settings_key_called = true; }
 void settings_poll() { settings_poll_called = true; }
 }}
@@ -108,11 +112,12 @@ int main() {
     c.transport = {1200, 100, true};
     hooks.context(c);
 
-    // A stale page at connect is reset to page 0 (patterns 1 to 8).
+    // A stale page and mode at connect reset to page 0 and Pattern view.
     fake_page = 1;
+    fake_mode = 1;
     // Two updates open the interface and send Programmer mode and brightness.
     pump();
-    CHECK(fake_page == 0);
+    CHECK(fake_page == 0 && fake_mode == 0);
     CHECK(interfaces == 1 && got_mode);
     CHECK(mode_bytes[0] == 0x04 && mode_bytes[1] == 0xf0 && mode_bytes[5] == 0x29);
     CHECK(mode_bytes[12] == 0x04 && mode_bytes[20] == 0x07 && mode_bytes[22] == 0x28 &&
@@ -125,12 +130,13 @@ int main() {
     CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 0));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 7));  // create pad below track 1's 2 patterns
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 1));
     CHECK(has_message(0x09, 0x90, pad_note(1, 1), 21));
     CHECK(!has_message(0x09, 0x92, pad_note(1, 1), 21));
-    // Buttons: Session green; Up green for the active first page, Down dim.
+    // Buttons: Session green; Keys dim; Up green for the active first page, Down dim.
     CHECK(has_message(0x0b, 0xb0, cc::session, 21));
+    CHECK(has_message(0x0b, 0xb0, cc::keys, 1));
     CHECK(has_message(0x0b, 0xb0, cc::up, 21));
     CHECK(has_message(0x0b, 0xb0, cc::down, 1));
     CHECK(has_message(0x0b, 0xb0, cc::user, 0));
@@ -202,6 +208,23 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(1, 1), 0));    // nor pattern 10
     CHECK(has_message(0x0b, 0xb0, cc::up, 1));
     CHECK(has_message(0x0b, 0xb0, cc::down, 21));
+
+    // Keys mode: root pads green, other pads amber, held pads white, others
+    // off; Keys button green, Session dim, arrows off.
+    sent_count = 0;
+    fake_mode = 1;
+    fake_key_state[0][0] = 3;  // bottom-left: in range + root
+    fake_key_state[1][0] = 1;  // next pad: in range + amber
+    fake_key_state[2][0] = 5;  // next pad: held + white
+    pump(8);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 2), 3));
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));
+    CHECK(has_message(0x0b, 0xb0, cc::keys, 21));
+    CHECK(has_message(0x0b, 0xb0, cc::session, 1));
+    CHECK(has_message(0x0b, 0xb0, cc::up, 0));
+    CHECK(has_message(0x0b, 0xb0, cc::down, 0));
 
     // Unplug: no more transfers.
     registered->remove(fake_services, d, 0);

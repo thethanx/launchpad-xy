@@ -6,9 +6,11 @@
 // Launchpad session mode for the OP-XY: the XY hosts the pad and lights it in
 // Programmer mode. A pad press arrives at the XY as a MIDI note; the
 // pattern_notes build capability turns each grid note into a pattern launch (or
-// a mute toggle for the track's current pattern) on the current page and
-// silences the note, and its top arrows switch pages. This extension only sends
-// LED changes and reads the page and grid state for the LEDs.
+// a mute toggle for the track's current pattern, or creating the next pattern)
+// in Pattern view, and maps it to a note on the selected track in Keys mode.
+// Session (CC 95) selects Pattern view and Keys (CC 97) selects Keys mode; the
+// top arrows switch pattern pages in Pattern view. This extension only sends
+// LED changes and reads the page, mode, Keys state and grid state for the LEDs.
 
 namespace opxy { namespace extensions { namespace launchpad {
 namespace {
@@ -45,14 +47,17 @@ void send_leds() {
         for (u32 i = 0; i < 8; ++i) sent_buttons[i] = 0xffff;
         sent_valid = true;
     }
-    u32 page = opxy::pattern_notes::page();
-    if (page >= 2) page = 0;
+    const u32 page = opxy::pattern_notes::page() < 2 ? opxy::pattern_notes::page() : 0;
+    const u32 mode = opxy::pattern_notes::mode();
+    const bool keys = mode == 1;
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
     for (u32 row = 0; row < 8 && messages < 16; ++row) {
         for (u32 column = 0; column < 8 && messages < 16; ++column) {
             const u32 index = row * 8 + column;
-            const Led led = pad_led(view.grid, column, page * 8 + row, playing);
+            const Led led = keys
+                ? key_led(opxy::pattern_notes::key_state(column, 7 - row))
+                : pad_led(view.grid, column, page * 8 + row, playing);
             const u16 value = code(led);
             if (sent_pads[index] == value) continue;
             sent_pads[index] = value;
@@ -64,9 +69,10 @@ void send_leds() {
     for (u32 i = 0; i < 8 && messages < 16; ++i) {
         const u8 number = static_cast<u8>(91 + i);
         u8 value = 0;
-        if (number == cc::up) value = page ? kDimWhite : kGreen;
-        else if (number == cc::down) value = page ? kGreen : kDimWhite;
-        else if (number == cc::session) value = kGreen;
+        if (number == cc::session) value = keys ? kDimWhite : kGreen;
+        else if (number == cc::keys) value = keys ? kGreen : kDimWhite;
+        else if (!keys && number == cc::up) value = page ? kDimWhite : kGreen;
+        else if (!keys && number == cc::down) value = page ? kGreen : kDimWhite;
         if (sent_buttons[i] == value) continue;
         sent_buttons[i] = value;
         cc_led_packet(outgoing + length, number, value);
@@ -82,6 +88,7 @@ void init() {
     if (init_step == 0) {
         reset();
         opxy::pattern_notes::set_page(0);
+        opxy::pattern_notes::set_mode(0);
         if (services.set_interface) services.set_interface(device, kMidiInterface, 0);
         init_step = 1;
         return;

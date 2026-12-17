@@ -3,7 +3,17 @@
 Plug a Launchpad Mini MK3 into the OP-XY's USB-C port. The XY hosts the pad
 directly, with no computer in the chain.
 
-## Mode 1: pattern launch
+Launch XY has two modes, selected by the top row buttons:
+
+- **Pattern view** (Session button): launch tracks' patterns with LED feedback.
+- **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
+
+On the COM screen, click encoder 4 to open Launch XY options: turn Launch XY on
+or off, select the launch quantization (`off`, note divisions, bar, or pattern
+end), select the Keys root (`C` to `B`, or `brain`), and select the Keys scale
+(`chromatic`, `major`, `minor`, or `brain`).
+
+## Pattern view
 
 - Columns are tracks 1 to 8, left to right.
 - Rows are patterns 1 to 8 on page 1, and patterns 9 to 16 on page 2, top to
@@ -13,29 +23,41 @@ directly, with no computer in the chain.
   The page starts at page 1 each time the pad connects.
 - A dark pad is a pattern the track does not hold. A press does nothing.
 - Dim white is an empty pattern. Light blue is a pattern with notes. Pulsing
-  green is the pattern playing now.
-- Press a pad to launch that track's pattern at once. The XY screen does not
-  change. The launch writes the current scene, so it saves with the project.
+  green is a pattern waiting for its launch. Solid green is the pattern playing
+  now.
+- Just below the last pattern a track holds, a dim red pad creates the next
+  pattern (a copy of the last pattern with its notes cleared) and launches it.
+- Press a pad to launch that track's pattern. The XY screen does not change.
+  The launch writes the current scene, so it saves with the project.
 - Press the pad of the track's current pattern to toggle that track's mute in
   the current scene. While muted, that pad is red; press it again to unmute.
   A launch of another pattern on a muted track keeps the track muted.
-- The XY does not play the pad as a MIDI note.
+
+## Keys mode
+
+- Bottom-left pad is the root; pads move chromatically to the right. Each row
+  above starts 5 semitones above the row below (a fourth).
+- With scale `major` or `minor`, pads move by scale degrees: one pad right is
+  the next scale degree, one row up is 4 scale degrees (a fourth), as
+  Launchpad97 does.
+- Root note: any pitch class `C` to `B`, or `brain` to use the XY Brain's root.
+  Scale: `chromatic`, `major`, `minor`, or `brain` to use the Brain's scale.
+  If `brain` is not available, root falls back to C and scale to chromatic.
+- Press a pad to play its note on the selected track; release to release it.
+  Notes use the XY's normal live MIDI note path and record when the track is
+  armed. The root pitch classes are green, other pads amber, held pads white.
 
 The pad is in Programmer mode, so each pad press arrives as a MIDI note (column
-c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's `pattern_notes` build capability turns that note into the same launch the
-`pattern_cc` capability makes from CC 108 to 123: a pad at column c, row r acts as CC 108 + c
-with value `page * 8 + r` (0 to 15), and the note is silenced. A pad for the
-track's current pattern toggles stock's per-scene track mute instead. The top arrow
-buttons send CC 91 (up) and CC 92 (down) on channel 1, which select page 2 and
-page 1. The extension turns on both capabilities and only sends LED changes and
-reads the page for the LEDs; it never reads the pad's IN endpoint.
+c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's
+`pattern_notes` build capability turns those into launches or mapped key notes,
+and the extension only sends LED changes and never reads the pad's IN endpoint.
 
-Limits of this build: tracks 1 to 8 only (tracks 9 to 16 are not wired yet).
-While `pattern_notes` is on, any MIDI input that delivers a channel 1 note-on
-in the grid range (11 to 88) is taken, and any channel 1 CC 91 or CC 92 with a
-nonzero value changes the page, not only the Launchpad.
+Limits of this build: Pattern view shows tracks 1 to 8 only (tracks 9 to 16 are
+not wired yet). While `pattern_notes` is on, any MIDI input that delivers a
+channel 1 note-on in the grid range (11 to 88) is taken, and channel 1 CC 91 to
+97 with a nonzero value changes the page or mode, not only the Launchpad.
 
-Brightness is 40.
+Brightness is 40. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 
 ## Build and test
 
