@@ -55,16 +55,19 @@ and scale.
   the bottom button (CC 19) is track 8. The selected button is green.
 - Press a pad to play its note on the selected track; release to release it.
   Notes use the XY's normal live MIDI note path and record when the track is
-  armed. Root notes are green and other notes are white.
+  armed. Root notes are green and other notes are white; any note actively
+  playing on the selected track, from the XY or from the pad, turns its pad red.
 - On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
   left for the 24 drum sample notes (MIDI 53 to 76), and a 4x3 group of amber
-  pads in the top left for the first 12 percussion punch-in FX. Hold a punch-in
-  pad to run its effect; it pulses amber while held.
+  pads in the top left for the first 12 percussion punch-in FX. A drum pad
+  flashes white while its note plays. Hold a punch-in pad to run its effect;
+  it pulses amber while held.
 - The rightmost column on a drum track is a dim purple volume slider. Hold a
   drum pad and tap a slider pad to set its volume: top is +6 dB, the fourth pad
-  down is 0 dB (default), and the bottom is off/muted. A muted drum pad is red;
-  hold a muted pad and tap the bottom again to return it to 0 dB. The slider
-  shows the current volume position in bright purple.
+  down is 0 dB (default), and the bottom is off/muted. A muted drum pad is red
+  (even when its note plays); hold a muted pad and tap the bottom again to
+  return it to 0 dB. The slider shows the current volume position in bright
+  purple.
 
 The pad is in Programmer mode, so each pad press arrives as a MIDI note (column
 c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's

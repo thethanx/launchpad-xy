@@ -267,8 +267,12 @@ int main() {
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
+    fake_key_state[0][2] = 3 | 256;  // active root note: red
+    fake_key_state[1][2] = 1 | 256;  // active other note: red
     fake_key_state[1][1] = 9;  // drum pad: in range + drum
     fake_key_state[2][1] = 41;  // muted drum pad: in range + drum + muted
+    fake_key_state[0][1] = 9 | 256;  // active drum pad: white
+    fake_key_state[3][1] = 41 | 256;  // muted active drum pad stays red
     fake_key_state[3][7] = 17;  // punch-in FX pad: in range + punch, top-left
     fake_key_state[2][7] = 21;  // held punch-in FX pad: in range + punch + held
     fake_key_state[4][7] = 1;  // first column right of the 4x3 punch group: white
@@ -278,9 +282,16 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(7, 2), 3));
+    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 5));   // active root note is red
+    CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(5, 1), 5));   // active note is red
+    CHECK(!has_message(0x09, 0x90, pad_note(5, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));
     CHECK(has_message(0x09, 0x90, pad_note(6, 2), 5));   // muted drum pad is red
     CHECK(!has_message(0x09, 0x90, pad_note(6, 2), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(6, 0), 3));   // active drum pad flashes white
+    CHECK(!has_message(0x09, 0x90, pad_note(6, 0), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(6, 3), 5));   // muted active drum pad stays red
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 51));  // dim purple slider pad (top)
     CHECK(has_message(0x09, 0x90, pad_note(3, 7), 49));  // bright purple current position
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));

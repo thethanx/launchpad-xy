@@ -97,7 +97,8 @@ Pad colours:
 | Colour | Meaning |
 | --- | --- |
 | Green | Root pitch class |
-| White | Another note in the grid |
+| White | Another note in the grid, or a drum pad while its note plays |
+| Red | Note actively playing on the selected track |
 | Light blue | Drum pad on a drum track (6x4 box, bottom left) |
 | Amber | Punch-in FX pad on a drum track (4x3 group, top left) |
 | Pulsing amber | Punch-in FX pad held (effect active) |
@@ -110,15 +111,18 @@ Left and Right arrows select the track bank instead.
 
 Press a pad to play its mapped note on the selected track; release to release
 it. Notes use the XY's normal live MIDI note path, so they sound on the selected
-instrument track and record when that track is armed. If you change mode while
-holding a pad, releasing that pad still releases the same mapped note.
+instrument track and record when that track is armed. Any note actively playing
+on the selected track, whether from the XY or from the pad, turns its pad red.
+If you change mode while holding a pad, releasing that pad still releases the
+same mapped note.
 
 When the selected track is a drum track, Keys mode replaces the grid with a
 6-column by 4-row box of light-blue pads in the bottom-left corner. The 24 pads
-play the 24 drum sample notes, MIDI 53 to 76. A 4-column by 3-row group of
-amber pads in the top-left corner triggers the first 12 percussion punch-in FX
-(MIDI 53 to 64 on the punch-in FX track). Hold a pad to run its effect and
-release it to stop; the pad pulses amber while held.
+play the 24 drum sample notes, MIDI 53 to 76. A drum pad flashes white while
+its note plays. A 4-column by 3-row group of amber pads in the top-left corner
+triggers the first 12 percussion punch-in FX (MIDI 53 to 64 on the punch-in FX
+track). Hold a pad to run its effect and release it to stop; the pad pulses
+amber while held.
 
 The farthest right column (column 7) is a dim purple volume slider for the
 drum pads. It has 8 pads from top to bottom:
@@ -139,8 +143,9 @@ volume. The slider pad for the volume in use is bright purple; the others are
 dim purple. The level is saved in the project with the drum key and plays on
 new hits.
 
-A drum pad at the bottom (off) volume is red to show it is silenced, and its
-live hit sends no note. Hold a muted (red) drum pad and tap the bottom slider
+A drum pad at the bottom (off) volume is red to show it is silenced (even when
+its note plays), and its live hit sends no note. Hold a muted (red) drum pad
+and tap the bottom slider
 pad again to return it to the default 0 dB volume. Tapping the bottom slider
 pad on a pad that is not muted mutes it. The rest of the grid is dark and
 plays nothing.

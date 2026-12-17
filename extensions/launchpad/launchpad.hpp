@@ -52,14 +52,16 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
 
 // A Keys mode pad: off out of MIDI range, volume slider pads dim purple (the
 // current position bright purple), green on a root pitch class, white on other
-// notes, light blue on the 24 drum pads of a drum track (red when muted), and
-// amber (pulsing while held) on the 4x3 punch-in FX pads of a drum track.
+// notes, red while a note is actively playing, light blue on the 24 drum pads
+// of a drum track (white while a drum note plays, red when muted), and amber
+// (pulsing while held) on the 4x3 punch-in FX pads of a drum track.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & 64u) return Led{(state & 128u) ? kPurple : kDimPurple, false};
     if (state & 16u) return Led{kAmber, (state & 4u) != 0};
     if (state & 32u) return Led{kRed, false};
-    if (state & 8u) return Led{kLightBlue, false};
+    if (state & 8u) return Led{(state & 256u) ? kWhite : kLightBlue, false};
+    if (state & 256u) return Led{kRed, false};
     if (state & 2u) return Led{kGreen, false};
     return Led{kWhite, false};
 }
