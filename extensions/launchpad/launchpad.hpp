@@ -20,11 +20,11 @@ inline u8 pad_note(u32 row, u32 column) {
 }
 
 // Palette values: 0 off, 1 dim white and 21 green were checked on the device;
-// 3 white, 5 red, 7 dim red, 9 amber, 11 dim amber, 15 dim yellow, 21 green,
+// 3 white, 5 red, 9 amber, 11 dim amber, 15 dim yellow, 21 green,
 // 37 light blue, 49 purple and 51 dim purple are the Mini MK3 palette entries
 // from the Launchpad Mini MK3 Programmer's Reference. Channel 1 (status 0x90)
 // is static; channel 3 (status 0x92) pulses.
-const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kDimRed = 7, kAmber = 9,
+const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kAmber = 9,
          kDimAmber = 11, kDimYellow = 15, kGreen = 21, kLightBlue = 37,
          kPurple = 49, kDimPurple = 51;
 struct Led { u8 value; bool pulse; };

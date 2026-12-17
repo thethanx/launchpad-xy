@@ -83,11 +83,13 @@ void send_leds() {
     const bool keys = mode == 1;
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
+    u32 key_states[kPads];
+    if (keys) opxy::pattern_notes::key_states(key_states);
     for (u32 row = 0; row < 8 && messages < 16; ++row) {
         for (u32 column = 0; column < 8 && messages < 16; ++column) {
             const u32 index = row * 8 + column;
             const Led led = keys
-                ? key_led(opxy::pattern_notes::key_state(column, 7 - row))
+                ? key_led(key_states[(7 - row) * 8 + column])
                 : pad_led(view.grid, bank * 8 + column, page * 8 + row, playing);
             const u16 value = code(led);
             if (sent_pads[index] == value) continue;
@@ -149,10 +151,6 @@ void context(const Context& c) {
     have_view = true;
 }
 
-void queued_control(const Context&, const Control& c, const Actions&) {
-    opxy::pattern_notes::settings_key(c.key, c.pressed);
-}
-
 void motion(const Motion&, const InputMonitor&, const MotionActions&) {
     opxy::pattern_notes::settings_poll();
     if (!attached) return;
@@ -187,7 +185,6 @@ void host_ready(const usb::Registry& registry) {
 }
 
 }
-extern constexpr Hooks hooks = Hooks().with_context(context).with_queued_control(queued_control)
-    .with_usb_host_ready(host_ready);
+extern constexpr Hooks hooks = Hooks().with_context(context).with_usb_host_ready(host_ready);
 extern constexpr MotionHooks motion_hooks = {motion, nullptr};
 }}}

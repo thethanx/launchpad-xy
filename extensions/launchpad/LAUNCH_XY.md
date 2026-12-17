@@ -138,17 +138,16 @@ drum pads. It has 8 pads from top to bottom:
 | 7 | -16 dB |
 | 8 (bottom) | Off / muted |
 
-Hold a drum pad, then press a pad in the volume slider to set that drum pad's
-volume. The slider pad for the volume in use is bright purple; the others are
-dim purple. The level is saved in the project with the drum key and plays on
-new hits.
+Hold one or more drum pads, then press a pad in the volume slider to set the
+volume of every held drum pad. The slider pad for the last held pad's volume is
+bright purple; the others are dim purple. The level is saved in the project
+with each drum key and plays on new hits.
 
 A drum pad at the bottom (off) volume is red to show it is silenced (even when
-its note plays), and its live hit sends no note. Hold a muted (red) drum pad
-and tap the bottom slider
-pad again to return it to the default 0 dB volume. Tapping the bottom slider
-pad on a pad that is not muted mutes it. The rest of the grid is dark and
-plays nothing.
+its note plays), and its live hit sends no note. Hold only muted (red) drum
+pads and tap the bottom slider pad again to return them all to the default
+0 dB volume. Hold any pad that is not muted and tap the bottom slider pad to
+mute all held pads. The rest of the grid is dark and plays nothing.
 
 ## Launch XY settings
 
@@ -158,12 +157,13 @@ same stock artwork and cursor boxes as the System and Devices menus:
 - **Column 1, sections** (dark grey encoder): `enable`, `quantize` and
   `keys mode`. The stock outline box marks the selected section.
 - **Enable and quantize**: no submenu. The light grey or white encoder changes
-  the value directly; the value box shows it in black text.
-- **Keys mode settings** (mid grey encoder): `root note` then `scale`, marked
-  by the dark key box. The light grey or white encoder changes the selected
-  value, shown in black text in the light value box. Turn right for the next
-  value and left for the previous value. No asterisks are used, and unused
-  rows are blank.
+  the value directly; the value box shows it in black text and moves left into
+  column 2, because there is no key column.
+- **Keys mode settings** (mid grey encoder): `root note` then `scale` in column
+  2, marked by the dark key box. The light grey or white encoder changes the
+  selected value, shown in black text in the light value box in column 3. Turn
+  right for the next value and left for the previous value. No asterisks are
+  used, and unused rows are blank.
 
 The values are:
 
@@ -203,8 +203,9 @@ quantization `1/32`.
 
 - Keys mode selects tracks 1 to 8 only. Tracks 9 to 16 are available in
   Pattern view through the Right arrow track bank.
-- The volume slider changes the stock drum key's gain. For a muted pad, live
-  Launchpad hits are silenced; sequenced hits use the stored -30 dB level.
+- The volume slider changes the stock drum keys' gain for all held drum pads.
+  For a muted pad, live Launchpad hits are silenced; sequenced hits use the
+  stored -30 dB level.
 - While Launch XY is on, any MIDI input on channel 1 that sends a note in the
   grid range (11 to 88), or CC 91 to 97 with a nonzero value, is taken, not only
   the Launchpad. With Launch XY off, MIDI behaves as stock.

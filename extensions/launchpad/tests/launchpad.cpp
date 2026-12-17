@@ -17,7 +17,7 @@ using namespace opxy::extensions::launchpad;
 static u32 fake_page, fake_bank, fake_mode, fake_track;
 static bool fake_enabled = true;
 static u32 fake_key_state[8][8];
-static bool settings_key_called, settings_poll_called;
+static bool settings_poll_called;
 namespace opxy { namespace pattern_notes {
 u32 enabled() { return fake_enabled ? 1u : 0u; }
 u32 page() { return fake_page; }
@@ -28,7 +28,11 @@ u32 mode() { return fake_mode; }
 void set_mode(u32 value) { if (value < 2) fake_mode = value; }
 u32 selected_track() { return fake_track; }
 u32 key_state(u32 column, u32 row_up) { return fake_key_state[column][row_up]; }
-void settings_key(u32, bool) { settings_key_called = true; }
+void key_states(u32* states) {
+    for (u32 row_up = 0; row_up < 8; ++row_up)
+        for (u32 column = 0; column < 8; ++column)
+            states[row_up * 8 + column] = fake_key_state[column][row_up];
+}
 void settings_poll() { settings_poll_called = true; }
 }}
 
@@ -88,7 +92,7 @@ void pump(u32 count = 8) { for (u32 i = 0; i < count; ++i) tick(); }
 }
 
 int main() {
-    CHECK(hooks.context && hooks.queued_control && hooks.usb_host_ready && motion_hooks.motion);
+    CHECK(hooks.context && !hooks.queued_control && hooks.usb_host_ready && motion_hooks.motion);
     hooks.usb_host_ready(registry);
     CHECK(registered && std::strcmp(registered->name, "launchpad") == 0);
     const u16 match = registered->matches[0].flags;
@@ -205,13 +209,8 @@ int main() {
     CHECK(sent_count == 1);
     sent_count = 0;
 
-    // The options menu opens from a queued key on the COM screen through the
-    // pattern_notes capability, and motion polls the capability every update.
-    settings_key_called = settings_poll_called = false;
-    const Control key13(13, true);
-    const Actions no_actions = {nullptr, nullptr, nullptr, nullptr};
-    hooks.queued_control(c, key13, no_actions);
-    CHECK(settings_key_called);
+    // Motion polls the pattern_notes capability every update for menu closure.
+    settings_poll_called = false;
     pump(1);
     CHECK(settings_poll_called);
 

@@ -11,11 +11,12 @@ Launch XY has two modes, selected by the top row buttons:
 On the COM screen, click encoder 4 to open the Launch XY options menu, like
 the stock System settings menu. The dark grey encoder scrolls the sections:
 `enable`, `quantize` and `keys mode`. Enable and quantize change directly with
-the light grey or white encoder. Under `keys mode`, the mid grey encoder
-selects `root note` or `scale`, and the light grey or white encoder changes
-the selected value. Press M1 or click encoder 4 to close the menu; other keys
-close it and reach stock. `brain` follows the XY Brain track's current root
-and scale.
+the light grey or white encoder; their value box collapses left into column 2,
+because no key column is needed. Under `keys mode`, the mid grey encoder
+selects `root note` or `scale` in column 2, and the light grey or white encoder
+changes the value in column 3. Press M1 or click encoder 4 to close the menu;
+other keys close it and reach stock. `brain` follows the XY Brain track's
+current root and scale.
 
 ## Pattern view
 
@@ -62,12 +63,12 @@ and scale.
   pads in the top left for the first 12 percussion punch-in FX. A drum pad
   flashes white while its note plays. Hold a punch-in pad to run its effect;
   it pulses amber while held.
-- The rightmost column on a drum track is a dim purple volume slider. Hold a
-  drum pad and tap a slider pad to set its volume: top is +6 dB, the fourth pad
-  down is 0 dB (default), and the bottom is off/muted. A muted drum pad is red
-  (even when its note plays); hold a muted pad and tap the bottom again to
-  return it to 0 dB. The slider shows the current volume position in bright
-  purple.
+- The rightmost column on a drum track is a dim purple volume slider. Hold one
+  or more drum pads and tap a slider pad to set all their volumes: top is
+  +6 dB, the fourth pad down is 0 dB (default), and the bottom is off/muted. A
+  muted drum pad is red (even when its note plays); hold only muted pads and
+  tap the bottom again to return them all to 0 dB. The slider shows the last
+  held pad's volume position in bright purple.
 
 The pad is in Programmer mode, so each pad press arrives as a MIDI note (column
 c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's
