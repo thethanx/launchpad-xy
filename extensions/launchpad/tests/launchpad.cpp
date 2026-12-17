@@ -15,9 +15,11 @@ using namespace opxy::extensions::launchpad;
 // The pattern_notes capability's page, mode, Keys state and settings hooks,
 // stood in for by the host test.
 static u32 fake_page, fake_mode, fake_track;
+static bool fake_enabled = true;
 static u32 fake_key_state[8][8];
 static bool settings_key_called, settings_poll_called;
 namespace opxy { namespace pattern_notes {
+u32 enabled() { return fake_enabled ? 1u : 0u; }
 u32 page() { return fake_page; }
 void set_page(u32 value) { if (value < 2) fake_page = value; }
 u32 mode() { return fake_mode; }
@@ -248,6 +250,23 @@ int main() {
     pump(12);
     CHECK(has_message(0x0b, 0xb0, 69, 21));
     CHECK(has_message(0x0b, 0xb0, 89, 1));
+
+    // Turning Launch XY off blanks the pads, top buttons and track lights;
+    // turning it on again sends the current view's LEDs again.
+    sent_count = 0;
+    fake_enabled = false;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 0));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 0));
+    CHECK(has_message(0x0b, 0xb0, cc::keys, 0));
+    CHECK(has_message(0x0b, 0xb0, cc::session, 0));
+    CHECK(has_message(0x0b, 0xb0, 69, 0));
+    CHECK(has_message(0x0b, 0xb0, 89, 0));
+    sent_count = 0;
+    fake_enabled = true;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
+    CHECK(has_message(0x0b, 0xb0, cc::keys, 21));
 
     // Unplug: no more transfers.
     registered->remove(fake_services, d, 0);

@@ -117,19 +117,21 @@ dark and plays nothing.
 On the COM screen, click encoder 4 to open the Launch XY menu. It uses the
 same stock artwork and cursor boxes as the System and Devices menus:
 
-- **Column 1, sections** (dark grey encoder): `Enable`, `Quantize` and
-  `Keys mode`. The stock outline box marks the selected section.
-- **Column 2, settings** (mid grey encoder): under `Enable`, `Enable`; under
-  `Quantize`, `Quantize`; under `Keys mode`, `root note` then `scale`. The
-  dark key box marks the selected row.
-- **Column 3, values** (light grey or white encoder): the selected value,
-  marked by the light value box. Turn right for the next value and left for
-  the previous value. No asterisks are used, and unused rows are blank.
+- **Column 1, sections** (dark grey encoder): `enable`, `quantize` and
+  `keys mode`. The stock outline box marks the selected section.
+- **Enable and quantize**: no submenu. The light grey or white encoder changes
+  the value directly; the value box shows it in black text.
+- **Keys mode settings** (mid grey encoder): `root note` then `scale`, marked
+  by the dark key box. The light grey or white encoder changes the selected
+  value, shown in black text in the light value box. Turn right for the next
+  value and left for the previous value. No asterisks are used, and unused
+  rows are blank.
 
 The values are:
 
-- `Enable`: Launch XY on or off. On by default. Off, pad notes, the top
-  controls and CC 108 to 123 behave as stock.
+- `enable`: Launch XY on or off. On by default. Off, pad notes, the top
+  controls and CC 108 to 123 behave as stock. Turning it off releases held
+  notes, resets page, mode and octave, and blanks the Launchpad LEDs.
 - `quantize`: launch timing. Choices are `off`, `1/32`, `1/16`, `1/8`, `1/4`,
   `1/2`, `1 bar` and `pat end`. Default: `1/32`. `off` starts every launch at
   once, even while playing. Note divisions wait for the next boundary of that
@@ -138,6 +140,9 @@ The values are:
 - `root note`: Keys root pitch class `C` to `B`, or `brain`. Default: `C`.
 - `scale`: Keys scale `chromatic`, `major`, `minor` or `brain`. Default:
   `chromatic`.
+
+On a drum track the bottom-left 6x4 drum pads always play their chromatic
+notes 53 to 76. They are not tonal and are not locked to the scale or Brain.
 
 M1 or a second encoder 4 click closes the menu. Any other key, such as a track
 or mode key, closes the menu and reaches stock, so it switches to that screen
@@ -176,9 +181,10 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   it silences pad notes, toggles mute, creates or queues patterns, and switches
   pages. In Keys mode it maps pad notes and releases to MIDI notes for stock's
   live note path on the selected track, shifts octaves with the arrows, detects
-  drum tracks for the 6x4 drum pad box and 4x3 punch-in FX group, and reads the
-  Brain's root and scale. It also opens and drives the stock Launch XY selector
-  from the COM screen.
+  drum tracks for the 6x4 drum pad box and 4x3 punch-in FX group, keeps drum
+  sample notes chromatic past stock's Brain map, and reads the Brain's root and
+  scale. It also opens and drives the stock Launch XY selector from the COM
+  screen.
 - The Launchpad extension drives the USB host, sends Programmer mode, brightness
   and LED changes, and reads the page, mode, Keys pad state and grid for the
   LEDs. It never reads the pad's IN endpoint.

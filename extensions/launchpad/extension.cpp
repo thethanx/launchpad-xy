@@ -49,6 +49,33 @@ void send_leds() {
         for (u32 i = 0; i < 8; ++i) sent_tracks[i] = 0xffff;
         sent_valid = true;
     }
+    if (!opxy::pattern_notes::enabled()) {
+        // Launch XY off: blank every pad, top button and track light once.
+        u32 length = 0, messages = 0;
+        for (u32 i = 0; i < kPads && messages < 16; ++i) {
+            if (sent_pads[i] == 0) continue;
+            sent_pads[i] = 0;
+            led_packet(outgoing + length, pad_note(i / 8, i % 8), Led{kOff, false});
+            length += 4;
+            ++messages;
+        }
+        for (u32 i = 0; i < 8 && messages < 16; ++i) {
+            if (sent_buttons[i] == 0) continue;
+            sent_buttons[i] = 0;
+            cc_led_packet(outgoing + length, static_cast<u8>(91 + i), kOff);
+            length += 4;
+            ++messages;
+        }
+        for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
+            if (sent_tracks[i] == 0) continue;
+            sent_tracks[i] = 0;
+            cc_led_packet(outgoing + length, static_cast<u8>(cc::track_top - i * cc::track_step), kOff);
+            length += 4;
+            ++messages;
+        }
+        if (length) services.transfer(device, kOutEndpoint, kBulk, outgoing, static_cast<u16>(length), kTimeoutMs);
+        return;
+    }
     const u32 page = opxy::pattern_notes::page() < 2 ? opxy::pattern_notes::page() : 0;
     const u32 mode = opxy::pattern_notes::mode();
     const bool keys = mode == 1;
