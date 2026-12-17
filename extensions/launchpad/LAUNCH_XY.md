@@ -109,8 +109,8 @@ plays nothing.
 
 ## Launch XY settings
 
-On the COM screen, click encoder 4 to open Launch XY options inline on the COM
-screen. The options have four rows, with the current values to the right:
+On the COM screen, click encoder 4 to open the Launch XY options selector. The
+selector has four rows:
 
 - `launch on` / `launch off`: turn Launch XY on or off. On by default. Off, pad
   notes, the top controls and CC 108 to 123 behave as stock.
@@ -123,15 +123,9 @@ screen. The options have four rows, with the current values to the right:
 - `scale`: Keys scale `chromatic`, `major`, `minor` or `brain`. Default:
   `chromatic`.
 
-Use the dark grey encoder to scroll rows, and click the black encoder to select
-the row in the white outline box (turn Launch XY on or off, or open its choices).
-The four rows stay in place. When a row's choices are open, its right column
-shows a window of the choices with the current choice in brackets, for example
-`off 1/32 [1/16] 1/8`. The dark grey encoder scrolls the choices and the black
-encoder confirms the choice and returns to the row view. Key 1 or M1 goes back
-one level or, from the main rows, closes the menu to the regular COM screen. The
-menu opens inline and does not open another screen. The Brain choice reads the
-Brain track's current root and scale live and shows them in the right column
+Use the first encoder to scroll and select the options. M1 goes back to the COM
+screen; it is the only M key the options use. The selector stays on the COM
+screen. The Brain choice reads the Brain track's current root and scale live
 (for example `brain C` and `brain major`).
 
 `brain` follows the XY Brain track. Root `brain` uses the Brain's root pitch
@@ -164,7 +158,7 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   pages. In Keys mode it maps pad notes and releases to MIDI notes for stock's
   live note path on the selected track, shifts octaves with the arrows, detects
   drum tracks for the 6x4 drum pad box, and reads the Brain's root and scale.
-  It also draws and scrolls the inline COM-screen menu.
+  It also opens and drives the stock Launch XY selector from the COM screen.
 - The Launchpad extension drives the USB host, sends Programmer mode, brightness
   and LED changes, and reads the page, mode, Keys pad state and grid for the
   LEDs. It never reads the pad's IN endpoint.

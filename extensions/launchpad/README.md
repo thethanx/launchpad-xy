@@ -8,15 +8,13 @@ Launch XY has two modes, selected by the top row buttons:
 - **Pattern view** (Session button): launch tracks' patterns with LED feedback.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
 
-On the COM screen, click encoder 4 to open Launch XY options inline: turn Launch
-XY on or off, select the launch quantization (`off`, note divisions, bar, or
-pattern end), select the Keys root (`C` to `B`, or `brain`), and select the Keys
-scale (`chromatic`, `major`, `minor`, or `brain`). Turn the dark grey encoder
-to scroll rows and choices, click the black encoder to select the row in the
-white outline box or confirm a choice, and press key 1 or M1 to go back or close
-the menu. The four rows stay in place; the selected row's choices show in the
-right column with the current choice in brackets. `brain` shows the Brain
-track's current root and scale.
+On the COM screen, click encoder 4 to open the Launch XY options selector: turn
+Launch XY on or off, select the launch quantization (`off`, note divisions, bar,
+or pattern end), select the Keys root (`C` to `B`, or `brain`), and select the
+Keys scale (`chromatic`, `major`, `minor`, or `brain`). Use the first encoder to
+scroll and select the options. Press M1 to go back to the COM screen; it is the
+only M key the options use. `brain` shows the Brain track's current root and
+scale.
 
 ## Pattern view
 
