@@ -85,7 +85,7 @@ With scale set to `chromatic`, each pad is one semitone above its left
 neighbour. For root C the bottom row is C, C#, D, D#, E, F, F#, G, and the row
 above starts on F.
 
-With scale set to `major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor` or
+With scale set to `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor` or
 `locrian`, pads move by scale degrees: one pad right is the next scale degree,
 and one row up is 3 scale degrees, so each row starts on the 4th scale degree
 above the root. For root C, the row above starts on F. The root is the
@@ -160,10 +160,10 @@ the top:
 
 | Row | Pads |
 | --- | --- |
-| 1 (top) | Black keys: `C#` and `D#` (columns 1 and 2), `F#`, `G#` and `A#` (columns 4 to 6), `Brain` (column 8, far top-right); columns 3 and 7 are dark gaps |
+| 1 (top) | Black keys in one group of five: `C#` and `D#` (columns 2 and 3), `F#`, `G#` and `A#` (columns 4 to 6), `Brain` (column 8, far top-right); columns 1 and 7 are dark gaps |
 | 2 | White keys `C D E F G A B` in columns 1 to 7; column 8 is dark |
-| 3 | Scales `major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor`, `locrian` in columns 1 to 7; column 8 is dark |
-| 4 | `chromatic` at column 1; other pads dark |
+| 3 | `chromatic` first, then `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor`, `locrian` in columns 1 to 8 |
+| 4 | Dark |
 | 6 | Launch quantization `off`, `1/32`, `1/16`, `1/8`, `1/4`, `1/2`, `1 bar`, `pattern` in columns 1 to 8 |
 | 8 (bottom) | Launch XY enable toggle at column 1; other pads dark |
 
@@ -179,7 +179,7 @@ pads are not selected. White keys are white, black keys purple, scale pads
 light blue, quantization pads dim white, `Brain` amber, and the enable pad green
 when on or red when off. All other pads are dark.
 
-Each selection shows a popup on the XY screen for about 2 seconds, such as
+Each selection shows a centered popup on the XY screen for about 2 seconds, such as
 `root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`
 or `launch XY: off`. Quick presses apply in order; leaving settings mode clears
 queued actions. The enable pad toggles Launch XY after settings load.
@@ -191,7 +191,7 @@ transport clock. `pattern` waits for the track's current pattern to wrap and
 finish. A launch pressed while stopped starts at once.
 
 Root note choices are `C` to `B`. Scale choices are `chromatic`, `major`,
-`dorian`, `phrygian`, `lydian`, `mixo`, `minor` and `locrian`. `Brain` is one
+`dorian`, `phrygian`, `lydian`, `mixolydian`, `minor` and `locrian`. `Brain` is one
 separate setting that replaces both root and scale. Default: root `C`, scale
 `chromatic`, Brain off.
 

@@ -61,7 +61,7 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 - Up and Down arrows transpose Keys mode by one octave per press (12 semitones),
   inside MIDI 0 to 127 and octave limits -4 to +6.
 - Root note selects C to B. Scale selects `chromatic` or the seven Brain mode
-  names `major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor` and `locrian`.
+  names `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor` and `locrian`.
 - `Brain` is one setting that replaces both root and scale. When it is on, both
   follow the Brain's stored song key and resolved mode. Selecting a root key or
   scale pad turns Brain off and uses the manual root and scale.
@@ -117,12 +117,11 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 
 - The User button selects a pad settings grid. Pads are counted from the top:
   - Row 2 has the white keys `C D E F G A B` in columns 0 to 6.
-  - Row 1 has the black keys in a 2 and 3 group: `C#` and `D#` in columns 0 and
-    1, `F#`, `G#` and `A#` in columns 3 to 5, and `Brain` at top-right (column
-    7). Gaps at columns 2 and 6 are dark.
-  - Row 3 columns 0 to 6 are the seven Brain mode names: `major`, `dorian`,
-    `phrygian`, `lydian`, `mixo`, `minor`, `locrian`. Row 4 column 0 is
-    `chromatic`.
+  - Row 1 has the black keys in one group of five: `C#` and `D#` in columns 1
+    and 2, `F#`, `G#` and `A#` in columns 3 to 5, and `Brain` at top-right
+    (column 7). Gaps at columns 0 and 6 are dark.
+  - Row 3 columns 0 to 7 are `chromatic` first, then the seven modes: `major`,
+    `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor`, `locrian`.
   - Row 6 columns 0 to 7 are launch quantization: `off`, `1/32`, `1/16`, `1/8`,
     `1/4`, `1/2`, `1 bar`, `pattern`.
   - Bottom-left (row 8, column 0) toggles Launch XY on or off.
@@ -136,7 +135,7 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   selected. White keys are white, black keys purple, scale pads light blue,
   quantization pads dim white, `Brain` amber, and enable green when on or red
   when off.
-- Each selection shows a popup for about 2 seconds, for example `root note: C`,
+- Each selection shows a centered popup for about 2 seconds, for example `root note: C`,
   `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8` or
   `launch XY: off`. Quick presses apply in order; leaving settings mode clears
   queued actions. The enable pad toggles Launch XY after settings load.
