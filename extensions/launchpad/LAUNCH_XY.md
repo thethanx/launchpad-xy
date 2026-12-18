@@ -167,15 +167,17 @@ the top:
 | 6 | Launch quantization `off`, `1/32`, `1/16`, `1/8`, `1/4`, `1/2`, `1 bar`, `pattern` in columns 1 to 8 |
 | 8 (bottom) | Launch XY enable toggle at column 1; other pads dark |
 
-Press a white or black key to set the root note. Press a scale pad to set the
-scale. Press `Brain` to set root and scale to `brain`. Press a quantization pad
-to set the launch timing. Press the bottom-left pad to turn Launch XY on or
-off.
+Press a white or black key to set the root note and turn Brain off. Press a
+scale pad to set the scale and turn Brain off. Press `Brain` to turn Brain on;
+it replaces both root and scale with the Brain's current root and scale. Press a
+quantization pad to set the launch timing. Press the bottom-left pad to turn
+Launch XY on or off.
 
 Colours: the selected root key, scale pad and quantization pad are green; the
-`Brain` pad is green when root or scale is `brain`. White keys are white, black
-keys purple, scale pads light blue, quantization pads dim white, `Brain` amber,
-and the enable pad green when on or red when off. All other pads are dark.
+`Brain` pad is green when Brain is on. While Brain is on, the root and scale
+pads are not selected. White keys are white, black keys purple, scale pads
+light blue, quantization pads dim white, `Brain` amber, and the enable pad green
+when on or red when off. All other pads are dark.
 
 Each selection shows a popup on the XY screen for about 2 seconds, such as
 `root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`
@@ -188,9 +190,10 @@ playing. Note divisions wait for the next boundary of that division in the
 transport clock. `pattern` waits for the track's current pattern to wrap and
 finish. A launch pressed while stopped starts at once.
 
-Root note choices are `C` to `B` or `brain`. Scale choices are `chromatic`,
-`major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor`, `locrian` or `brain`.
-Default: root `C`, scale `chromatic`.
+Root note choices are `C` to `B`. Scale choices are `chromatic`, `major`,
+`dorian`, `phrygian`, `lydian`, `mixo`, `minor` and `locrian`. `Brain` is one
+separate setting that replaces both root and scale. Default: root `C`, scale
+`chromatic`, Brain off.
 
 Turning Launch XY off releases held notes, resets page, bank and octave, and
 keeps the settings panel lit so the enable pad can turn it on again. Other
@@ -200,15 +203,16 @@ are dark in settings mode. On a drum track the
 bottom-left 6x4 drum pads always play their chromatic notes 53 to 76. They are
 not tonal and are not locked to the scale or Brain.
 
-`brain` follows the XY Brain track. Root `brain` uses the Brain's stored song
-key. Scale `brain` uses the Brain's resolved mode from stock's parent scale and
+Brain follows the XY Brain track. When Brain is on, both root and scale follow
+the Brain's stored song key and resolved mode from stock's parent scale and
 family, with the same seven notes stock's Brain uses, so Keys mode plays the
-same notes as the Brain. If the Brain is not available, root falls back to C
-and scale falls back to chromatic.
+same notes as the Brain. Selecting a root key or scale pad turns Brain off and
+uses the manual root and scale. If the Brain is not available, Brain falls back
+to root C and chromatic scale.
 
 Settings are saved in `user/launchpad.cfg` on the XY and load when the project
-loads. Settings files from the earlier version 1 are read and migrated to launch
-quantization `1/32`.
+loads. Version 2 files migrate old Brain root/scale values to the Brain setting.
+Version 1 files are read and migrated to launch quantization `1/32`.
 
 ## Limits
 

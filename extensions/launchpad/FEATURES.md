@@ -60,12 +60,12 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   scale degree per pad.
 - Up and Down arrows transpose Keys mode by one octave per press (12 semitones),
   inside MIDI 0 to 127 and octave limits -4 to +6.
-- Root note selects C to B, or `brain` to use the Brain's stored song key.
-- Scale selects `chromatic`, the seven Brain mode names `major`, `dorian`,
-  `phrygian`, `lydian`, `mixo`, `minor` and `locrian`, or `brain` to use the
-  Brain's mode name and seven-note set.
-- If the Brain is not available, `brain` falls back to root C and chromatic
-  scale.
+- Root note selects C to B. Scale selects `chromatic` or the seven Brain mode
+  names `major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor` and `locrian`.
+- `Brain` is one setting that replaces both root and scale. When it is on, both
+  follow the Brain's stored song key and resolved mode. Selecting a root key or
+  scale pad turns Brain off and uses the manual root and scale.
+- If the Brain is not available, Brain falls back to root C and chromatic scale.
 - Pad presses use stock's normal live note path on the selected track. Notes
   record when that track is armed.
 - Releasing a pad releases its mapped note. If several held pads map to the
@@ -127,13 +127,15 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
     `1/4`, `1/2`, `1 bar`, `pattern`.
   - Bottom-left (row 8, column 0) toggles Launch XY on or off.
   - Other pads are dark and do nothing.
-- Pressing a root key sets the root note. Pressing a scale pad sets the scale.
-  Pressing `Brain` sets root and scale to `brain`. Pressing quantization sets the
-  launch timing. Pressing enable toggles Launch XY.
-- The selected root, scale and quantization pads are green; the active `Brain`
-  pad is green when root or scale is `brain`. White keys are white, black keys
-  purple, scale pads light blue, quantization pads dim white, `Brain` amber,
-  and enable green when on or red when off.
+- Pressing a root key sets the root note and turns Brain off. Pressing a scale
+  pad sets the scale and turns Brain off. Pressing `Brain` turns Brain on and
+  replaces both root and scale with the Brain's current root and scale. Pressing
+  quantization sets the launch timing. Pressing enable toggles Launch XY.
+- The selected root, scale and quantization pads are green; the `Brain` pad is
+  green when Brain is on. While Brain is on, the root and scale pads are not
+  selected. White keys are white, black keys purple, scale pads light blue,
+  quantization pads dim white, `Brain` amber, and enable green when on or red
+  when off.
 - Each selection shows a popup for about 2 seconds, for example `root note: C`,
   `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8` or
   `launch XY: off`. Quick presses apply in order; leaving settings mode clears
@@ -143,7 +145,8 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   Other modes blank Launchpad LEDs while Launch XY is off, except the User
   button stays dim white so settings can be opened again.
 - The right-column track LEDs are dark in User settings mode.
-- Settings are saved in `user/launchpad.cfg` on the XY (`OXLP` version 2).
+- Settings are saved in `user/launchpad.cfg` on the XY (`OXLP` version 3).
+  Version 2 files migrate old Brain root/scale values to the Brain setting.
   Version 1 files are read and migrated to `1/32`.
 - The stock COM and System menus are not changed or hooked.
 

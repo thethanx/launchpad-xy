@@ -19,7 +19,9 @@ bottom-left pad toggles Launch XY on or off. A selection shows a short popup
 such as `root note: C`, `scale: dorian`, `key/scale: brain` or
 `launch quantization: 1/8`. Quick presses apply in order; leaving settings mode
 clears queued actions. The enable pad toggles Launch XY after settings load.
-`brain` follows the XY Brain track's current root and scale.
+`Brain` is one setting that replaces both root and scale and follows the XY
+Brain track's current root and scale. Selecting a root key or scale pad turns
+Brain off.
 
 ## Pattern view
 
@@ -52,9 +54,11 @@ clears queued actions. The enable pad toggles Launch XY after settings load.
   the next scale degree, and each row starts on the 4th scale degree above the
   root (3 scale degrees up), so root C starts the row above on F.
 - Up and Down arrows transpose Keys mode by one octave per press.
-- Root note: any pitch class `C` to `B`, or `brain` to use the XY Brain's root.
-  Scale: `chromatic`, `major`, `minor`, or `brain` to use the Brain's scale.
-  If `brain` is not available, root falls back to C and scale to chromatic.
+- Root note: any pitch class `C` to `B`. Scale: `chromatic`, `major`, `minor`,
+  or the seven Brain mode names. `Brain` is one setting that replaces both root
+  and scale and follows the XY Brain track's current root and scale. Selecting
+  a root key or scale pad turns Brain off. If Brain is not available, it falls
+  back to root C and chromatic scale.
 - The right column selects the track: the top button (CC 89) is track 1, and
   the bottom button (CC 19) is track 8. The selected button is green.
 - Press a pad to play its note on the selected track; release to release it.
