@@ -10,7 +10,7 @@ Launch XY has five modes, selected by the top row buttons:
   punch-in effects in the bottom three rows.
 - **Scene mode** (the Drums button between Session and Keys, purple): all 64
   pads become scenes 1 to 64; press a pad to select that scene.
-- **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
+- **Keys mode** (Keys button): play an isomorphic 8x8 note grid; press Keys again on an instrument track for the hybrid layout.
 - **User settings mode** (User button): set root note, scale, launch
   quantization, scene launch quantization, scene order and Launch XY enable
   with the pads.
@@ -137,6 +137,15 @@ Brain off.
   the XY Brain's current scale are bright white and other notes are off, so you
   can see which notes are in the scale. Any note actively playing on the
   selected track, from the XY or from the pad, turns its pad red.
+- Hybrid instrument Keys mode: press Keys again while already in Keys mode on
+  an instrument track. The isomorphic grid shrinks to 6x6 in the bottom left;
+  the top-left 6x2 holds the 12 melodic punch-in FX (MIDI 65 to 76) in amber;
+  the bottom two pads of the 7th column are green pitch bend pads (bottom
+  bends down, the pad above bends up; pulsing while held); and the far-right
+  8th column is an 8-step track volume slider (dim purple, current position
+  bright purple; top maximum, third from top 0 dB, bottom off). Press Keys
+  again to return to the full 8x8 grid. Leaving Keys mode clears the hybrid
+  setting; a drum track keeps its drum layout.
 - On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
   left for the 24 drum sample notes (MIDI 53 to 76), and a 6x2 group of amber
   pads in the top left for the first 12 percussion punch-in FX. A drum pad

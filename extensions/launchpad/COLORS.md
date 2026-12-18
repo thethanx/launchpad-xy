@@ -48,8 +48,9 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Note playing now | Red (5) |
 | Keys mode | Note outside Brain scale (chromatic) | Off (0) |
 | Keys mode | Drum pad / drum pad playing / muted drum pad | Light blue (37) / White (3) / Red (5) |
-| Keys mode | Punch-in FX pad / held punch-in FX pad | Amber (9); pulse while held |
-| Keys mode | Drum volume slider / current slider pad | Dim purple (51) / Purple (49) |
+| Keys mode | Punch-in FX pad / held punch-in FX pad (drum or hybrid) | Amber (9); pulse while held |
+| Keys mode | Hybrid pitch bend up or down pad / held | Green (21); pulse while held |
+| Keys mode | Drum or hybrid volume slider / current slider pad | Dim purple (51) / Purple (49) |
 | Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
 | User settings | White key / Black key | White (3) / Purple (49) |
 | User settings | Scale pad / Quantization buttons | Light blue (37) / Dim white (1) |

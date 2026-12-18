@@ -465,6 +465,8 @@ int main() {
     fake_key_state[3][7] = 17;  // punch-in FX pad: in range + punch, top-left
     fake_key_state[2][7] = 21;  // held punch-in FX pad: in range + punch + held
     fake_key_state[6][7] = 1;  // first column right of the 6x2 punch group: white
+    fake_key_state[6][0] = 1 | opxy::pattern_notes::kLedPitchBendDown | 4;  // held bend down
+    fake_key_state[6][1] = 1 | opxy::pattern_notes::kLedPitchBendUp;  // bend up
     fake_key_state[7][7] = 65;  // volume slider pad: in range + slider
     fake_key_state[7][4] = 193;  // current volume position: in range + slider + marker
     pump(12);
@@ -493,6 +495,9 @@ int main() {
     CHECK(has_message(0x09, 0x92, pad_note(0, 2), 9));   // pulse amber while held
     CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 9));
     CHECK(has_message(0x09, 0x90, pad_note(0, 6), 3));  // not a punch pad: white
+    CHECK(has_message(0x09, 0x92, pad_note(7, 6), 21)); // held bend down pulses green
+    CHECK(!has_message(0x09, 0x90, pad_note(7, 6), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(6, 6), 21)); // bend up green
     CHECK(has_message(0x0b, 0xb0, cc::keys, 21));
     CHECK(has_message(0x0b, 0xb0, cc::session, 1));
     CHECK(has_message(0x0b, 0xb0, cc::up, 0));

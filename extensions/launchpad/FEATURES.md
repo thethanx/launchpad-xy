@@ -69,6 +69,14 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   outside the Brain scale in chromatic mode.
 - Drum track: bottom-left 6x4 plays 24 samples; top-left 6x2 triggers 12
   punch-in FX; right column sets the volume of held drum pads.
+- Instrument track hybrid: press Keys again while already in Keys mode to
+  toggle it. The isomorphic grid shrinks to 6x6 at the bottom-left; the top-left
+  6x2 holds the 12 melodic punch-in FX (MIDI 65 to 76); the bottom two pads of
+  column 7 are pitch bend (bottom down, upper up; green, pulsing while held);
+  column 8 is an 8-step track volume slider (dim purple, current position bright
+  purple; top maximum, third from top 0 dB, bottom off). Press Keys again to
+  return to 8x8; leaving Keys mode clears the hybrid setting; a drum track
+  keeps its drum layout.
 - Duplicate pad messages are ignored. A second pad on the same pitch is suppressed and does not keep the note alive; the pad that started the note always releases it.
 - Launchpad notes keep their mapped pitch through the stock Brain map, so the
   release always reaches the note that started.

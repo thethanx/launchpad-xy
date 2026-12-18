@@ -11,7 +11,7 @@ The pad runs in Programmer mode, with brightness 40. Launch XY has five modes:
   effects, tape keys and sends.
 - **Scene mode** (the Drums button between Session and Keys, purple scene
   button): all 64 pads become scenes 1 to 64; press a pad to select that scene.
-- **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
+- **Keys mode** (Keys button): play an isomorphic 8x8 note grid; press Keys again on an instrument track for the hybrid layout.
 - **User settings mode** (User button): set root note, scale, launch
   quantization, scene launch quantization, scene order and Launch XY enable
   with the pads.
@@ -218,9 +218,11 @@ Pad colours:
 | Off | With scale `chromatic`: a note outside the XY Brain's current scale |
 | Red | Note actively playing on the selected track |
 | Light blue | Drum pad on a drum track (6x4 box, bottom left) |
-| Amber | Punch-in FX pad on a drum track (6x2 group, top left) |
+| Amber | Punch-in FX pad on a drum track or hybrid instrument Keys mode (6x2 group, top left) |
 | Pulsing amber | Punch-in FX pad held (effect active) |
-| Dark | Note outside the grid, drum box, punch-in group or MIDI 0 to 127 |
+| Green | Hybrid pitch bend pad; pulsing while held |
+| Dim purple / Purple | Drum or hybrid volume slider / current slider pad |
+| Dark | Note outside the grid, drum box, punch-in group, pitch bend pads or MIDI 0 to 127 |
 
 The right column selects the track in Keys mode: the top button (CC 89) is
 track 1, and each button below is the next track down to track 8 (CC 19). The
@@ -271,6 +273,27 @@ its note plays), and its live hit sends no note. Hold only muted (red) drum
 pads and tap the bottom slider pad again to return them all to the default
 0 dB volume. Hold any pad that is not muted and tap the bottom slider pad to
 mute all held pads. The rest of the grid is dark and plays nothing.
+
+### Hybrid instrument Keys mode
+
+On an instrument track, press Keys while Keys mode is already open to toggle
+the hybrid layout; press Keys again to return to the full 8x8 grid. Leaving
+Keys mode clears the hybrid setting, so the next Keys press starts on the full
+grid. A drum track keeps its drum layout.
+
+- Columns 1 to 6, bottom six rows: the 6x6 isomorphic note grid, still
+  starting at the bottom-left with the same root, scale and octave.
+- Columns 1 to 6, top two rows: the 12 melodic punch-in FX (MIDI 65 to 76 on
+  the punch-in FX track), row by row from the top. Amber, pulsing while held;
+  hold a pad to run its effect and release it to stop.
+- Column 7 (bottom two pads): pitch bend for the selected track. The bottom
+  pad bends down and the pad above it bends up, at full bend range. Both are
+  green and pulse while held. Release returns the bend to centre; changing
+  track clears the bend.
+- Column 8 (far right): an 8-step volume slider for the selected track's saved
+  volume. From the top: maximum, +3 dB, 0 dB, -15 dB, -30 dB, -45 dB, -60 dB,
+  off. Pads are dim purple; the current level is bright purple. Press a pad to
+  set the volume.
 
 ## User settings mode
 

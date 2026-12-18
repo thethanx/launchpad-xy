@@ -84,8 +84,9 @@ inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false};
 // current position bright purple), light blue on a root pitch class, white on
 // other notes, off on chromatic notes outside the stock Brain scale, red while
 // a note is actively playing, light blue on the 24 drum pads of a
-// drum track (white while a drum note plays, red when muted), and amber
-// (pulsing while held) on the 6x2 punch-in FX pads of a drum track.
+// drum track (white while a drum note plays, red when muted), amber (pulsing
+// while held) on the 6x2 punch-in FX pads of a drum track or hybrid instrument
+// Keys mode, and green (pulsing while held) on the two hybrid pitch bend pads.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedEnable)
@@ -110,6 +111,9 @@ inline Led key_led(u32 state) {
         return Led{kGreen, false};
     if (state & opxy::pattern_notes::kLedPerformanceSendHigh)
         return Led{kLightBlue, false};
+    if (state & (opxy::pattern_notes::kLedPitchBendUp |
+                 opxy::pattern_notes::kLedPitchBendDown))
+        return Led{kGreen, (state & 4u) != 0};
     if (state & 64u) return Led{(state & 128u) ? kPurple : kDimPurple, false};
     if (state & 16u) return Led{(state & 256u) ? kWhite : kAmber, (state & 4u) != 0};
     if (state & 32u) return Led{kRed, false};
