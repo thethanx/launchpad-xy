@@ -85,9 +85,9 @@ In Pattern view the right column is the track column:
 | 2 | White | Bar 2 of the active pattern; press to set 2 bars |
 | 3 | White | Bar 3 of the active pattern; press to set 3 bars |
 | 4 | White | Bar 4 of the active pattern; press to set 4 bars |
-| 5 | Dim white | Hold for the Send 1 (FX I) fader; light blue while held |
-| 6 | Dim white | Hold for the Send 2 (FX II) fader; light blue while held |
-| 7 | Red | Tap to mute or unmute the active pattern's track; hold to turn the track columns into volume faders with a red mute pad on the bottom row |
+| 5 | Green | Hold for the Send 1 (FX I) fader |
+| 6 | Light blue | Hold for the Send 2 (FX II) fader |
+| 7 | Amber | Hold for the mixer: track volume faders with mute pads on the bottom row. A tap does not change a mute |
 | 8 (bottom) | Purple | Tap to save the current scene to the lowest free scene (confirm/cancel); hold to open the scene screen and save to any scene pad |
 
 The top four buttons always show the active pattern's loop length, with no
@@ -99,30 +99,32 @@ stay white. Press a bar button to set the active pattern's length; holding a
 pattern pad and pressing a bar button, or holding a bar button and pressing a
 pattern pad, still sets that pattern's length.
 
-Tap the red mute button to mute or unmute the active pattern's track in the
-current scene. While the red button is held, every track column becomes a
-volume fader for the eight tracks in the current bank. In each column:
+Hold the amber mixer button to bring up the mixer. Every track column becomes
+a volume fader for the eight tracks in the current bank. In each column:
 
 - The top row is maximum volume.
 - The third row from the top is 0 dB.
 - The seventh row from the top is -60 dB.
-- The very bottom row is red and toggles that track's mute.
+- The very bottom row toggles that track's mute: dim red when unmuted, bright
+  red when muted.
 
 The second row is +3 dB; the fourth, fifth and sixth rows are -15, -30 and
 -45 dB. Press a fader pad to set that track's volume. The rows below the level
-are dim white and the current level is light blue. Press the red bottom pad
-column to mute or unmute that track. Release the mute button to return to the
-pattern pads; the volumes stay set. Mutes apply to the whole track: while a
-track is muted, its whole grid column is red, including empty, missing and
-create pads (the queued or playing one pulses red). A pattern change keeps the
-track muted; only the mute control changes the mute.
+are dim white and the current level is light blue. Press the bottom mute pad
+to mute or unmute that track. Release the mixer button to return to the pattern
+pads; the volumes stay set. A tap on the mixer button does not change any mute.
+Mutes apply to the whole track: while a track is muted, its whole grid column
+is red, including empty, missing and create pads (the queued or playing one
+pulses red). A pattern change keeps the track muted; only the mute pad changes
+the mute.
 
-Hold the fifth button (Send 1, FX I) or sixth button (Send 2, FX II) to turn
-every track column into an 8-step temporary send fader. The bottom pad is off
-and the top pad is 100%. Press a pad in a track column to set that track's send
-level. Release the send button to return every track to its previous send
-level. Changing mode, turning Launch XY off or loading another project also
-ends the fader.
+Hold the fifth button (Send 1, FX I, green) or sixth button (Send 2, FX II,
+light blue) to turn every track column into an 8-step temporary send fader. The
+bottom pad is off and the top pad is 100%. Press a pad in a track column to set
+that track's send level. The level stays while the send button is held, across
+bar boundaries. Release the send button to return every track to its previous
+send level. Changing mode, turning Launch XY off or loading another project
+also ends the fader.
 
 The purple bottom button saves the current scene snapshot (each track's
 pattern and mute state) in two ways:
@@ -141,8 +143,9 @@ There is no delete pattern button or function.
 
 The Scene button (the Drums button between Session and Keys) is purple when
 active. In Scene mode all 64 pads are scenes 1 to 64: press a pad to select
-that scene on the XY. The current scene is green, used or saved scenes are
-purple, and free scenes are dim white. The right column and arrows are dark.
+that scene on the XY. The used current scene is green, other used or saved
+scenes are purple, and unused scenes are dark. A scene stays dark until
+something is saved to it. The right column and arrows are dark.
 
 By default scene order is descending: scene 1 is the top-left pad, scenes run
 left to right across the row, and scene 64 is the bottom-right pad. A User
@@ -188,9 +191,10 @@ Pad colours:
 The right column selects the track in Keys mode: the top button (CC 89) is
 track 1, and each button below is the next track down to track 8 (CC 19). The
 selected track button is green; the others are dim white. In Pattern view the
-right column shows the active pattern's length, send buttons, red mute and the
-purple scene save button, and the Left and Right arrows select the track bank
-instead. In Scene mode the right column is dark.
+right column shows the active pattern's length, the green and light blue send
+buttons, the amber mixer button and the purple scene save button, and the Left
+and Right arrows select the track bank instead. In Scene mode the right column
+is dark.
 
 Press a pad to play its mapped note on the selected track; release to release
 it. If several held pads map to the same note, it plays until the last of them
@@ -323,7 +327,7 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   controller path, keeps the track mute across pattern changes, and persists
   the Launch XY settings including scene order.
 - `pattern_notes` decodes the Launchpad notes and top controls. In Pattern view
-  it silences pad notes, creates, mutes, sets track volume with the held-mute
+  it silences pad notes, creates, sets track volume and mute with the held-mixer
   faders, sets pattern length, saves scenes, holds the temporary send faders
   and switches pages and track banks (tracks
   1 to 8 or 9 to 16). In Scene mode it selects scenes and saves snapshots. In

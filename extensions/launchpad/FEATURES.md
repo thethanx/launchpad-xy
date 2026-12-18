@@ -21,15 +21,20 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   stays on pattern change.
 - Right column:
   - Top four: active pattern length, 1 to 4 bars (playing bar pulses).
-  - Fifth and sixth: hold for FX I or FX II send faders.
-  - Seventh (red): tap to mute the active track; hold for track volume faders
-    (top maximum, third row 0 dB, seventh row -60 dB; bottom red row mutes).
+  - Fifth and sixth: hold for FX I (green) or FX II (light blue) send faders.
+    Send faders keep their level while held, across bar boundaries; release
+    restores the previous level.
+  - Seventh (amber): hold for the mixer. Grid columns become track volume
+    faders (top maximum, third row 0 dB, seventh row -60 dB). The bottom row
+    toggles mute: dim red when unmuted, bright red when muted. A tap does not
+    change any mute.
   - Bottom (purple): tap for green confirm and red cancel to save the scene to
     the lowest free scene; hold for the scene picker, then press a scene pad.
 
 ## Scene mode
 
-- All 64 pads are scenes 1 to 64. Green: current. Purple: used. Dim white: free.
+- All 64 pads are scenes 1 to 64. Green: used current scene. Purple: other
+  used scenes. Dark: unused. A scene stays dark until something is saved to it.
 - Descending order (default) starts scene 1 at top-left. Ascending order starts
   scene 1 at bottom-left; toggle it in User settings.
 

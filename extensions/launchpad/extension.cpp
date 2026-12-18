@@ -6,13 +6,14 @@
 // Launchpad session mode for the OP-XY: the XY hosts the pad and lights it in
 // Programmer mode. A pad press arrives at the XY as a MIDI note; the
 // pattern_notes build capability turns each grid note into a pattern launch,
-// create, mute, volume change, length change or scene save in Pattern view, and maps it to a note
-// on the selected track in Keys mode. Session (CC 95) selects Pattern view, the
-// Drums/Scene button (CC 96) selects Scene mode, Keys (CC 97) selects Keys mode,
-// and User (CC 98) selects the pad settings mode (root, scale, quantization,
-// scene order and enable); the top arrows switch pattern pages and track banks
-// in Pattern view or octaves in Keys mode. This extension only sends LED changes
-// and reads the page, bank, mode, pad state and grid state for the LEDs.
+// create, mute, volume, send or length change, or a scene save, in Pattern
+// view, and maps it to a note on the selected track in Keys mode. Session
+// (CC 95) selects Pattern view, the Drums/Scene button (CC 96) selects Scene
+// mode, Keys (CC 97) selects Keys mode, and User (CC 98) selects pad settings
+// (root, scale, quantization, scene order and enable); the arrows switch
+// pattern pages and track banks in Pattern view or octaves in Keys mode. This
+// extension only sends LED changes and reads the page, bank, mode, pad state
+// and grid state for the LEDs.
 
 namespace opxy { namespace extensions { namespace launchpad {
 namespace {
@@ -36,6 +37,27 @@ bool sent_valid;
 alignas(32) u8 outgoing[kOutLength];
 
 u16 code(Led led) { return static_cast<u16>(led.value) | (led.pulse ? 0x100u : 0u); }
+u8 track_cc(u32 index) { return static_cast<u8>(cc::track_top - index * cc::track_step); }
+
+void flush(u32 length) {
+    if (length) services.transfer(device, kOutEndpoint, kBulk, outgoing, static_cast<u16>(length), kTimeoutMs);
+}
+void put_pad(u32 index, Led led, u32& length, u32& messages) {
+    const u16 value = code(led);
+    if (sent_pads[index] == value) return;
+    sent_pads[index] = value;
+    led_packet(outgoing + length, pad_note(index / 8, index % 8), led);
+    length += 4;
+    ++messages;
+}
+void put_cc(u16& slot, u8 number, Led led, u32& length, u32& messages) {
+    const u16 value = code(led);
+    if (slot == value) return;
+    slot = value;
+    cc_led_packet(outgoing + length, number, led.value, led.pulse);
+    length += 4;
+    ++messages;
+}
 
 void reset() {
     sent_valid = false;
@@ -55,30 +77,16 @@ void send_leds() {
     if (!opxy::pattern_notes::enabled() && mode != opxy::pattern_notes::kModeSettings) {
         // Launch XY off: blank every pad, top button and track light once.
         u32 length = 0, messages = 0;
-        for (u32 i = 0; i < kPads && messages < 16; ++i) {
-            if (sent_pads[i] == 0) continue;
-            sent_pads[i] = 0;
-            led_packet(outgoing + length, pad_note(i / 8, i % 8), Led{kOff, false});
-            length += 4;
-            ++messages;
-        }
+        for (u32 i = 0; i < kPads && messages < 16; ++i)
+            put_pad(i, Led{kOff, false}, length, messages);
         for (u32 i = 0; i < 8 && messages < 16; ++i) {
             const u8 number = static_cast<u8>(91 + i);
             const u8 value = number == cc::user ? kDimWhite : kOff;
-            if (sent_buttons[i] == value) continue;
-            sent_buttons[i] = value;
-            cc_led_packet(outgoing + length, number, value);
-            length += 4;
-            ++messages;
+            put_cc(sent_buttons[i], number, Led{value, false}, length, messages);
         }
-        for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
-            if (sent_tracks[i] == 0) continue;
-            sent_tracks[i] = 0;
-            cc_led_packet(outgoing + length, static_cast<u8>(cc::track_top - i * cc::track_step), kOff);
-            length += 4;
-            ++messages;
-        }
-        if (length) services.transfer(device, kOutEndpoint, kBulk, outgoing, static_cast<u16>(length), kTimeoutMs);
+        for (u32 i = 0; i < cc::tracks && messages < 16; ++i)
+            put_cc(sent_tracks[i], track_cc(i), Led{kOff, false}, length, messages);
+        flush(length);
         return;
     }
     const u32 page = opxy::pattern_notes::page() < 2 ? opxy::pattern_notes::page() : 0;
@@ -98,6 +106,8 @@ void send_leds() {
         for (u32 column = 0; column < 8; ++column)
             fader_levels[column] = opxy::pattern_notes::send_fader(bank * 8 + column);
     }
+    const u8 fader_colour = send_mode == opxy::pattern_notes::kSendModeFx1
+                                ? kGreen : kLightBlue;
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
     u32 key_states[kPads];
@@ -113,9 +123,9 @@ void send_leds() {
                 led = scene_led(key_states[(7 - row) * 8 + column]);
             } else if (send_mode) {
                 if (send_mode == opxy::pattern_notes::kSendModeVolume && row == 7)
-                    led = Led{kRed, false};
+                    led = mute_pad_led(view.grid.muted[bank * 8 + column] != 0);
                 else
-                    led = send_fader_led(7 - row, fader_levels[column]);
+                    led = send_fader_led(7 - row, fader_levels[column], fader_colour);
             } else if (confirm && row == 7 &&
                        column == opxy::pattern_notes::kSceneConfirmColumn) {
                 led = Led{kGreen, false};
@@ -125,30 +135,13 @@ void send_leds() {
             } else {
                 led = pad_led(view.grid, bank * 8 + column, page * 8 + row, playing);
             }
-            const u16 value = code(led);
-            if (sent_pads[index] == value) continue;
-            sent_pads[index] = value;
-            led_packet(outgoing + length, pad_note(row, column), led);
-            length += 4;
-            ++messages;
+            put_pad(index, led, length, messages);
         }
     }
     for (u32 i = 0; i < 8 && messages < 16; ++i) {
         const u8 number = static_cast<u8>(91 + i);
-        u8 value = 0;
-        if (number == cc::session) value = patterns ? kGreen : kDimWhite;
-        else if (number == cc::scene) value = scenes ? kPurple : kDimWhite;
-        else if (number == cc::keys) value = keys ? kGreen : kDimWhite;
-        else if (number == cc::user) value = settings ? kGreen : kDimWhite;
-        else if (patterns && number == cc::up) value = page ? kDimWhite : kGreen;
-        else if (patterns && number == cc::down) value = page ? kGreen : kDimWhite;
-        else if (patterns && number == cc::left) value = bank ? kDimWhite : kGreen;
-        else if (patterns && number == cc::right) value = bank ? kGreen : kDimWhite;
-        if (sent_buttons[i] == value) continue;
-        sent_buttons[i] = value;
-        cc_led_packet(outgoing + length, number, value);
-        length += 4;
-        ++messages;
+        const u8 value = top_button_led(number, mode, page, bank);
+        put_cc(sent_buttons[i], number, Led{value, false}, length, messages);
     }
     u32 active_bars = 0, active_bar = 0;
     if (patterns) {
@@ -164,21 +157,10 @@ void send_leds() {
     }
     const u32 track = opxy::pattern_notes::selected_track();
     for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
-        Led led = {kOff, false};
-        if (settings || scenes) led = Led{kOff, false};
-        else if (patterns) led = pattern_column_led(i, active_bars, active_bar, send_mode);
-        else if (i == track) led = Led{kGreen, false};
-        else led = Led{kDimWhite, false};
-        const u16 value = code(led);
-        if (sent_tracks[i] == value) continue;
-        sent_tracks[i] = value;
-        cc_led_packet(outgoing + length, static_cast<u8>(cc::track_top - i * cc::track_step),
-                      led.value, led.pulse);
-        length += 4;
-        ++messages;
+        const Led led = track_column_led(i, mode, track, active_bars, active_bar);
+        put_cc(sent_tracks[i], track_cc(i), led, length, messages);
     }
-    if (!length) return;
-    services.transfer(device, kOutEndpoint, kBulk, outgoing, static_cast<u16>(length), kTimeoutMs);
+    flush(length);
 }
 
 // Two updates: open the MIDI interface, then send Programmer mode and brightness.
@@ -222,6 +204,7 @@ u32 probe(const usb::Services& offered, const usb::Device& d, u32 interface) {
 }
 
 void remove(const usb::Services&, const usb::Device&, u32) {
+    opxy::pattern_notes::reset();
     attached = false;
     ready = false;
     init_step = 0;

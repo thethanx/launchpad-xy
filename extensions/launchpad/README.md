@@ -54,14 +54,16 @@ Brain off.
   one to set the active pattern's length. The bar playing now pulses light
   blue. Holding a pattern pad and pressing a bar button, or holding a bar
   button and pressing a pattern pad, still sets that pattern's length. The
-  fifth and sixth buttons are the FX I and FX II send buttons: hold one to turn
-  every track column into an 8-step temporary send fader (bottom off, top
-  100%) and press pads to set levels; releasing the send button restores all
-  tracks' previous levels. The seventh button is red: tap it to mute or
-  unmute the active pattern's track, or hold it to turn each track column into
-  a volume fader. The fader's top row is maximum volume, its third row is 0 dB,
-  its seventh row is -60 dB and its red bottom row mutes that track; releasing
-  mute returns to Pattern view. The bottom button is purple and saves scenes: tap it to
+  fifth and sixth buttons are the FX I (green) and FX II (light blue) send
+  buttons: hold one to turn every track column into an 8-step temporary send
+  fader (bottom off, top 100%) and press pads to set levels. The send level
+  stays while held, across bar boundaries; releasing the send button restores
+  all tracks' previous levels. The seventh button is the amber mixer button: hold it to turn each
+  track column into a volume fader. The fader's top row is maximum volume, its
+  third row is 0 dB, its seventh row is -60 dB. The bottom row toggles that
+  track's mute: dim red when unmuted, bright red when muted. A tap does not
+  change a mute; releasing the mixer returns to Pattern view. The bottom
+  button is purple and saves scenes: tap it to
   turn the two bottom-row pads to its left into green confirm and red cancel,
   and press confirm to save the current snapshot to the lowest free scene; hold
   it to show the scene screen and press any pad to save the current snapshot to
@@ -75,7 +77,8 @@ Brain off.
 - By default scene 1 is the top-left pad and scenes run left to right to scene
   64 at the bottom-right. With scene order ascending, scene 1 is the
   bottom-left pad and scene 64 is the top-right pad.
-- The current scene is green, used scenes purple and free scenes dim white.
+- The used current scene is green and other used scenes are purple. Unused
+  scenes stay dark until something is saved to them.
 
 ## Keys mode
 

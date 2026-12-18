@@ -21,13 +21,12 @@ inline u8 pad_note(u32 row, u32 column) {
 }
 
 // Palette values: 0 off, 1 dim white and 21 green were checked on the device;
-// 3 white, 5 red, 9 amber, 11 dim amber, 15 dim yellow, 21 green,
-// 37 light blue, 49 purple and 51 dim purple are the Mini MK3 palette entries
-// from the Launchpad Mini MK3 Programmer's Reference. Channel 1 (status 0x90)
-// is static; channel 3 (status 0x92) pulses.
-const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kAmber = 9,
-         kDimAmber = 11, kDimYellow = 15, kGreen = 21, kLightBlue = 37,
-         kPurple = 49, kDimPurple = 51;
+// 3 white, 5 red, 7 dim red, 9 amber, 37 light blue, 49 purple and 51 dim
+// purple are the Mini MK3 palette entries from its Programmer's Reference.
+// Channel 1 (status 0x90) is static; channel 3 (status 0x92) pulses.
+const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kDimRed = 7,
+         kAmber = 9, kGreen = 21, kLightBlue = 37, kPurple = 49,
+         kDimPurple = 51;
 struct Led { u8 value; bool pulse; };
 
 // The pad for one track's pattern: dark when the track does not hold it or
@@ -57,15 +56,18 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
 }
 
 // One pad of a temporary send or volume fader: the lit range is dim white, and
-// the current level is light blue. marker and level are fader rows 0 (bottom)
-// to 7 (top); marker 0xffffffff means the fader is unavailable. Volume faders
-// use rows 1 to 7 and draw row 0 separately as the red mute pad.
-inline Led send_fader_led(u32 level, u32 marker) {
+// the current level is the send's colour. marker and level are fader rows 0
+// (bottom) to 7 (top); marker 0xffffffff means the fader is unavailable.
+// Volume faders use rows 1 to 7 and draw row 0 as a mute pad.
+inline Led send_fader_led(u32 level, u32 marker, u8 colour = kLightBlue) {
     if (marker > 7) return Led{kOff, false};
-    if (level == marker) return Led{kLightBlue, false};
+    if (level == marker) return Led{colour, false};
     if (level < marker) return Led{kDimWhite, false};
     return Led{kOff, false};
 }
+
+// One track's mixer mute pad: dim red when unmuted, bright red when muted.
+inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false}; }
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
 // green for the selected pad, white keys white, black keys purple, scale pads
@@ -103,23 +105,23 @@ inline Led key_led(u32 state) {
 }
 
 // One pad of the Scene mode grid (and of the Pattern view scene picker): green
-// for the current scene, purple for a used or saved scene, dim white for an
-// available scene.
+// for the used current scene, purple for another used scene, off for an unused
+// scene.
 inline Led scene_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedSceneCurrent) return Led{kGreen, false};
     if (state & opxy::pattern_notes::kLedSceneUsed) return Led{kPurple, false};
-    return Led{kDimWhite, false};
+    return Led{kOff, false};
 }
 
 // Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
 // column selects tracks: 89 (top) is track 1 and 19 (bottom) is track 8. In
 // Pattern view the track column's top four buttons show the active pattern's
 // length bars 1 to 4 (the active bar pulses light blue), the fifth and sixth
-// are the FX I and FX II send buttons (light blue while held for a fader),
-// the seventh is mute red (held, the grid columns become track volume faders
-// with a red mute pad on the bottom row) and the bottom is the purple scene
-// save button.
+// are the FX I (green) and FX II (light blue) send buttons, the seventh is the
+// amber mixer button (held, the grid columns become track volume faders with
+// dim/bright red mute pads on the bottom row) and the bottom is the purple
+// scene save button.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, scene = 96, keys = 97, user = 98;
@@ -127,17 +129,33 @@ const u8 track_top = 89, track_step = 10, tracks = 8;
 const u8 send1 = 49, send2 = 39, mute = 29, save_scene = 19;
 }
 
-inline Led pattern_column_led(u32 index, u32 bars, u32 active_bar, u32 send_mode) {
+inline Led track_column_led(u32 index, u32 mode, u32 track, u32 bars, u32 active_bar) {
+    if (mode == opxy::pattern_notes::kModeKeys)
+        return Led{index == track ? kGreen : kDimWhite, false};
+    if (mode != opxy::pattern_notes::kModePatterns) return Led{kOff, false};
     if (index < 4) {
         if (index >= bars) return Led{kOff, false};
         if (active_bar == index + 1) return Led{kLightBlue, true};
         return Led{kWhite, false};
     }
-    if (index == 4) return Led{send_mode == opxy::pattern_notes::kSendModeFx1 ? kLightBlue : kDimWhite, false};
-    if (index == 5) return Led{send_mode == opxy::pattern_notes::kSendModeFx2 ? kLightBlue : kDimWhite, false};
-    if (index == 6) return Led{kRed, false};
-    if (index == 7) return Led{kPurple, false};
-    return Led{kOff, false};
+    if (index == 4) return Led{kGreen, false};
+    if (index == 5) return Led{kLightBlue, false};
+    if (index == 6) return Led{kAmber, false};
+    return index == 7 ? Led{kPurple, false} : Led{kOff, false};
+}
+
+inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank) {
+    const auto patterns = opxy::pattern_notes::kModePatterns;
+    if (number == cc::session) return mode == patterns ? kGreen : kDimWhite;
+    if (number == cc::scene) return mode == opxy::pattern_notes::kModeScenes ? kPurple : kDimWhite;
+    if (number == cc::keys) return mode == opxy::pattern_notes::kModeKeys ? kGreen : kDimWhite;
+    if (number == cc::user) return mode == opxy::pattern_notes::kModeSettings ? kGreen : kDimWhite;
+    if (mode != patterns) return kOff;
+    if (number == cc::up) return page ? kDimWhite : kGreen;
+    if (number == cc::down) return page ? kGreen : kDimWhite;
+    if (number == cc::left) return bank ? kDimWhite : kGreen;
+    if (number == cc::right) return bank ? kGreen : kDimWhite;
+    return kOff;
 }
 
 // USB-MIDI event packets: 4 bytes each, packet header first. The header holds
