@@ -88,7 +88,7 @@ In Pattern view the right column is the track column:
 | 5 | Green | Hold for the Send 1 (FX I) fader |
 | 6 | Light blue | Hold for the Send 2 (FX II) fader |
 | 7 | Amber | Hold for the mixer: track volume faders with mute pads on the bottom row. A tap does not change a mute |
-| 8 (bottom) | Purple | Tap to save the current scene to the lowest free scene (confirm/cancel); hold to open the scene screen and save to any scene pad |
+| 8 (bottom) | Purple | Pattern select: hold and tap a pattern to select it without launching; a press closes a latched fader page |
 
 The top four buttons always show the active pattern's loop length, with no
 pad held: bars 1 to the pattern's length are white, and the bar playing now
@@ -118,42 +118,64 @@ is red, including empty, missing and create pads (the queued or playing one
 pulses red). A pattern change keeps the track muted; only the mute pad changes
 the mute.
 
-Hold the fifth button (Send 1, FX I, green) or sixth button (Send 2, FX II,
-light blue) to turn every track column into an 8-step temporary send fader. The
-bottom pad is off and the top pad is 100%. Press a pad in a track column to set
-that track's send level. The level stays while the send button is held, across
-bar boundaries. Release the send button to return every track to its previous
-send level. Changing mode, turning Launch XY off or loading another project
-also ends the fader.
+Tap the fifth button (Send 1, FX I, green), sixth button (Send 2, FX II,
+light blue) or seventh button (mixer, amber) to latch its fader page on every
+track column. Tap the same button again, tap another send/mixer button or press
+the purple pattern select button to close or switch the page. Send faders use
+the bottom pad for off and the top pad for 100%. Values sent on a latched page
+are saved and persist after it closes. The mixer page makes each track column
+a volume fader (top maximum, third row 0 dB, seventh row -60 dB) with dim/bright
+red mute pads on the bottom row.
 
-The purple bottom button saves the current scene snapshot (each track's
-pattern and mute state) in two ways:
+Hold one of those three buttons for 0.5 s to show one temporary fader for the
+active track: directly right of its track column, or directly left for tracks 8
+and 16. Change it while held; releasing the button restores the previous value.
+The mixer's bottom row toggles that track's mute.
 
-- **Tap** it: the two bottom-row pads to its left become green **confirm**
-  (column 7) and red **cancel** (column 8). Press green confirm to save the
-  snapshot to the lowest free scene in 1 to 64 (used scenes and the current
-  scene are skipped). Press red cancel to close the pads and do nothing.
-- **Hold** it (about 0.5 seconds): the pads open the scene screen. Press any
-  scene pad to save the current snapshot to that scene. Release the purple
-  button to close the scene screen.
+Hold the purple bottom button (CC 19) and tap a pattern to select it without
+launching it. The active pattern's bars stay visible as before.
 
 There is no delete pattern button or function.
 
 ## Scene mode
 
 The Scene button (the Drums button between Session and Keys) is purple when
-active. In Scene mode all 64 pads are scenes 1 to 64: press a pad to select
-that scene on the XY. The used current scene is green, other used or saved
-scenes are purple, and unused scenes are dark. A scene stays dark until
-something is saved to it. The right column and arrows are dark.
+active and is also the save modifier. In Scene mode all 64 pads are scenes 1 to
+64: press a pad to select that scene on the XY. Hold the Scene button and tap
+an empty scene pad to save the active scene there; hold Scene and tap Session
+to save it to the next empty scene slot. The used current scene is green, other
+used or saved scenes are purple, and unused scenes are dark. A scene stays dark
+until something is saved to it. The right column and arrows are dark.
 
 By default scene order is descending: scene 1 is the top-left pad, scenes run
 left to right across the row, and scene 64 is the bottom-right pad. A User
 setting switches to ascending: scene 1 is the bottom-left pad, scenes run left
 to right, and scene 64 is the top-right pad.
 
-## Keys mode
+## Performance page
 
+Hold Session for about 0.5 seconds to open Performance mode. Tap Session or any
+other mode button to leave it. The Session button is amber while it is open.
+
+The bottom three rows hold the 24 punch-in effects on the punch-in FX track:
+
+- Bottom-left 4x3 square: the 12 drum (percussion) effects.
+- Bottom-right 4x3 square: the 12 instrument (melodic) effects.
+
+Each square runs left to right, top row first. Hold a pad to run its effect and
+release it to stop; several held pads combine. Amber pads pulse while held.
+
+The three rows above the punch-in effects are the 24 chromatic keys for the
+tape track (track 14), MIDI 53 to 76. The bottom-left pad is the lowest note;
+pads rise left to right and row by row upward. They are purple, pulse while
+held, and turn white while sounding.
+
+The top two rows set the FX I and FX II sends of tracks 1 to 8. Each column is
+one track, from track 1 on the left to track 8 on the right. The lower row sets
+both sends to 30% (green); the top row sets both sends to 75% (light blue).
+The new levels stay saved after the press.
+
+## Keys mode
 The grid is isomorphic. The bottom-left pad is the root; pads move to the right
 from there. Each row above starts 4 scale degrees above the row below it, so
 pitch classes repeat across the grid.
@@ -192,9 +214,9 @@ The right column selects the track in Keys mode: the top button (CC 89) is
 track 1, and each button below is the next track down to track 8 (CC 19). The
 selected track button is green; the others are dim white. In Pattern view the
 right column shows the active pattern's length, the green and light blue send
-buttons, the amber mixer button and the purple scene save button, and the Left
-and Right arrows select the track bank instead. In Scene mode the right column
-is dark.
+buttons, the amber mixer button and the purple pattern select button, and the
+Left and Right arrows select the track bank instead. In Scene mode the right
+column is dark.
 
 Press a pad to play its mapped note on the selected track; release to release
 it. If several held pads map to the same note, it plays until the last of them

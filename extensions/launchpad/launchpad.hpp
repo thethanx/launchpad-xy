@@ -94,8 +94,14 @@ inline Led key_led(u32 state) {
         return Led{(state & 2u) ? kGreen : kPurple, false};
     if (state & opxy::pattern_notes::kLedWhiteKey)
         return Led{(state & 2u) ? kGreen : kWhite, false};
+    if (state & opxy::pattern_notes::kLedPerformanceTape)
+        return Led{(state & 256u) ? kWhite : kPurple, (state & 4u) != 0};
+    if (state & opxy::pattern_notes::kLedPerformanceSendLow)
+        return Led{kGreen, false};
+    if (state & opxy::pattern_notes::kLedPerformanceSendHigh)
+        return Led{kLightBlue, false};
     if (state & 64u) return Led{(state & 128u) ? kPurple : kDimPurple, false};
-    if (state & 16u) return Led{kAmber, (state & 4u) != 0};
+    if (state & 16u) return Led{(state & 256u) ? kWhite : kAmber, (state & 4u) != 0};
     if (state & 32u) return Led{kRed, false};
     if (state & 8u) return Led{(state & 256u) ? kWhite : kLightBlue, false};
     if (state & 256u) return Led{kRed, false};
@@ -104,9 +110,8 @@ inline Led key_led(u32 state) {
     return Led{kWhite, false};
 }
 
-// One pad of the Scene mode grid (and of the Pattern view scene picker): green
-// for the used current scene, purple for another used scene, off for an unused
-// scene.
+// One pad of the Scene mode grid: green for the used current scene, purple for
+// another used scene, off for an unused scene.
 inline Led scene_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedSceneCurrent) return Led{kGreen, false};
@@ -114,19 +119,25 @@ inline Led scene_led(u32 state) {
     return Led{kOff, false};
 }
 
+// The grid column of the single temporary fader while a send or mixer button
+// is held: right of the active track's column, or left for tracks 8 and 16.
+inline u32 fader_hold_column(u32 track) {
+    if (track >= 16) return 0xffffffffu;
+    const u32 column = track % 8u;
+    return column == 7u ? 6u : column + 1u;
+}
+
 // Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
 // column selects tracks: 89 (top) is track 1 and 19 (bottom) is track 8. In
 // Pattern view the track column's top four buttons show the active pattern's
 // length bars 1 to 4 (the active bar pulses light blue), the fifth and sixth
 // are the FX I (green) and FX II (light blue) send buttons, the seventh is the
-// amber mixer button (held, the grid columns become track volume faders with
-// dim/bright red mute pads on the bottom row) and the bottom is the purple
-// scene save button.
+// amber mixer button, and the bottom is the purple pattern select button.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, scene = 96, keys = 97, user = 98;
 const u8 track_top = 89, track_step = 10, tracks = 8;
-const u8 send1 = 49, send2 = 39, mute = 29, save_scene = 19;
+const u8 send1 = 49, send2 = 39, mute = 29, select = 19;
 }
 
 inline Led track_column_led(u32 index, u32 mode, u32 track, u32 bars, u32 active_bar) {
@@ -146,7 +157,9 @@ inline Led track_column_led(u32 index, u32 mode, u32 track, u32 bars, u32 active
 
 inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank) {
     const auto patterns = opxy::pattern_notes::kModePatterns;
-    if (number == cc::session) return mode == patterns ? kGreen : kDimWhite;
+    if (number == cc::session)
+        return mode == patterns ? kGreen
+             : mode == opxy::pattern_notes::kModePerformance ? kAmber : kDimWhite;
     if (number == cc::scene) return mode == opxy::pattern_notes::kModeScenes ? kPurple : kDimWhite;
     if (number == cc::keys) return mode == opxy::pattern_notes::kModeKeys ? kGreen : kDimWhite;
     if (number == cc::user) return mode == opxy::pattern_notes::kModeSettings ? kGreen : kDimWhite;

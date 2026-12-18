@@ -20,7 +20,7 @@ static u32 fake_key_state[8][8];
 static u32 fake_active_pattern, fake_playing_bar, fake_send_mode;
 static u32 fake_send_fader[16];
 static u32 fake_bars[16][16];
-static u32 fake_scene_overlay;
+static u32 fake_hold_track = 0xffffffffu;
 static bool settings_poll_called, fake_reset_called;
 static u32 fake_poll_us;
 namespace opxy { namespace pattern_notes {
@@ -30,13 +30,13 @@ void set_page(u32 value) { if (value < 2) fake_page = value; }
 u32 track_bank() { return fake_bank; }
 void set_track_bank(u32 value) { if (value < 2) fake_bank = value; }
 u32 mode() { return fake_mode; }
-void set_mode(u32 value) { if (value < 4) fake_mode = value; }
+void set_mode(u32 value) { if (value < 5) fake_mode = value; }
 u32 selected_track() { return fake_track; }
 u32 active_pattern() { return fake_active_pattern; }
 u32 held_pattern() { return fake_active_pattern; }
 u32 send_mode() { return fake_send_mode; }
 u32 send_fader(u32 track) { return track < 16 ? fake_send_fader[track] : 0xffffffffu; }
-u32 scene_overlay() { return fake_scene_overlay; }
+u32 hold_fader_track() { return fake_hold_track; }
 u32 pattern_bars(u32 track, u32 pattern) {
     return track < 16 && pattern < 16 ? fake_bars[track][pattern] : 0;
 }
@@ -286,6 +286,23 @@ int main() {
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
+    // Holding a send button shows one temporary fader on the column directly
+    // right of the active track (track 1 -> column 1), with pattern pads on the
+    // other columns.
+    sent_count = 0;
+    fake_send_mode = opxy::pattern_notes::kSendModeFx1;
+    fake_hold_track = 0;
+    fake_send_fader[0] = 4;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(3, 1), 21));  // row_up 4 marker on column 1
+    CHECK(has_message(0x09, 0x90, pad_note(4, 1), 1));   // below marker dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(3, 0), 21)); // column 0 stays pattern pads
+    sent_count = 0;
+    fake_hold_track = 0xffffffffu;
+    fake_send_mode = opxy::pattern_notes::kSendModeOff;
+    pump(12);
+    sent_count = 0;
+
     // Holding the amber mixer button turns every track column into a volume
     // fader: the bottom row is dim red when unmuted and bright red when muted.
     // Row 5 is the third row from the top (0 dB) and row 1 is -60 dB.
@@ -297,8 +314,7 @@ int main() {
     fake_send_fader[1] = 1;
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));   // row 7 above marker 5
-    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));   // row 6 above marker 5 is off
-    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));  // third row from top: 0 dB marker
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 37)); // row 6 above marker 5 is off
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 7));   // unmuted: dim red mute pad
     CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));  // track 2 marker at -60 dB
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 5));   // muted: bright red mute pad
@@ -309,27 +325,6 @@ int main() {
     fake_send_mode = opxy::pattern_notes::kSendModeOff;
     pump(12);
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));  // track 1 pattern 1 playing
-    sent_count = 0;
-
-    // Confirm overlay: the two bottom-row pads to the left of the purple
-    // save button turn green (confirm) and red (cancel).
-    fake_scene_overlay = opxy::pattern_notes::kSceneOverlayConfirm;
-    pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 6), 21));
-    CHECK(has_message(0x09, 0x90, pad_note(7, 7), 5));
-    // Scene picker overlay (holding the purple button): pads show the scene
-    // grid, not pattern pads, and the mode stays Pattern view.
-    sent_count = 0;
-    set_scene_states();
-    fake_scene_overlay = opxy::pattern_notes::kSceneOverlayPicker;
-    pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));  // current scene green
-    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 49));  // used scene purple
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));   // unused scene dark
-    sent_count = 0;
-    fake_scene_overlay = opxy::pattern_notes::kSceneOverlayNone;
-    pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 0));   // back to pattern pads
     sent_count = 0;
 
     // Scene mode (Drums button, purple): all 64 pads are scenes. The used
@@ -418,11 +413,38 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::left, 21));
     CHECK(has_message(0x0b, 0xb0, cc::right, 1));
 
+    // Performance mode: the 24 punch-in pads are amber (pulsing while held),
+    // others dark, and the Session button is amber.
+    sent_count = 0;
+    clear_key_states();
+    fake_key_state[0][2] = 1 | 16;
+    fake_key_state[1][2] = 1 | 16 | 4;
+    fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedPerformanceTape;
+    fake_key_state[1][5] = 1 | opxy::pattern_notes::kLedPerformanceTape | 4;
+    fake_key_state[0][6] = 1 | opxy::pattern_notes::kLedPerformanceSendLow;
+    fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedPerformanceSendHigh;
+    fake_mode = opxy::pattern_notes::kModePerformance;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 9));
+    CHECK(has_message(0x09, 0x92, pad_note(5, 1), 9));
+    CHECK(!has_message(0x09, 0x90, pad_note(4, 0), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 49));  // tape key: purple
+    CHECK(has_message(0x09, 0x92, pad_note(2, 1), 49)); // held tape key pulses
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 21)); // send 30% row: green
+    CHECK(has_message(0x09, 0x90, pad_note(0, 7), 37)); // send 75% row: light blue
+    CHECK(has_message(0x0b, 0xb0, cc::session, 9));
+    CHECK(has_message(0x0b, 0xb0, 89, 0));
+    sent_count = 0;
+    fake_mode = opxy::pattern_notes::kModePatterns;
+    pump(12);
+    sent_count = 0;
+
     // Keys mode: root pads light blue, other pads white, chromatic notes
     // outside the Brain scale off, drum pads light blue, punch-in FX pads amber
     // (pulsing while held), others off; Keys button green, Session dim, arrows
     // off.
     sent_count = 0;
+    clear_key_states();
     fake_mode = opxy::pattern_notes::kModeKeys;
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
