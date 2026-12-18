@@ -17,9 +17,12 @@ using namespace opxy::extensions::launchpad;
 static u32 fake_page, fake_bank, fake_mode, fake_track;
 static bool fake_enabled = true;
 static u32 fake_key_state[8][8];
-static u32 fake_held_pattern, fake_playing_bar;
+static u32 fake_active_pattern, fake_playing_bar, fake_send_mode;
+static u32 fake_send_fader[16];
 static u32 fake_bars[16][16];
+static u32 fake_scene_overlay;
 static bool settings_poll_called;
+static u32 fake_poll_us;
 namespace opxy { namespace pattern_notes {
 u32 enabled() { return fake_enabled ? 1u : 0u; }
 u32 page() { return fake_page; }
@@ -27,9 +30,13 @@ void set_page(u32 value) { if (value < 2) fake_page = value; }
 u32 track_bank() { return fake_bank; }
 void set_track_bank(u32 value) { if (value < 2) fake_bank = value; }
 u32 mode() { return fake_mode; }
-void set_mode(u32 value) { if (value < 3) fake_mode = value; }
+void set_mode(u32 value) { if (value < 4) fake_mode = value; }
 u32 selected_track() { return fake_track; }
-u32 held_pattern() { return fake_held_pattern; }
+u32 active_pattern() { return fake_active_pattern; }
+u32 held_pattern() { return fake_active_pattern; }
+u32 send_mode() { return fake_send_mode; }
+u32 send_fader(u32 track) { return track < 16 ? fake_send_fader[track] : 0xffffffffu; }
+u32 scene_overlay() { return fake_scene_overlay; }
 u32 pattern_bars(u32 track, u32 pattern) {
     return track < 16 && pattern < 16 ? fake_bars[track][pattern] : 0;
 }
@@ -40,7 +47,7 @@ void key_states(u32* states) {
         for (u32 column = 0; column < 8; ++column)
             states[row_up * 8 + column] = fake_key_state[column][row_up];
 }
-void settings_poll() { settings_poll_called = true; }
+void settings_poll(u32 now_us) { settings_poll_called = true; fake_poll_us = now_us; }
 }}
 
 namespace {
@@ -50,6 +57,7 @@ u32 sent_count;
 u32 out_transfers, in_transfers, interfaces;
 u8 mode_bytes[24];
 bool got_mode;
+u32 fake_time_us;
 
 const usb::Driver* registered;
 bool add_driver(const usb::Driver& d) { registered = &d; return true; }
@@ -90,7 +98,8 @@ bool has_message(u8 a, u8 b, u8 c, u8 d) {
     return false;
 }
 void tick() {
-    const Motion sample = {0, 0, 0, 0, false};
+    fake_time_us += 1000;
+    const Motion sample = {0, 0, 0, fake_time_us, false};
     const InputMonitor monitor = {false, false, false};
     const MotionActions actions = {nullptr, nullptr};
     motion_hooks.motion(sample, monitor, actions);
@@ -167,27 +176,29 @@ int main() {
     // Buttons: Session green; Keys dim; Up green and Down dim for page 0;
     // Left green and Right dim for tracks 1 to 8.
     CHECK(has_message(0x0b, 0xb0, cc::session, 21));
+    CHECK(has_message(0x0b, 0xb0, cc::scene, 1));
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));
     CHECK(has_message(0x0b, 0xb0, cc::up, 21));
     CHECK(has_message(0x0b, 0xb0, cc::down, 1));
     CHECK(has_message(0x0b, 0xb0, cc::left, 21));
     CHECK(has_message(0x0b, 0xb0, cc::right, 1));
     CHECK(has_message(0x0b, 0xb0, cc::user, 1));
-    // In Pattern view the top four right-column buttons are off without a held
-    // pattern pad; mute is amber (sixth), delete is red (bottom), others dark.
+    // In Pattern view the top four track-column buttons show the active
+    // pattern's length (off when there is no active pattern); send 1 and send 2
+    // are dim white, mute is red (seventh), scene save is purple (bottom).
     CHECK(has_message(0x0b, 0xb0, 89, 0));
     CHECK(has_message(0x0b, 0xb0, 79, 0));
     CHECK(has_message(0x0b, 0xb0, 69, 0));
     CHECK(has_message(0x0b, 0xb0, 59, 0));
-    CHECK(has_message(0x0b, 0xb0, 39, 9));
-    CHECK(has_message(0x0b, 0xb0, 19, 5));
-    CHECK(has_message(0x0b, 0xb0, 49, 0));
-    CHECK(has_message(0x0b, 0xb0, 29, 0));
+    CHECK(has_message(0x0b, 0xb0, 49, 1));
+    CHECK(has_message(0x0b, 0xb0, 39, 1));
+    CHECK(has_message(0x0b, 0xb0, 29, 5));
+    CHECK(has_message(0x0b, 0xb0, 19, 49));
 
-    // Holding a pattern pad shows its length on the top four buttons: three
+    // The active pattern always shows its length without holding a pad: three
     // white bars, and bar 2 pulses light blue because it plays now.
     sent_count = 0;
-    fake_held_pattern = 1;  // track 1 pattern 1
+    fake_active_pattern = 1;  // track 1 pattern 1
     fake_bars[0][0] = 3;
     fake_playing_bar = 2;
     pump(12);
@@ -196,7 +207,7 @@ int main() {
     CHECK(!has_message(0x0b, 0xb0, 79, 3));
     CHECK(has_message(0x0b, 0xb0, 69, 3));
     CHECK(!has_message(0x0b, 0xb0, 59, 3));  // bar 4 stays dark
-    // A one-bar pattern shows only the top button, pulsing light blue on bar 1.
+    // A one-bar active pattern shows only the top button, pulsing on bar 1.
     sent_count = 0;
     fake_bars[0][0] = 1;
     fake_playing_bar = 1;
@@ -205,39 +216,141 @@ int main() {
     CHECK(!has_message(0x0b, 0xb0, 89, 3));
     CHECK(has_message(0x0b, 0xb0, 79, 0));
     CHECK(has_message(0x0b, 0xb0, 69, 0));
-    // Releasing the pattern pad turns the remaining length button off again.
+    // Moving the active pattern to another track/pattern updates the bars.
     sent_count = 0;
-    fake_held_pattern = 0;
+    fake_active_pattern = 18;  // track 2 pattern 2 (index 1)
+    fake_bars[1][1] = 3;
+    fake_playing_bar = 2;
     pump(12);
-    CHECK(has_message(0x0b, 0xb0, 89, 0));
-    CHECK(!has_message(0x0b, 0xb2, 89, 3));
-    CHECK(!has_message(0x0b, 0xb0, 79, 3));
-    CHECK(!has_message(0x0b, 0xb0, 69, 3));
+    CHECK(has_message(0x0b, 0xb0, 89, 3));
+    CHECK(has_message(0x0b, 0xb2, 79, 37));
+    CHECK(has_message(0x0b, 0xb0, 69, 3));
 
-    // A muted track turns all its existing pattern pads amber; the current
-    // playing pattern pulses amber. Empty patterns show amber too, while the
-    // create pad stays dim white elsewhere.
+    // A muted track turns its whole grid column red, including empty,
+    // missing and create pads; the current playing pattern pulses red.
     sent_count = 0;
     c.grid.muted[0] = 1;
+    c.grid.muted[1] = 1;
     hooks.context(c);
     pump(12);
-    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 9));
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 9));
-    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 9));
-    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 9));
-    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 9));
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 5));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 5));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 5));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 5));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 5));
     CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 5));  // create pad red
+    CHECK(has_message(0x09, 0x90, pad_note(3, 1), 5));  // missing pad red
+    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 5));  // empty pad red
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 9)); // not amber
     // Unmuting returns the current pad to pulsing blue, note patterns to solid
-    // blue and empty patterns to dark.
+    // blue and empty patterns to dark; the create pad is dim white again.
     sent_count = 0;
     c.grid.muted[0] = 0;
+    c.grid.muted[1] = 0;
     hooks.context(c);
     pump(12);
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));
-    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 1));
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 5));
+
+    // Holding a send button turns every track column into an 8-step fader:
+    // pads below the level are dim white, the current level is light blue, and
+    // above it is off. The held send button is light blue.
+    sent_count = 0;
+    fake_send_mode = opxy::pattern_notes::kSendModeFx1;
+    fake_send_fader[0] = 4;
+    fake_send_fader[1] = 0;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));   // row 7 above marker 4
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 0));   // row 5 above marker 4
+    CHECK(has_message(0x09, 0x90, pad_note(3, 0), 37));  // row 4 marker
+    CHECK(has_message(0x09, 0x90, pad_note(4, 0), 1));   // row 3 below marker
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 1));   // row 0 below marker
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 37));  // track 2 at 0: bottom marker
+    CHECK(has_message(0x0b, 0xb0, 49, 37));              // send 1 held light blue
+    // Send 2 lights its own button, marks the top row at full level, and
+    // returns send 1 to dim white.
+    sent_count = 0;
+    fake_send_mode = opxy::pattern_notes::kSendModeFx2;
+    fake_send_fader[0] = 7;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
+    CHECK(has_message(0x0b, 0xb0, 39, 37));
+    // Holding mute turns every track column into a volume fader: pads below
+    // the level are dim white, the current level is light blue, above it is
+    // off, and the bottom row is the red mute pad. Row 5 is the third row from
+    // the top (0 dB) and row 1 is the seventh from the top (-60 dB).
+    sent_count = 0;
+    fake_send_mode = opxy::pattern_notes::kSendModeVolume;
+    fake_send_fader[0] = 5;
+    fake_send_fader[1] = 1;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));   // row 7 above marker 5
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));   // row 6 above marker 5 is off
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));  // third row from top: 0 dB marker
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 5));   // bottom row: red mute pad
+    CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));  // track 2 marker at -60 dB
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 5));   // track 2 bottom row red
+    CHECK(has_message(0x0b, 0xb0, 39, 1));              // send 2 returns to dim white
+    // Releasing mute returns to the pattern pads.
+    sent_count = 0;
+    fake_send_mode = opxy::pattern_notes::kSendModeOff;
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));  // track 1 pattern 1 playing
+    sent_count = 0;
+
+    // Confirm overlay: the two bottom-row pads to the left of the purple
+    // save button turn green (confirm) and red (cancel).
+    fake_scene_overlay = opxy::pattern_notes::kSceneOverlayConfirm;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 6), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 7), 5));
+    // Scene picker overlay (holding the purple button): pads show the scene
+    // grid, not pattern pads, and the mode stays Pattern view.
+    sent_count = 0;
+    fake_scene_overlay = opxy::pattern_notes::kSceneOverlayPicker;
+    for (u32 c = 0; c < 8; ++c)
+        for (u32 r = 0; r < 8; ++r) fake_key_state[c][r] = 0;
+    fake_key_state[0][0] = 1 | opxy::pattern_notes::kLedSceneCurrent;
+    fake_key_state[1][0] = 1 | opxy::pattern_notes::kLedSceneUsed;
+    fake_key_state[2][0] = 1;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));  // current scene green
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 49));  // used scene purple
+    CHECK(has_message(0x09, 0x90, pad_note(7, 2), 1));   // free scene dim white
+    sent_count = 0;
+    fake_scene_overlay = opxy::pattern_notes::kSceneOverlayNone;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 0));   // back to pattern pads
+    sent_count = 0;
+
+    // Scene mode (Drums button, purple): all 64 pads are scenes. The current
+    // scene is green, used scenes purple, free scenes dim white; the track
+    // column is dark.
+    for (u32 c = 0; c < 8; ++c)
+        for (u32 r = 0; r < 8; ++r) fake_key_state[c][r] = 0;
+    fake_key_state[0][0] = 1 | opxy::pattern_notes::kLedSceneCurrent;
+    fake_key_state[1][0] = 1 | opxy::pattern_notes::kLedSceneUsed;
+    fake_key_state[2][0] = 1;
+    sent_count = 0;
+    fake_mode = opxy::pattern_notes::kModeScenes;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 49));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 2), 1));
+    CHECK(has_message(0x0b, 0xb0, cc::scene, 49));       // purple scene button
+    CHECK(has_message(0x0b, 0xb0, cc::session, 1));
+    CHECK(has_message(0x0b, 0xb0, 89, 0));              // track column dark
+    CHECK(has_message(0x0b, 0xb0, 19, 0));
+    sent_count = 0;
+    fake_mode = opxy::pattern_notes::kModePatterns;
+    pump(12);
+    sent_count = 0;
 
     // A queued pattern keeps its notes colour and pulses; while playing the
     // current pattern also pulses its colour.
@@ -260,7 +373,7 @@ int main() {
     // changes and popups.
     settings_poll_called = false;
     pump(1);
-    CHECK(settings_poll_called);
+    CHECK(settings_poll_called && fake_poll_us != 0);
 
     // The extension never reads input: stock's MIDI path owns it.
     pump(16);
@@ -400,6 +513,7 @@ int main() {
     fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedScale;         // scale major
     fake_key_state[0][2] = 1 | 2 | opxy::pattern_notes::kLedQuant;     // quantization selected
     fake_key_state[0][0] = 1 | 2 | opxy::pattern_notes::kLedEnable;    // enable on
+    fake_key_state[1][0] = 1 | opxy::pattern_notes::kLedSceneOrder;    // scenes descending
     sent_count = 0;
     fake_mode = opxy::pattern_notes::kModeSettings;
     pump(12);
@@ -409,10 +523,15 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 9));    // Brain amber
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));   // scale light blue
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // selected quantization
-    CHECK(has_message(0x0b, 0xb0, cc::user, 21));         // User green
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 49));   // scene order descending purple
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim
     CHECK(has_message(0x0b, 0xb0, 69, 0));                // track LEDs blank
     CHECK(has_message(0x0b, 0xb0, 89, 0));
+    // Ascending scene order: the scene order pad turns light blue.
+    sent_count = 0;
+    fake_key_state[1][0] = 1 | 2 | opxy::pattern_notes::kLedSceneOrder;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 37));
     // Launch XY off keeps the User settings panel visible so enable is reachable.
     sent_count = 0;
     fake_enabled = false;

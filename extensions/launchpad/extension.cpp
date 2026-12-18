@@ -6,11 +6,12 @@
 // Launchpad session mode for the OP-XY: the XY hosts the pad and lights it in
 // Programmer mode. A pad press arrives at the XY as a MIDI note; the
 // pattern_notes build capability turns each grid note into a pattern launch,
-// create, delete, mute or length change in Pattern view, and maps it to a note
-// on the selected track in Keys mode. Session (CC 95) selects Pattern view,
-// Keys (CC 97) selects Keys mode, and User (CC 98) selects the pad settings
-// mode (root, scale, quantization and enable); the top arrows switch pattern
-// pages and track banks in Pattern view. This extension only sends LED changes
+// create, mute, volume change, length change or scene save in Pattern view, and maps it to a note
+// on the selected track in Keys mode. Session (CC 95) selects Pattern view, the
+// Drums/Scene button (CC 96) selects Scene mode, Keys (CC 97) selects Keys mode,
+// and User (CC 98) selects the pad settings mode (root, scale, quantization,
+// scene order and enable); the top arrows switch pattern pages and track banks
+// in Pattern view or octaves in Keys mode. This extension only sends LED changes
 // and reads the page, bank, mode, pad state and grid state for the LEDs.
 
 namespace opxy { namespace extensions { namespace launchpad {
@@ -84,17 +85,46 @@ void send_leds() {
     const u32 bank = opxy::pattern_notes::track_bank() < 2 ? opxy::pattern_notes::track_bank() : 0;
     const bool patterns = mode == opxy::pattern_notes::kModePatterns;
     const bool keys = mode == opxy::pattern_notes::kModeKeys;
+    const bool scenes = mode == opxy::pattern_notes::kModeScenes;
     const bool settings = mode == opxy::pattern_notes::kModeSettings;
+    const u32 overlay = patterns ? opxy::pattern_notes::scene_overlay()
+                                 : opxy::pattern_notes::kSceneOverlayNone;
+    const bool picker = overlay == opxy::pattern_notes::kSceneOverlayPicker;
+    const bool confirm = overlay == opxy::pattern_notes::kSceneOverlayConfirm;
+    const u32 send_mode = patterns ? opxy::pattern_notes::send_mode()
+                                   : opxy::pattern_notes::kSendModeOff;
+    u32 fader_levels[8] = {};
+    if (send_mode) {
+        for (u32 column = 0; column < 8; ++column)
+            fader_levels[column] = opxy::pattern_notes::send_fader(bank * 8 + column);
+    }
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
     u32 key_states[kPads];
-    if (keys || settings) opxy::pattern_notes::key_states(key_states);
+    if (keys || settings || scenes || picker)
+        opxy::pattern_notes::key_states(key_states);
     for (u32 row = 0; row < 8 && messages < 16; ++row) {
         for (u32 column = 0; column < 8 && messages < 16; ++column) {
             const u32 index = row * 8 + column;
-            const Led led = (keys || settings)
-                ? key_led(key_states[(7 - row) * 8 + column])
-                : pad_led(view.grid, bank * 8 + column, page * 8 + row, playing);
+            Led led;
+            if (keys || settings) {
+                led = key_led(key_states[(7 - row) * 8 + column]);
+            } else if (scenes || picker) {
+                led = scene_led(key_states[(7 - row) * 8 + column]);
+            } else if (send_mode) {
+                if (send_mode == opxy::pattern_notes::kSendModeVolume && row == 7)
+                    led = Led{kRed, false};
+                else
+                    led = send_fader_led(7 - row, fader_levels[column]);
+            } else if (confirm && row == 7 &&
+                       column == opxy::pattern_notes::kSceneConfirmColumn) {
+                led = Led{kGreen, false};
+            } else if (confirm && row == 7 &&
+                       column == opxy::pattern_notes::kSceneCancelColumn) {
+                led = Led{kRed, false};
+            } else {
+                led = pad_led(view.grid, bank * 8 + column, page * 8 + row, playing);
+            }
             const u16 value = code(led);
             if (sent_pads[index] == value) continue;
             sent_pads[index] = value;
@@ -107,6 +137,7 @@ void send_leds() {
         const u8 number = static_cast<u8>(91 + i);
         u8 value = 0;
         if (number == cc::session) value = patterns ? kGreen : kDimWhite;
+        else if (number == cc::scene) value = scenes ? kPurple : kDimWhite;
         else if (number == cc::keys) value = keys ? kGreen : kDimWhite;
         else if (number == cc::user) value = settings ? kGreen : kDimWhite;
         else if (patterns && number == cc::up) value = page ? kDimWhite : kGreen;
@@ -119,23 +150,23 @@ void send_leds() {
         length += 4;
         ++messages;
     }
-    u32 held_bars = 0, active_bar = 0;
+    u32 active_bars = 0, active_bar = 0;
     if (patterns) {
-        const u32 held = opxy::pattern_notes::held_pattern();
-        if (held) {
-            const u32 held_pattern = held - 1u;
-            const u32 held_track = held_pattern / 16u;
-            const u32 held_index = held_pattern % 16u;
-            held_bars = opxy::pattern_notes::pattern_bars(held_track, held_index);
-            if (held_bars && view.playing && view.grid.current[held_track] == held_index)
-                active_bar = opxy::pattern_notes::pattern_playing_bar(held_track);
+        const u32 active = opxy::pattern_notes::active_pattern();
+        if (active) {
+            const u32 active_id = active - 1u;
+            const u32 active_track = active_id / 16u;
+            const u32 active_index = active_id % 16u;
+            active_bars = opxy::pattern_notes::pattern_bars(active_track, active_index);
+            if (active_bars && view.playing && view.grid.current[active_track] == active_index)
+                active_bar = opxy::pattern_notes::pattern_playing_bar(active_track);
         }
     }
     const u32 track = opxy::pattern_notes::selected_track();
     for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
         Led led = {kOff, false};
-        if (settings) led = Led{kOff, false};
-        else if (patterns) led = pattern_column_led(i, held_bars, active_bar);
+        if (settings || scenes) led = Led{kOff, false};
+        else if (patterns) led = pattern_column_led(i, active_bars, active_bar, send_mode);
         else if (i == track) led = Led{kGreen, false};
         else led = Led{kDimWhite, false};
         const u16 value = code(led);
@@ -174,8 +205,8 @@ void context(const Context& c) {
     have_view = true;
 }
 
-void motion(const Motion&, const InputMonitor&, const MotionActions&) {
-    opxy::pattern_notes::settings_poll();
+void motion(const Motion& sample, const InputMonitor&, const MotionActions&) {
+    opxy::pattern_notes::settings_poll(static_cast<u32>(sample.time));
     if (!attached) return;
     if (!ready) { init(); return; }
     if (!have_view) return;

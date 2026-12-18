@@ -4,12 +4,14 @@ Launch XY turns a Launchpad Mini MK3, plugged into the OP-XY's USB-C port, into 
 controller for the XY's patterns and notes. The XY hosts the pad directly. No
 computer is in the chain.
 
-The pad runs in Programmer mode, with brightness 40. Launch XY has three modes:
+The pad runs in Programmer mode, with brightness 40. Launch XY has four modes:
 
 - **Pattern view** (Session button): launch and create patterns.
+- **Scene mode** (the Drums button between Session and Keys, purple scene
+  button): all 64 pads become scenes 1 to 64; press a pad to select that scene.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
 - **User settings mode** (User button): set root note, scale, launch
-  quantization and Launch XY enable with the pads.
+  quantization, scene order and Launch XY enable with the pads.
 
 ## Pad and buttons
 
@@ -25,12 +27,14 @@ The top row buttons send control changes on channel 1:
 | Arrow left | 93 |
 | Arrow right | 94 |
 | Session | 95 |
-| Drums | 96 |
+| Scene (Drums) | 96 |
 | Keys | 97 |
 | User | 98 |
 
-Session selects Pattern view. Keys selects Keys mode. User selects User settings
-mode. The active mode button is green; the other two are dim white.
+Session selects Pattern view. The purple scene button (Drums) selects Scene
+mode; it is purple when active. Keys selects Keys mode. User selects User
+settings mode. The active Session, Keys and User buttons are green; the other
+mode buttons are dim white.
 
 ## Pattern view
 
@@ -50,9 +54,9 @@ Pad colours:
 | Light blue | The pattern on tracks 1 to 8 exists and has notes. |
 | Purple | The pattern on tracks 9 to 16 exists and has notes. |
 | Pulsing light blue or purple | The pattern is queued or playing now and keeps its colour. |
-| Amber | The pattern's track is muted. All existing patterns on a muted track are amber. |
-| Pulsing amber | The pattern is queued or playing on a muted track. |
-| Dim white | Press to create and launch the track's next pattern. |
+| Red | The track is muted: its whole grid column is red, including empty, missing and create pads. |
+| Pulsing red | The pattern is queued or playing on a muted track. |
+| Dim white | Press to create and launch the track's next pattern (when not muted). |
 
 The dim white create pad sits just below the track's last pattern. If the last
 pattern is on page 1, the create pad is on page 1; otherwise it is on page 2
@@ -69,35 +73,81 @@ Press a pad to launch that track's pattern. The XY screen does not change, the
 transport does not stop, and a pattern the track does not hold is ignored. The
 launch writes the current scene, so it saves with the project.
 
-Pressing a playing pad does not mute it. In Pattern view the right column has
-its own controls:
+The active pattern is the last pattern you triggered on the pad for this
+project, or the pattern currently playing on the XY's selected track. Pressing a
+playing pad does not mute it.
+
+In Pattern view the right column is the track column:
 
 | Button from top | Colour | Function in Pattern view |
 | --- | --- | --- |
-| 1 | Off | Bar 1 length; white when a pattern pad is held |
-| 2 | Off | Bar 2 length; white when a pattern pad is held |
-| 3 | Off | Bar 3 length; white when a pattern pad is held |
-| 4 | Off | Bar 4 length; white when a pattern pad is held |
-| 5 | Dark | None |
-| 6 | Amber | Hold to mute or unmute a pressed pattern's track |
-| 7 | Dark | None |
-| 8 (bottom) | Red | Hold to delete a pressed pattern |
+| 1 | White | Bar 1 of the active pattern; press to set 1 bar |
+| 2 | White | Bar 2 of the active pattern; press to set 2 bars |
+| 3 | White | Bar 3 of the active pattern; press to set 3 bars |
+| 4 | White | Bar 4 of the active pattern; press to set 4 bars |
+| 5 | Dim white | Hold for the Send 1 (FX I) fader; light blue while held |
+| 6 | Dim white | Hold for the Send 2 (FX II) fader; light blue while held |
+| 7 | Red | Tap to mute or unmute the active pattern's track; hold to turn the track columns into volume faders with a red mute pad on the bottom row |
+| 8 (bottom) | Purple | Tap to save the current scene to the lowest free scene (confirm/cancel); hold to open the scene screen and save to any scene pad |
 
-The top four buttons are off unless you hold a pattern pad. While you hold a
-pattern pad, they show that pattern's loop length: bars 1 to the pattern's
-length are white, and the bar playing now pulses light blue. If the pattern is one
-bar long, only the top button is lit and it pulses while the pattern plays.
-If the pattern is four bars long, the bar playing now pulses and the other bars
-stay white.
+The top four buttons always show the active pattern's loop length, with no
+pad held: bars 1 to the pattern's length are white, and the bar playing now
+pulses light blue. If there is no active pattern, they are dark. If the pattern
+is one bar long, only the top button is lit and it pulses while the pattern
+plays. If it is four bars long, the bar playing now pulses and the other bars
+stay white. Press a bar button to set the active pattern's length; holding a
+pattern pad and pressing a bar button, or holding a bar button and pressing a
+pattern pad, still sets that pattern's length.
 
-To set a pattern's length, hold a pattern pad and press a bar button (or hold
-a bar button and press a pattern pad). To mute or unmute a track in the current
-scene, hold the amber button and press a pattern pad. Mutes apply to the whole
-track: while a track is muted, all its existing pattern pads are amber (the
-queued or playing one pulses amber). A pattern change keeps the track muted;
-only the amber mute control changes the mute. To delete a pattern, hold the red
-bottom button and press the pattern pad. The last pattern on a track cannot be
-deleted. Deleting a pattern shifts later patterns down and updates the scenes.
+Tap the red mute button to mute or unmute the active pattern's track in the
+current scene. While the red button is held, every track column becomes a
+volume fader for the eight tracks in the current bank. In each column:
+
+- The top row is maximum volume.
+- The third row from the top is 0 dB.
+- The seventh row from the top is -60 dB.
+- The very bottom row is red and toggles that track's mute.
+
+The second row is +3 dB; the fourth, fifth and sixth rows are -15, -30 and
+-45 dB. Press a fader pad to set that track's volume. The rows below the level
+are dim white and the current level is light blue. Press the red bottom pad
+column to mute or unmute that track. Release the mute button to return to the
+pattern pads; the volumes stay set. Mutes apply to the whole track: while a
+track is muted, its whole grid column is red, including empty, missing and
+create pads (the queued or playing one pulses red). A pattern change keeps the
+track muted; only the mute control changes the mute.
+
+Hold the fifth button (Send 1, FX I) or sixth button (Send 2, FX II) to turn
+every track column into an 8-step temporary send fader. The bottom pad is off
+and the top pad is 100%. Press a pad in a track column to set that track's send
+level. Release the send button to return every track to its previous send
+level. Changing mode, turning Launch XY off or loading another project also
+ends the fader.
+
+The purple bottom button saves the current scene snapshot (each track's
+pattern and mute state) in two ways:
+
+- **Tap** it: the two bottom-row pads to its left become green **confirm**
+  (column 7) and red **cancel** (column 8). Press green confirm to save the
+  snapshot to the lowest free scene in 1 to 64 (used scenes and the current
+  scene are skipped). Press red cancel to close the pads and do nothing.
+- **Hold** it (about 0.5 seconds): the pads open the scene screen. Press any
+  scene pad to save the current snapshot to that scene. Release the purple
+  button to close the scene screen.
+
+There is no delete pattern button or function.
+
+## Scene mode
+
+The Scene button (the Drums button between Session and Keys) is purple when
+active. In Scene mode all 64 pads are scenes 1 to 64: press a pad to select
+that scene on the XY. The current scene is green, used or saved scenes are
+purple, and free scenes are dim white. The right column and arrows are dark.
+
+By default scene order is descending: scene 1 is the top-left pad, scenes run
+left to right across the row, and scene 64 is the bottom-right pad. A User
+setting switches to ascending: scene 1 is the bottom-left pad, scenes run left
+to right, and scene 64 is the top-right pad.
 
 ## Keys mode
 
@@ -138,8 +188,9 @@ Pad colours:
 The right column selects the track in Keys mode: the top button (CC 89) is
 track 1, and each button below is the next track down to track 8 (CC 19). The
 selected track button is green; the others are dim white. In Pattern view the
-right column sets length, mute and delete, and the Left and Right arrows select
-the track bank instead.
+right column shows the active pattern's length, send buttons, red mute and the
+purple scene save button, and the Left and Right arrows select the track bank
+instead. In Scene mode the right column is dark.
 
 Press a pad to play its mapped note on the selected track; release to release
 it. If several held pads map to the same note, it plays until the last of them
@@ -195,24 +246,27 @@ the top:
 | 3 | `chromatic` first, then `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor`, `locrian` in columns 1 to 8 |
 | 4 | Dark |
 | 6 | Launch quantization `off`, `1/32`, `1/16`, `1/8`, `1/4`, `1/2`, `1 bar`, `pattern` in columns 1 to 8 |
-| 8 (bottom) | Launch XY enable toggle at column 1; other pads dark |
+| 8 (bottom) | Launch XY enable toggle at column 1; scene order toggle at column 2; other pads dark |
 
 Press a white or black key to set the root note and turn Brain off. Press a
 scale pad to set the scale and turn Brain off. Press `Brain` to turn Brain on;
 it replaces both root and scale with the Brain's current root and scale. Press a
 quantization pad to set the launch timing. Press the bottom-left pad to turn
-Launch XY on or off.
+Launch XY on or off. Press the pad next to it to toggle scene order between
+`scenes descending` and `scenes ascending`.
 
 Colours: the selected root key, scale pad and quantization pad are green; the
 `Brain` pad is green when Brain is on. While Brain is on, the root and scale
 pads are not selected. White keys are white, black keys purple, scale pads
-light blue, quantization pads dim white, `Brain` amber, and the enable pad green
-when on or red when off. All other pads are dark.
+light blue, quantization pads dim white, `Brain` amber, the enable pad green
+when on or red when off, and the scene order pad purple for descending or light
+blue for ascending. All other pads are dark.
 
 Each selection shows a centered popup on the XY screen for about 2 seconds, such as
-`root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`
-or `launch XY: off`. Quick presses apply in order; leaving settings mode clears
-queued actions. The enable pad toggles Launch XY after settings load.
+`root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`,
+`scenes: descending`, `scenes: ascending` or `launch XY: off`. Quick presses
+apply in order; leaving settings mode clears queued actions. The enable pad
+toggles Launch XY after settings load.
 
 Launch quantization choices are `off`, `1/32` (default), `1/16`, `1/8`, `1/4`,
 `1/2`, `1 bar` and `pattern`. `off` starts every launch at once, even while
@@ -242,8 +296,9 @@ uses the manual root and scale. If the Brain is not available, Brain falls back
 to root C and chromatic scale.
 
 Settings are saved in `user/launchpad.cfg` on the XY and load when the project
-loads. Version 2 files migrate old Brain root/scale values to the Brain setting.
-Version 1 files are read and migrated to launch quantization `1/32`.
+loads. Version 3 files load with scene order descending; version 2 files migrate
+old Brain root/scale values to the Brain setting. Version 1 files are read and
+migrated to launch quantization `1/32`.
 
 ## Limits
 
@@ -263,13 +318,16 @@ Version 1 files are read and migrated to launch quantization `1/32`.
 
 The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
 
-- `pattern_cc` queues launch, create, delete and length requests from the MIDI
-  task, applies launch quantization, pastes one 33-byte scene record on the
+- `pattern_cc` queues launch, create and length requests from the MIDI task,
+  applies launch quantization, pastes one 33-byte scene record on the
   controller path, keeps the track mute across pattern changes, and persists
-  the Launch XY settings.
+  the Launch XY settings including scene order.
 - `pattern_notes` decodes the Launchpad notes and top controls. In Pattern view
-  it silences pad notes, creates, deletes, mutes or sets pattern length, and
-  switches pages and track banks (tracks 1 to 8 or 9 to 16). In Keys mode it
+  it silences pad notes, creates, mutes, sets track volume with the held-mute
+  faders, sets pattern length, saves scenes, holds the temporary send faders
+  and switches pages and track banks (tracks
+  1 to 8 or 9 to 16). In Scene mode it selects scenes and saves snapshots. In
+  Keys mode it
   maps pad notes and releases to MIDI notes for stock's live note path on the
   selected track, shifts that track's octave with the arrows, detects drum
   tracks for the 6x4 drum pad box, 6x2 punch-in FX group and right-column

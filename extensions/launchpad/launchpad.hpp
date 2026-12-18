@@ -32,22 +32,39 @@ struct Led { u8 value; bool pulse; };
 
 // The pad for one track's pattern: dark when the track does not hold it or
 // when it is empty; dim white just below the last pattern when the track can
-// hold one more, to create and launch it; amber for every existing pattern on
-// a muted track (the current or queued one pulses); purple when it has notes
-// on tracks 9 to 16, light blue on tracks 1 to 8; pulsing in that colour while
-// the pattern is queued or playing.
+// hold one more, to create and launch it; purple when it has notes on tracks
+// 9 to 16, light blue on tracks 1 to 8; pulsing in that colour while the
+// pattern is queued or playing. On a muted track the whole column is red
+// (including empty, missing and create pads), pulsing on the queued or playing
+// pad.
 inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     if (track >= 16 || pattern >= 16) return Led{kOff, false};
+    const bool current = grid.current[track] == pattern;
+    const bool muted = grid.muted[track] != 0;
+    if (muted) {
+        if (grid.queued[track] == pattern + 1) return Led{kRed, true};
+        if (playing && current) return Led{kRed, true};
+        return Led{kRed, false};
+    }
     const u32 count = grid.counts[track];
     if (pattern == count && count > 0 && count < 16) return Led{kDimWhite, false};
     if (pattern >= count) return Led{kOff, false};
-    const bool current = grid.current[track] == pattern;
-    const bool muted = grid.muted[track] != 0;
-    if (!muted && !grid.notes[track][pattern]) return Led{kOff, false};
-    const u8 colour = muted ? kAmber : (track >= 8 ? kPurple : kLightBlue);
+    if (!grid.notes[track][pattern]) return Led{kOff, false};
+    const u8 colour = track >= 8 ? kPurple : kLightBlue;
     if (grid.queued[track] == pattern + 1) return Led{colour, true};
     if (playing && current) return Led{colour, true};
     return Led{colour, false};
+}
+
+// One pad of a temporary send or volume fader: the lit range is dim white, and
+// the current level is light blue. marker and level are fader rows 0 (bottom)
+// to 7 (top); marker 0xffffffff means the fader is unavailable. Volume faders
+// use rows 1 to 7 and draw row 0 separately as the red mute pad.
+inline Led send_fader_led(u32 level, u32 marker) {
+    if (marker > 7) return Led{kOff, false};
+    if (level == marker) return Led{kLightBlue, false};
+    if (level < marker) return Led{kDimWhite, false};
+    return Led{kOff, false};
 }
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
@@ -63,6 +80,8 @@ inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedEnable)
         return Led{(state & 2u) ? kGreen : kRed, false};
+    if (state & opxy::pattern_notes::kLedSceneOrder)
+        return Led{(state & 2u) ? kLightBlue : kPurple, false};
     if (state & opxy::pattern_notes::kLedBrain)
         return Led{(state & 2u) ? kGreen : kAmber, false};
     if (state & opxy::pattern_notes::kLedQuant)
@@ -83,25 +102,41 @@ inline Led key_led(u32 state) {
     return Led{kWhite, false};
 }
 
-// Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
-// column selects tracks: 89 (top) is track 1 and 19 (bottom) is track 8. In
-// Pattern view the top four show a held pattern's length bars 1 to 4 (off
-// without a held pattern; the active bar pulses light blue), the sixth is mute
-// amber and the bottom is delete red.
-namespace cc {
-const u8 up = 91, down = 92, left = 93, right = 94;
-const u8 session = 95, drums = 96, keys = 97, user = 98;
-const u8 track_top = 89, track_step = 10, tracks = 8;
+// One pad of the Scene mode grid (and of the Pattern view scene picker): green
+// for the current scene, purple for a used or saved scene, dim white for an
+// available scene.
+inline Led scene_led(u32 state) {
+    if (!(state & 1u)) return Led{kOff, false};
+    if (state & opxy::pattern_notes::kLedSceneCurrent) return Led{kGreen, false};
+    if (state & opxy::pattern_notes::kLedSceneUsed) return Led{kPurple, false};
+    return Led{kDimWhite, false};
 }
 
-inline Led pattern_column_led(u32 index, u32 held_bars, u32 active_bar) {
+// Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
+// column selects tracks: 89 (top) is track 1 and 19 (bottom) is track 8. In
+// Pattern view the track column's top four buttons show the active pattern's
+// length bars 1 to 4 (the active bar pulses light blue), the fifth and sixth
+// are the FX I and FX II send buttons (light blue while held for a fader),
+// the seventh is mute red (held, the grid columns become track volume faders
+// with a red mute pad on the bottom row) and the bottom is the purple scene
+// save button.
+namespace cc {
+const u8 up = 91, down = 92, left = 93, right = 94;
+const u8 session = 95, scene = 96, keys = 97, user = 98;
+const u8 track_top = 89, track_step = 10, tracks = 8;
+const u8 send1 = 49, send2 = 39, mute = 29, save_scene = 19;
+}
+
+inline Led pattern_column_led(u32 index, u32 bars, u32 active_bar, u32 send_mode) {
     if (index < 4) {
-        if (index >= held_bars) return Led{kOff, false};
+        if (index >= bars) return Led{kOff, false};
         if (active_bar == index + 1) return Led{kLightBlue, true};
         return Led{kWhite, false};
     }
-    if (index == 5) return Led{kAmber, false};
-    if (index == 7) return Led{kRed, false};
+    if (index == 4) return Led{send_mode == opxy::pattern_notes::kSendModeFx1 ? kLightBlue : kDimWhite, false};
+    if (index == 5) return Led{send_mode == opxy::pattern_notes::kSendModeFx2 ? kLightBlue : kDimWhite, false};
+    if (index == 6) return Led{kRed, false};
+    if (index == 7) return Led{kPurple, false};
     return Led{kOff, false};
 }
 

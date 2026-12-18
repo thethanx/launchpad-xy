@@ -1,8 +1,8 @@
 {
   "id": "launchpad",
   "name": "Launchpad session",
-  "description": "Launchpad Mini MK3: pattern launch, create, delete, mute and length; Keys plays notes; User sets root, scale, quantization and enable.",
-  "note": "Session: Pattern view. Keys: note grid. User: pad settings. Arrows: pages or octaves.",
+  "description": "Launchpad Mini MK3: pattern launch, create, mute, volume and length; 64-scene mode; Keys note grid; User settings.",
+  "note": "Pattern: launch, create, mute, volume, length. Scene: 64 scenes. Keys: notes. User: settings.",
   "claims": [],
   "actions": [],
   "capabilities": [
