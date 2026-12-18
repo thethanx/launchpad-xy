@@ -135,10 +135,10 @@ int main() {
     // Pattern view.
     fake_page = 1;
     fake_bank = 1;
-    fake_mode = 1;
+    fake_mode = opxy::pattern_notes::kModeKeys;
     // Two updates open the interface and send Programmer mode and brightness.
     pump();
-    CHECK(fake_page == 0 && fake_bank == 0 && fake_mode == 0);
+    CHECK(fake_page == 0 && fake_bank == 0 && fake_mode == opxy::pattern_notes::kModePatterns);
     CHECK(interfaces == 1 && got_mode);
     CHECK(mode_bytes[0] == 0x04 && mode_bytes[1] == 0xf0 && mode_bytes[5] == 0x29);
     CHECK(mode_bytes[12] == 0x04 && mode_bytes[20] == 0x07 && mode_bytes[22] == 0x28 &&
@@ -263,7 +263,7 @@ int main() {
     // punch-in FX pads amber (pulsing while held), others off; Keys button
     // green, Session dim, arrows off.
     sent_count = 0;
-    fake_mode = 1;
+    fake_mode = opxy::pattern_notes::kModeKeys;
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
