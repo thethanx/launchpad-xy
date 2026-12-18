@@ -50,7 +50,8 @@ Pad colours:
 | Light blue | The pattern on tracks 1 to 8 exists and has notes. |
 | Purple | The pattern on tracks 9 to 16 exists and has notes. |
 | Pulsing light blue or purple | The pattern is queued or playing now and keeps its colour. |
-| Red | The pattern is current and its track is muted. |
+| Amber | The pattern's track is muted. All existing patterns on a muted track are amber. |
+| Pulsing amber | The pattern is queued or playing on a muted track. |
 | Dim white | Press to create and launch the track's next pattern. |
 
 The dim white create pad sits just below the track's last pattern. If the last
@@ -73,23 +74,30 @@ its own controls:
 
 | Button from top | Colour | Function in Pattern view |
 | --- | --- | --- |
-| 1 | White | Bar 1 pattern length |
-| 2 | White | Bar 2 pattern length |
-| 3 | White | Bar 3 pattern length |
-| 4 | White | Bar 4 pattern length |
+| 1 | Off | Bar 1 length; white when a pattern pad is held |
+| 2 | Off | Bar 2 length; white when a pattern pad is held |
+| 3 | Off | Bar 3 length; white when a pattern pad is held |
+| 4 | Off | Bar 4 length; white when a pattern pad is held |
 | 5 | Dark | None |
 | 6 | Amber | Hold to mute or unmute a pressed pattern's track |
 | 7 | Dark | None |
 | 8 (bottom) | Red | Hold to delete a pressed pattern |
 
-To set a pattern's length, hold a pattern pad and press a white bar button (or
-hold a bar button and press a pattern pad). To mute or unmute a track's current
-pattern in the current scene, hold the amber button and press a pattern pad;
-the muted current pattern is red. To delete a pattern, hold the red bottom
-button and press the pattern pad. The last pattern on a track cannot be deleted.
-Deleting a pattern shifts later patterns down and updates the scenes. A launch
-of another pattern on a muted track keeps the track muted; selecting a new
-pattern on a muted track unmutes it.
+The top four buttons are off unless you hold a pattern pad. While you hold a
+pattern pad, they show that pattern's loop length: bars 1 to the pattern's
+length are white, and the bar playing now pulses white. If the pattern is one
+bar long, only the top button is lit and it pulses while the pattern plays.
+If the pattern is four bars long, the bar playing now pulses and the other bars
+stay white.
+
+To set a pattern's length, hold a pattern pad and press a bar button (or hold
+a bar button and press a pattern pad). To mute or unmute a track in the current
+scene, hold the amber button and press a pattern pad. Mutes apply to the whole
+track: while a track is muted, all its existing pattern pads are amber (the
+queued or playing one pulses amber). A pattern change keeps the track muted;
+only the amber mute control changes the mute. To delete a pattern, hold the red
+bottom button and press the pattern pad. The last pattern on a track cannot be
+deleted. Deleting a pattern shifts later patterns down and updates the scenes.
 
 ## Keys mode
 
@@ -99,7 +107,9 @@ pitch classes repeat across the grid.
 
 With scale set to `chromatic`, each pad is one semitone above its left
 neighbour. For root C the bottom row is C, C#, D, D#, E, F, F#, G, and the row
-above starts on F.
+above starts on F. The root pad is light blue. Notes in the XY Brain's current
+scale are bright white and other notes are dim white. If the Brain scale is not
+available, the other notes stay white.
 
 With scale set to `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor` or
 `locrian`, pads move by scale degrees: one pad right is the next scale degree,
@@ -107,15 +117,18 @@ and one row up is 3 scale degrees, so each row starts on the 4th scale degree
 above the root. For root C, the row above starts on F. The root is the
 bottom-left pad, and scale notes wrap into higher octaves across the grid.
 
-Up and Down arrows transpose Keys mode by one octave per press (12 semitones).
-Notes that fall outside MIDI 0 to 127 turn dark.
+Each track keeps its own Keys octave. Up and Down arrows transpose the selected
+track by one octave per press (12 semitones). Track 3 starts one octave down;
+tracks 1, 2 and 4 to 8 start at the normal octave. Notes that fall outside MIDI
+0 to 127 turn dark.
 
 Pad colours:
 
 | Colour | Meaning |
 | --- | --- |
-| Green | Root pitch class |
+| Light blue | Root pitch class |
 | White | Another note in the grid, or a drum pad while its note plays |
+| Dim white | With scale `chromatic`: a note outside the XY Brain's current scale |
 | Red | Note actively playing on the selected track |
 | Light blue | Drum pad on a drum track (6x4 box, bottom left) |
 | Amber | Punch-in FX pad on a drum track (6x2 group, top left) |
@@ -212,8 +225,9 @@ Root note choices are `C` to `B`. Scale choices are `chromatic`, `major`,
 separate setting that replaces both root and scale. Default: root `C`, scale
 `chromatic`, Brain off.
 
-Turning Launch XY off releases held notes, resets page, bank and octave, and
-keeps the settings panel lit so the enable pad can turn it on again. Other
+Turning Launch XY off releases held notes, resets page, bank and the per-track
+Keys octaves (track 3 starts one octave down again), and keeps the settings
+panel lit so the enable pad can turn it on again. Other
 modes blank the Launchpad LEDs while Launch XY is off, except the User button
 stays dim white so settings can be opened again. The right-column track LEDs
 are dark in settings mode. On a drum track the
@@ -251,13 +265,15 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
 
 - `pattern_cc` queues launch, create, delete and length requests from the MIDI
   task, applies launch quantization, pastes one 33-byte scene record on the
-  controller path, clears the track mute, and persists the Launch XY settings.
+  controller path, keeps the track mute across pattern changes, and persists
+  the Launch XY settings.
 - `pattern_notes` decodes the Launchpad notes and top controls. In Pattern view
   it silences pad notes, creates, deletes, mutes or sets pattern length, and
   switches pages and track banks (tracks 1 to 8 or 9 to 16). In Keys mode it
   maps pad notes and releases to MIDI notes for stock's live note path on the
-  selected track, shifts octaves with the arrows, detects drum tracks for the
-  6x4 drum pad box, 6x2 punch-in FX group and right-column volume slider, writes
+  selected track, shifts that track's octave with the arrows, detects drum
+  tracks for the 6x4 drum pad box, 6x2 punch-in FX group and right-column
+  volume slider, writes
   and publishes the drum key's level byte for the slider, keeps drum sample
   notes chromatic past stock's Brain map, and reads the Brain's root and scale.
   In

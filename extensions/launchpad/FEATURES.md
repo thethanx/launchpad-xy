@@ -37,13 +37,15 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   - Light blue: the pattern has notes on tracks 1 to 8.
   - Purple: the pattern has notes on tracks 9 to 16.
   - Pulsing light blue or purple: the pattern is queued or playing.
-  - Red: the pattern is current and its track is muted.
+  - Amber: the track is muted. All existing pattern pads in the track are amber; a queued or playing one pulses amber.
   - Dim white: create and launch the next pattern.
+- A pattern change keeps its track muted. Only the mute control changes the mute.
 - The active page and bank arrows are green. Inactive arrows are dim white.
 - In Pattern view the right-column buttons have their own functions:
-  - Top four, white: pattern length bars 1 to 4, top button is bar 1. Hold a
-    pattern pad and press a bar button, or hold a bar button and press a
-    pattern pad.
+  - Top four, off unless a pattern pad is held: while held they show that
+    pattern's length bars 1 to 4, top button is bar 1. The bar playing now
+    pulses white. Hold a pattern pad and press a bar button, or hold a bar
+    button and press a pattern pad.
   - Sixth, amber: hold it and press a pattern pad to mute or unmute that track
     in the current scene.
   - Bottom, red: hold it and press a pattern pad to delete that pattern. The
@@ -58,8 +60,9 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   scale degrees up).
 - Chromatic scale moves one semitone per pad. Major and minor scales move one
   scale degree per pad.
-- Up and Down arrows transpose Keys mode by one octave per press (12 semitones),
-  inside MIDI 0 to 127 and octave limits -4 to +6.
+- Each track keeps its own Keys octave. Up and Down arrows transpose the selected
+  track by one octave per press (12 semitones), inside MIDI 0 to 127 and octave
+  limits -4 to +6. Track 3 starts one octave down; other tracks start at 0.
 - Root note selects C to B. Scale selects `chromatic` or the seven Brain mode
   names `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor` and `locrian`.
 - `Brain` is one setting that replaces both root and scale. When it is on, both
@@ -74,8 +77,10 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   notes still held by the Launchpad.
 - Notes outside MIDI 0 to 127 stay dark.
 - Pad colours:
-  - Green: root pitch class.
+  - Light blue: root pitch class.
   - White: another note in the grid.
+  - Dim white: with scale `chromatic`: a note outside the XY Brain's current
+    scale.
   - Red: that note is actively playing on the selected track. This includes
     sequenced notes from the XY and live notes.
   - Light blue: drum pad on a drum track.
@@ -143,8 +148,9 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8` or
   `launch XY: off`. Quick presses apply in order; leaving settings mode clears
   queued actions. The enable pad toggles Launch XY after settings load.
-- Turning Launch XY off releases held notes, resets page, bank and octave, and
-  keeps the User settings panel lit so the enable pad can turn it back on.
+- Turning Launch XY off releases held notes, resets page, bank and the per-track
+  Keys octaves (track 3 starts one octave down again), and keeps the User
+  settings panel lit so the enable pad can turn it back on.
   Other modes blank Launchpad LEDs while Launch XY is off, except the User
   button stays dim white so settings can be opened again.
 - The right-column track LEDs are dark in User settings mode.
@@ -157,15 +163,17 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 
 - `pattern_cc` (SDK capability): queues launch and create requests from the MIDI
   task, applies launch quantization, pastes one 33-byte scene record on the
-  controller path, clears the track mute, and saves/loads Launch XY settings.
+  controller path, keeps the track mute across pattern changes, and
+  saves/loads Launch XY settings.
 - `pattern_notes` (SDK capability): decodes Launchpad notes and top controls,
   maps Pattern view, Keys mode and User settings mode, handles drum and
   punch-in pads, volume slider, active note feedback, Brain notes, scale masks
   and stock popup feedback. It adds five authenticated hook sites on stock OS
   1.2.1.
 - `pattern_notes` public API: page/bank/mode/selected track getters and setters,
-  `key_state` and `key_states` for Keys and User settings LEDs, `settings_poll`,
-  and Brain note help for drum tracks.
+  `key_state` and `key_states` for Keys and User settings LEDs, `held_pattern`,
+  `pattern_bars` and `pattern_playing_bar` for Pattern view length LEDs,
+  `settings_poll`, and Brain note help for drum tracks.
 - `launchpad` extension: USB host driver, Programmer mode handshake, LEDs and
   button lights, and per-frame state reads. It reads all 64 Keys or User
   settings states in one call per frame.

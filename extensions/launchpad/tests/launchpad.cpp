@@ -17,6 +17,8 @@ using namespace opxy::extensions::launchpad;
 static u32 fake_page, fake_bank, fake_mode, fake_track;
 static bool fake_enabled = true;
 static u32 fake_key_state[8][8];
+static u32 fake_held_pattern, fake_playing_bar;
+static u32 fake_bars[16][16];
 static bool settings_poll_called;
 namespace opxy { namespace pattern_notes {
 u32 enabled() { return fake_enabled ? 1u : 0u; }
@@ -27,6 +29,11 @@ void set_track_bank(u32 value) { if (value < 2) fake_bank = value; }
 u32 mode() { return fake_mode; }
 void set_mode(u32 value) { if (value < 3) fake_mode = value; }
 u32 selected_track() { return fake_track; }
+u32 held_pattern() { return fake_held_pattern; }
+u32 pattern_bars(u32 track, u32 pattern) {
+    return track < 16 && pattern < 16 ? fake_bars[track][pattern] : 0;
+}
+u32 pattern_playing_bar(u32 track) { (void)track; return fake_playing_bar; }
 u32 key_state(u32 column, u32 row_up) { return fake_key_state[column][row_up]; }
 void key_states(u32* states) {
     for (u32 row_up = 0; row_up < 8; ++row_up)
@@ -166,34 +173,71 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::left, 21));
     CHECK(has_message(0x0b, 0xb0, cc::right, 1));
     CHECK(has_message(0x0b, 0xb0, cc::user, 1));
-    // In Pattern view the right column shows length bars 1 to 4 white (top
-    // four), mute amber (sixth), delete red (bottom), and the others dark.
-    CHECK(has_message(0x0b, 0xb0, 89, 3));
-    CHECK(has_message(0x0b, 0xb0, 79, 3));
-    CHECK(has_message(0x0b, 0xb0, 69, 3));
-    CHECK(has_message(0x0b, 0xb0, 59, 3));
+    // In Pattern view the top four right-column buttons are off without a held
+    // pattern pad; mute is amber (sixth), delete is red (bottom), others dark.
+    CHECK(has_message(0x0b, 0xb0, 89, 0));
+    CHECK(has_message(0x0b, 0xb0, 79, 0));
+    CHECK(has_message(0x0b, 0xb0, 69, 0));
+    CHECK(has_message(0x0b, 0xb0, 59, 0));
     CHECK(has_message(0x0b, 0xb0, 39, 9));
     CHECK(has_message(0x0b, 0xb0, 19, 5));
     CHECK(has_message(0x0b, 0xb0, 49, 0));
     CHECK(has_message(0x0b, 0xb0, 29, 0));
 
-    // A muted track's current pad is red; its other patterns keep their
-    // light-blue or dark colours.
+    // Holding a pattern pad shows its length on the top four buttons: three
+    // white bars, and bar 2 pulses because it plays now.
+    sent_count = 0;
+    fake_held_pattern = 1;  // track 1 pattern 1
+    fake_bars[0][0] = 3;
+    fake_playing_bar = 2;
+    pump(12);
+    CHECK(has_message(0x0b, 0xb0, 89, 3));
+    CHECK(has_message(0x0b, 0xb2, 79, 3));
+    CHECK(!has_message(0x0b, 0xb0, 79, 3));
+    CHECK(has_message(0x0b, 0xb0, 69, 3));
+    CHECK(!has_message(0x0b, 0xb0, 59, 3));  // bar 4 stays dark
+    // A one-bar pattern shows only the top button, pulsing on bar 1.
+    sent_count = 0;
+    fake_bars[0][0] = 1;
+    fake_playing_bar = 1;
+    pump(12);
+    CHECK(has_message(0x0b, 0xb2, 89, 3));
+    CHECK(!has_message(0x0b, 0xb0, 89, 3));
+    CHECK(has_message(0x0b, 0xb0, 79, 0));
+    CHECK(has_message(0x0b, 0xb0, 69, 0));
+    // Releasing the pattern pad turns the remaining length button off again.
+    sent_count = 0;
+    fake_held_pattern = 0;
+    pump(12);
+    CHECK(has_message(0x0b, 0xb0, 89, 0));
+    CHECK(!has_message(0x0b, 0xb2, 89, 3));
+    CHECK(!has_message(0x0b, 0xb0, 79, 3));
+    CHECK(!has_message(0x0b, 0xb0, 69, 3));
+
+    // A muted track turns all its existing pattern pads amber; the current
+    // playing pattern pulses amber. Empty patterns show amber too, while the
+    // create pad stays dim white elsewhere.
     sent_count = 0;
     c.grid.muted[0] = 1;
     hooks.context(c);
-    pump(8);
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 5));
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
-    CHECK(sent_count == 1);  // unchanged pads and buttons are not resent
-    // Unmuting a playing track returns its current pad to pulsing blue.
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 9));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 9));
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 37));
+    // Unmuting returns the current pad to pulsing blue, note patterns to solid
+    // blue and empty patterns to dark.
     sent_count = 0;
     c.grid.muted[0] = 0;
     hooks.context(c);
-    pump(8);
+    pump(12);
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 37));
-    CHECK(sent_count == 1);
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 9));
 
     // A queued pattern keeps its notes colour and pulses; while playing the
     // current pattern also pulses its colour.
@@ -262,14 +306,16 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::left, 21));
     CHECK(has_message(0x0b, 0xb0, cc::right, 1));
 
-    // Keys mode: root pads green, other pads white, drum pads light blue,
-    // punch-in FX pads amber (pulsing while held), others off; Keys button
-    // green, Session dim, arrows off.
+    // Keys mode: root pads light blue, other pads white, chromatic notes
+    // outside the Brain scale dim white, drum pads light blue, punch-in FX pads
+    // amber (pulsing while held), others off; Keys button green, Session dim,
+    // arrows off.
     sent_count = 0;
     fake_mode = opxy::pattern_notes::kModeKeys;
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
+    fake_key_state[4][0] = 1 | opxy::pattern_notes::kLedOutOfScale;  // chromatic note outside Brain scale
     fake_key_state[0][2] = 3 | 256;  // active root note: red
     fake_key_state[1][2] = 1 | 256;  // active other note: red
     fake_key_state[1][1] = 9;  // drum pad: in range + drum
@@ -282,11 +328,14 @@ int main() {
     fake_key_state[7][7] = 65;  // volume slider pad: in range + slider
     fake_key_state[7][4] = 193;  // current volume position: in range + slider + marker
     pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));  // root is light blue
+    CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(7, 2), 3));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 4), 1));  // out-of-scale note is dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(7, 4), 3));
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 5));   // active root note is red
-    CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(5, 1), 5));   // active note is red
     CHECK(!has_message(0x09, 0x90, pad_note(5, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));
@@ -335,7 +384,7 @@ int main() {
     sent_count = 0;
     fake_enabled = true;
     pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));
     CHECK(has_message(0x0b, 0xb0, cc::keys, 21));
 
     // User settings mode: settings pads use the new role bits. Green for the

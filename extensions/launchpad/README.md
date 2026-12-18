@@ -37,18 +37,22 @@ Brain off.
   on a pattern the track does not hold does nothing.
 - Light blue is a pattern with notes on tracks 1 to 8; purple is a pattern
   with notes on tracks 9 to 16. A queued or playing pattern keeps its colour
-  and pulses. A muted current pattern is red.
+  and pulses. A muted track turns all its existing pattern pads amber; a
+  queued or playing one pulses amber.
 - Just below the last pattern a track holds, a dim white pad creates the next
   pattern (a copy of the last pattern with its notes cleared) and launches it.
 - Press a pad to launch that track's pattern. The XY screen does not change.
-  The launch writes the current scene, so it saves with the project.
+  The launch writes the current scene, so it saves with the project. A muted
+  track stays muted when its pattern changes.
 - In Pattern view the right column has its own controls. The top four buttons
-  are white and set a pattern to 1 to 4 bars (top is bar 1): hold a pattern
-  pad and press a bar button, or hold a bar button and press a pattern pad.
-  The sixth button is amber: hold it and press a pattern pad to mute or unmute
-  that track in the current scene. The bottom button is red: hold it and press
-  a pattern pad to delete that pattern (the last pattern cannot be deleted).
-  Pressing a playing pad no longer mutes it.
+  set a pattern to 1 to 4 bars (top is bar 1) and are off unless you hold a
+  pattern pad. While you hold a pattern pad they show its length: hold a
+  pattern pad and press a bar button, or hold a bar button and press a pattern
+  pad. If that pattern is playing, the bar playing now pulses white. The sixth
+  button is amber: hold it and press a pattern pad to mute or unmute that
+  track in the current scene. The bottom button is red: hold it and press a
+  pattern pad to delete that pattern (the last pattern cannot be deleted).
+  Pressing a playing pad does not mute it.
 
 ## Keys mode
 
@@ -57,7 +61,9 @@ Brain off.
 - With scale `major` or `minor`, pads move by scale degrees: one pad right is
   the next scale degree, and each row starts on the 4th scale degree above the
   root (3 scale degrees up), so root C starts the row above on F.
-- Up and Down arrows transpose Keys mode by one octave per press.
+- Each track keeps its own Keys octave. Up and Down arrows transpose the
+  selected track by one octave per press. Track 3 starts one octave down;
+  tracks 1, 2 and 4 to 8 start at the normal octave.
 - Root note: any pitch class `C` to `B`. Scale: `chromatic`, `major`, `minor`,
   or the seven Brain mode names. `Brain` is one setting that replaces both root
   and scale and follows the XY Brain track's current root and scale. Selecting
@@ -69,8 +75,11 @@ Brain off.
 - Press a pad to play its note on the selected track; release to release it.
   If several held pads map to the same note, it plays until the last of them is
   released. Duplicate press or release messages are ignored. Notes use the XY's
-  normal live MIDI note path and record when the track is armed. Root notes are green and other notes are white; any note actively
-  playing on the selected track, from the XY or from the pad, turns its pad red.
+  normal live MIDI note path and record when the track is armed. Root notes
+  are light blue and other notes are white. With scale `chromatic`, notes in
+  the XY Brain's current scale are bright white and other notes are dim white,
+  so you can see which notes are in the scale. Any note actively playing on the
+  selected track, from the XY or from the pad, turns its pad red.
 - On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
   left for the 24 drum sample notes (MIDI 53 to 76), and a 6x2 group of amber
   pads in the top left for the first 12 percussion punch-in FX. A drum pad

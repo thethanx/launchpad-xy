@@ -119,14 +119,30 @@ void send_leds() {
         length += 4;
         ++messages;
     }
+    u32 held_bars = 0, active_bar = 0;
+    if (patterns) {
+        const u32 held = opxy::pattern_notes::held_pattern();
+        if (held) {
+            const u32 held_pattern = held - 1u;
+            const u32 held_track = held_pattern / 16u;
+            const u32 held_index = held_pattern % 16u;
+            held_bars = opxy::pattern_notes::pattern_bars(held_track, held_index);
+            if (held_bars && view.playing && view.grid.current[held_track] == held_index)
+                active_bar = opxy::pattern_notes::pattern_playing_bar(held_track);
+        }
+    }
     const u32 track = opxy::pattern_notes::selected_track();
     for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
-        const u8 value = settings ? kOff
-            : patterns ? pattern_column_led(i)
-            : (i == track ? kGreen : kDimWhite);
+        Led led = {kOff, false};
+        if (settings) led = Led{kOff, false};
+        else if (patterns) led = pattern_column_led(i, held_bars, active_bar);
+        else if (i == track) led = Led{kGreen, false};
+        else led = Led{kDimWhite, false};
+        const u16 value = code(led);
         if (sent_tracks[i] == value) continue;
         sent_tracks[i] = value;
-        cc_led_packet(outgoing + length, static_cast<u8>(cc::track_top - i * cc::track_step), value);
+        cc_led_packet(outgoing + length, static_cast<u8>(cc::track_top - i * cc::track_step),
+                      led.value, led.pulse);
         length += 4;
         ++messages;
     }
