@@ -136,10 +136,13 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
   amber, and enable green when on or red when off.
 - Each selection shows a popup for about 2 seconds, for example `root note: C`,
   `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8` or
-  `launch XY: off`.
+  `launch XY: off`. Quick presses apply in order; leaving settings mode clears
+  queued actions. The enable pad toggles Launch XY after settings load.
 - Turning Launch XY off releases held notes, resets page, bank and octave, and
   keeps the User settings panel lit so the enable pad can turn it back on.
-  Other modes blank Launchpad LEDs while Launch XY is off.
+  Other modes blank Launchpad LEDs while Launch XY is off, except the User
+  button stays dim white so settings can be opened again.
+- The right-column track LEDs are dark in User settings mode.
 - Settings are saved in `user/launchpad.cfg` on the XY (`OXLP` version 2).
   Version 1 files are read and migrated to `1/32`.
 - The stock COM and System menus are not changed or hooked.

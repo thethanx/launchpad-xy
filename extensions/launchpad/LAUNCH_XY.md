@@ -180,7 +180,8 @@ dark.
 
 Each selection shows a popup on the XY screen for about 2 seconds, such as
 `root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`
-or `launch XY: off`.
+or `launch XY: off`. Quick presses apply in order; leaving settings mode clears
+queued actions. The enable pad toggles Launch XY after settings load.
 
 Launch quantization choices are `off`, `1/32` (default), `1/16`, `1/8`, `1/4`,
 `1/2`, `1 bar` and `pat end`. `off` starts every launch at once, even while
@@ -194,7 +195,9 @@ Default: root `C`, scale `chromatic`.
 
 Turning Launch XY off releases held notes, resets page, bank and octave, and
 keeps the settings panel lit so the enable pad can turn it on again. Other
-modes blank the Launchpad LEDs while Launch XY is off. On a drum track the
+modes blank the Launchpad LEDs while Launch XY is off, except the User button
+stays dim white so settings can be opened again. The right-column track LEDs
+are dark in settings mode. On a drum track the
 bottom-left 6x4 drum pads always play their chromatic notes 53 to 76. They are
 not tonal and are not locked to the scale or Brain.
 

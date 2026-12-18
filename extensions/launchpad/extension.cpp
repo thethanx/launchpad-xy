@@ -63,9 +63,11 @@ void send_leds() {
             ++messages;
         }
         for (u32 i = 0; i < 8 && messages < 16; ++i) {
-            if (sent_buttons[i] == 0) continue;
-            sent_buttons[i] = 0;
-            cc_led_packet(outgoing + length, static_cast<u8>(91 + i), kOff);
+            const u8 number = static_cast<u8>(91 + i);
+            const u8 value = number == cc::user ? kDimWhite : kOff;
+            if (sent_buttons[i] == value) continue;
+            sent_buttons[i] = value;
+            cc_led_packet(outgoing + length, number, value);
             length += 4;
             ++messages;
         }
@@ -119,7 +121,7 @@ void send_leds() {
     }
     const u32 track = opxy::pattern_notes::selected_track();
     for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
-        const u8 value = i == track ? kGreen : kDimWhite;
+        const u8 value = settings ? kOff : (i == track ? kGreen : kDimWhite);
         if (sent_tracks[i] == value) continue;
         sent_tracks[i] = value;
         cc_led_packet(outgoing + length, static_cast<u8>(cc::track_top - i * cc::track_step), value);

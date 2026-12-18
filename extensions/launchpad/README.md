@@ -17,8 +17,9 @@ white keys C to B, and the top row has black keys in 2 and 3 groups, with
 `chromatic`, row 6 selects launch quantization (`off` to `pat end`) and the
 bottom-left pad toggles Launch XY on or off. A selection shows a short popup
 such as `root note: C`, `scale: dorian`, `key/scale: brain` or
-`launch quantization: 1/8`. `brain` follows the XY Brain track's current root
-and scale.
+`launch quantization: 1/8`. Quick presses apply in order; leaving settings mode
+clears queued actions. The enable pad toggles Launch XY after settings load.
+`brain` follows the XY Brain track's current root and scale.
 
 ## Pattern view
 

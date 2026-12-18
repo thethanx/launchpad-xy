@@ -320,6 +320,7 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 0));
     CHECK(has_message(0x0b, 0xb0, cc::keys, 0));
     CHECK(has_message(0x0b, 0xb0, cc::session, 0));
+    CHECK(!has_message(0x0b, 0xb0, cc::user, 0));  // User stays visible
     CHECK(has_message(0x0b, 0xb0, 69, 0));
     CHECK(has_message(0x0b, 0xb0, 89, 0));
     sent_count = 0;
@@ -351,6 +352,8 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // selected quantization
     CHECK(has_message(0x0b, 0xb0, cc::user, 21));         // User green
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim
+    CHECK(has_message(0x0b, 0xb0, 69, 0));                // track LEDs blank
+    CHECK(has_message(0x0b, 0xb0, 89, 0));
     // Launch XY off keeps the User settings panel visible so enable is reachable.
     sent_count = 0;
     fake_enabled = false;
@@ -358,6 +361,15 @@ int main() {
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 5));    // enable red
     CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 0));   // panel stays lit
+    // Leaving settings while Launch XY is off blanks the panel but keeps User
+    // visible so settings can be opened again.
+    sent_count = 0;
+    fake_mode = 1;
+    pump(12);
+    CHECK(has_message(0x0b, 0xb0, cc::user, 1));          // User dim white
+    CHECK(has_message(0x0b, 0xb0, cc::keys, 0));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));
+    CHECK(!has_message(0x0b, 0xb0, 69, 21));
 
     // Unplug: no more transfers.
     registered->remove(fake_services, d, 0);
