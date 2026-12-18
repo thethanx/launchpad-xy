@@ -48,7 +48,7 @@ Brain off.
   set a pattern to 1 to 4 bars (top is bar 1) and are off unless you hold a
   pattern pad. While you hold a pattern pad they show its length: hold a
   pattern pad and press a bar button, or hold a bar button and press a pattern
-  pad. If that pattern is playing, the bar playing now pulses white. The sixth
+  pad. If that pattern is playing, the bar playing now pulses light blue. The sixth
   button is amber: hold it and press a pattern pad to mute or unmute that
   track in the current scene. The bottom button is red: hold it and press a
   pattern pad to delete that pattern (the last pattern cannot be deleted).
@@ -77,8 +77,8 @@ Brain off.
   released. Duplicate press or release messages are ignored. Notes use the XY's
   normal live MIDI note path and record when the track is armed. Root notes
   are light blue and other notes are white. With scale `chromatic`, notes in
-  the XY Brain's current scale are bright white and other notes are dim white,
-  so you can see which notes are in the scale. Any note actively playing on the
+  the XY Brain's current scale are bright white and other notes are off, so you
+  can see which notes are in the scale. Any note actively playing on the
   selected track, from the XY or from the pad, turns its pad red.
 - On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
   left for the 24 drum sample notes (MIDI 53 to 76), and a 6x2 group of amber

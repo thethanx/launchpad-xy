@@ -185,23 +185,23 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, 29, 0));
 
     // Holding a pattern pad shows its length on the top four buttons: three
-    // white bars, and bar 2 pulses because it plays now.
+    // white bars, and bar 2 pulses light blue because it plays now.
     sent_count = 0;
     fake_held_pattern = 1;  // track 1 pattern 1
     fake_bars[0][0] = 3;
     fake_playing_bar = 2;
     pump(12);
     CHECK(has_message(0x0b, 0xb0, 89, 3));
-    CHECK(has_message(0x0b, 0xb2, 79, 3));
+    CHECK(has_message(0x0b, 0xb2, 79, 37));
     CHECK(!has_message(0x0b, 0xb0, 79, 3));
     CHECK(has_message(0x0b, 0xb0, 69, 3));
     CHECK(!has_message(0x0b, 0xb0, 59, 3));  // bar 4 stays dark
-    // A one-bar pattern shows only the top button, pulsing on bar 1.
+    // A one-bar pattern shows only the top button, pulsing light blue on bar 1.
     sent_count = 0;
     fake_bars[0][0] = 1;
     fake_playing_bar = 1;
     pump(12);
-    CHECK(has_message(0x0b, 0xb2, 89, 3));
+    CHECK(has_message(0x0b, 0xb2, 89, 37));
     CHECK(!has_message(0x0b, 0xb0, 89, 3));
     CHECK(has_message(0x0b, 0xb0, 79, 0));
     CHECK(has_message(0x0b, 0xb0, 69, 0));
@@ -307,15 +307,15 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::right, 1));
 
     // Keys mode: root pads light blue, other pads white, chromatic notes
-    // outside the Brain scale dim white, drum pads light blue, punch-in FX pads
-    // amber (pulsing while held), others off; Keys button green, Session dim,
-    // arrows off.
+    // outside the Brain scale off, drum pads light blue, punch-in FX pads amber
+    // (pulsing while held), others off; Keys button green, Session dim, arrows
+    // off.
     sent_count = 0;
     fake_mode = opxy::pattern_notes::kModeKeys;
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
-    fake_key_state[4][0] = 1 | opxy::pattern_notes::kLedOutOfScale;  // chromatic note outside Brain scale
+    fake_key_state[0][7] = 1 | opxy::pattern_notes::kLedOutOfScale;  // chromatic note outside Brain scale
     fake_key_state[0][2] = 3 | 256;  // active root note: red
     fake_key_state[1][2] = 1 | 256;  // active other note: red
     fake_key_state[1][1] = 9;  // drum pad: in range + drum
@@ -332,8 +332,9 @@ int main() {
     CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(7, 2), 3));
-    CHECK(has_message(0x09, 0x90, pad_note(7, 4), 1));  // out-of-scale note is dim white
-    CHECK(!has_message(0x09, 0x90, pad_note(7, 4), 3));
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));  // out-of-scale note is off
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 1));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 3));
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 5));   // active root note is red
     CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(5, 1), 5));   // active note is red

@@ -55,8 +55,8 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
 // light blue, quantization pads dim white, Brain amber, and the enable pad
 // green when on or red when off. Keys mode: volume slider pads dim purple (the
 // current position bright purple), light blue on a root pitch class, white on
-// other notes, dim white on chromatic notes outside the stock Brain scale,
-// red while a note is actively playing, light blue on the 24 drum pads of a
+// other notes, off on chromatic notes outside the stock Brain scale, red while
+// a note is actively playing, light blue on the 24 drum pads of a
 // drum track (white while a drum note plays, red when muted), and amber
 // (pulsing while held) on the 6x2 punch-in FX pads of a drum track.
 inline Led key_led(u32 state) {
@@ -79,14 +79,14 @@ inline Led key_led(u32 state) {
     if (state & 8u) return Led{(state & 256u) ? kWhite : kLightBlue, false};
     if (state & 256u) return Led{kRed, false};
     if (state & 2u) return Led{kLightBlue, false};
-    if (state & opxy::pattern_notes::kLedOutOfScale) return Led{kDimWhite, false};
+    if (state & opxy::pattern_notes::kLedOutOfScale) return Led{kOff, false};
     return Led{kWhite, false};
 }
 
 // Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
 // column selects tracks: 89 (top) is track 1 and 19 (bottom) is track 8. In
 // Pattern view the top four show a held pattern's length bars 1 to 4 (off
-// without a held pattern; the active bar pulses white), the sixth is mute
+// without a held pattern; the active bar pulses light blue), the sixth is mute
 // amber and the bottom is delete red.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
@@ -97,7 +97,8 @@ const u8 track_top = 89, track_step = 10, tracks = 8;
 inline Led pattern_column_led(u32 index, u32 held_bars, u32 active_bar) {
     if (index < 4) {
         if (index >= held_bars) return Led{kOff, false};
-        return Led{kWhite, active_bar == index + 1};
+        if (active_bar == index + 1) return Led{kLightBlue, true};
+        return Led{kWhite, false};
     }
     if (index == 5) return Led{kAmber, false};
     if (index == 7) return Led{kRed, false};

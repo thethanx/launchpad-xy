@@ -85,7 +85,7 @@ its own controls:
 
 The top four buttons are off unless you hold a pattern pad. While you hold a
 pattern pad, they show that pattern's loop length: bars 1 to the pattern's
-length are white, and the bar playing now pulses white. If the pattern is one
+length are white, and the bar playing now pulses light blue. If the pattern is one
 bar long, only the top button is lit and it pulses while the pattern plays.
 If the pattern is four bars long, the bar playing now pulses and the other bars
 stay white.
@@ -108,7 +108,7 @@ pitch classes repeat across the grid.
 With scale set to `chromatic`, each pad is one semitone above its left
 neighbour. For root C the bottom row is C, C#, D, D#, E, F, F#, G, and the row
 above starts on F. The root pad is light blue. Notes in the XY Brain's current
-scale are bright white and other notes are dim white. If the Brain scale is not
+scale are bright white and other notes are off. If the Brain scale is not
 available, the other notes stay white.
 
 With scale set to `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor` or
@@ -128,7 +128,7 @@ Pad colours:
 | --- | --- |
 | Light blue | Root pitch class |
 | White | Another note in the grid, or a drum pad while its note plays |
-| Dim white | With scale `chromatic`: a note outside the XY Brain's current scale |
+| Off | With scale `chromatic`: a note outside the XY Brain's current scale |
 | Red | Note actively playing on the selected track |
 | Light blue | Drum pad on a drum track (6x4 box, bottom left) |
 | Amber | Punch-in FX pad on a drum track (6x2 group, top left) |

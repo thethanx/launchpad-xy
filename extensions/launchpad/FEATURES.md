@@ -44,7 +44,7 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 - In Pattern view the right-column buttons have their own functions:
   - Top four, off unless a pattern pad is held: while held they show that
     pattern's length bars 1 to 4, top button is bar 1. The bar playing now
-    pulses white. Hold a pattern pad and press a bar button, or hold a bar
+    pulses light blue. Hold a pattern pad and press a bar button, or hold a bar
     button and press a pattern pad.
   - Sixth, amber: hold it and press a pattern pad to mute or unmute that track
     in the current scene.
@@ -79,8 +79,7 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 - Pad colours:
   - Light blue: root pitch class.
   - White: another note in the grid.
-  - Dim white: with scale `chromatic`: a note outside the XY Brain's current
-    scale.
+  - Off: with scale `chromatic`: a note outside the XY Brain's current scale.
   - Red: that note is actively playing on the selected track. This includes
     sequenced notes from the XY and live notes.
   - Light blue: drum pad on a drum track.
