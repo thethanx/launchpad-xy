@@ -5,14 +5,13 @@
 
 // Launchpad session mode for the OP-XY: the XY hosts the pad and lights it in
 // Programmer mode. A pad press arrives at the XY as a MIDI note; the
-// pattern_notes build capability turns each grid note into a pattern launch (or
-// a mute toggle for the track's current pattern, or creating the next pattern)
-// in Pattern view, and maps it to a note on the selected track in Keys mode.
-// Session (CC 95) selects Pattern view, Keys (CC 97) selects Keys mode, and
-// User (CC 98) selects the pad settings mode (root, scale, quantization and
-// enable); the top arrows switch pattern pages and track banks in Pattern
-// view. This extension only sends LED changes and reads the page, bank, mode,
-// pad state and grid state for the LEDs.
+// pattern_notes build capability turns each grid note into a pattern launch,
+// create, delete, mute or length change in Pattern view, and maps it to a note
+// on the selected track in Keys mode. Session (CC 95) selects Pattern view,
+// Keys (CC 97) selects Keys mode, and User (CC 98) selects the pad settings
+// mode (root, scale, quantization and enable); the top arrows switch pattern
+// pages and track banks in Pattern view. This extension only sends LED changes
+// and reads the page, bank, mode, pad state and grid state for the LEDs.
 
 namespace opxy { namespace extensions { namespace launchpad {
 namespace {
@@ -83,6 +82,7 @@ void send_leds() {
     }
     const u32 page = opxy::pattern_notes::page() < 2 ? opxy::pattern_notes::page() : 0;
     const u32 bank = opxy::pattern_notes::track_bank() < 2 ? opxy::pattern_notes::track_bank() : 0;
+    const bool patterns = mode == opxy::pattern_notes::kModePatterns;
     const bool keys = mode == opxy::pattern_notes::kModeKeys;
     const bool settings = mode == opxy::pattern_notes::kModeSettings;
     u32 length = 0, messages = 0;
@@ -106,7 +106,6 @@ void send_leds() {
     for (u32 i = 0; i < 8 && messages < 16; ++i) {
         const u8 number = static_cast<u8>(91 + i);
         u8 value = 0;
-        const bool patterns = mode == opxy::pattern_notes::kModePatterns;
         if (number == cc::session) value = patterns ? kGreen : kDimWhite;
         else if (number == cc::keys) value = keys ? kGreen : kDimWhite;
         else if (number == cc::user) value = settings ? kGreen : kDimWhite;
@@ -122,7 +121,9 @@ void send_leds() {
     }
     const u32 track = opxy::pattern_notes::selected_track();
     for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
-        const u8 value = settings ? kOff : (i == track ? kGreen : kDimWhite);
+        const u8 value = settings ? kOff
+            : patterns ? pattern_column_led(i)
+            : (i == track ? kGreen : kDimWhite);
         if (sent_tracks[i] == value) continue;
         sent_tracks[i] = value;
         cc_led_packet(outgoing + length, static_cast<u8>(cc::track_top - i * cc::track_step), value);

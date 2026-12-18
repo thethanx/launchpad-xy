@@ -33,18 +33,22 @@ Brain off.
 - The Up arrow selects page 1 (patterns 1 to 8); the Down arrow selects page 2
   (patterns 9 to 16). The active page's arrow is green; the other is dim white.
   The page starts at page 1 each time the pad connects.
-- A dark pad is a pattern the track does not hold. A press does nothing.
-- Dim white is an empty pattern. Light blue is a pattern with notes on tracks
-  1 to 8; purple is a pattern with notes on tracks 9 to 16. Pulsing green is a
-  pattern waiting for its launch. Solid green is the playing pattern with
-  notes; dim yellow is the playing pattern with no notes.
-- Just below the last pattern a track holds, a dim amber pad creates the next
+- A dark pad is a pattern the track does not hold or an empty pattern. A press
+  on a pattern the track does not hold does nothing.
+- Light blue is a pattern with notes on tracks 1 to 8; purple is a pattern
+  with notes on tracks 9 to 16. A queued or playing pattern keeps its colour
+  and pulses. A muted current pattern is red.
+- Just below the last pattern a track holds, a dim white pad creates the next
   pattern (a copy of the last pattern with its notes cleared) and launches it.
 - Press a pad to launch that track's pattern. The XY screen does not change.
   The launch writes the current scene, so it saves with the project.
-- Press the pad of the track's current pattern to toggle that track's mute in
-  the current scene. While muted, that pad is red; press it again to unmute.
-  A launch of another pattern on a muted track keeps the track muted.
+- In Pattern view the right column has its own controls. The top four buttons
+  are white and set a pattern to 1 to 4 bars (top is bar 1): hold a pattern
+  pad and press a bar button, or hold a bar button and press a pattern pad.
+  The sixth button is amber: hold it and press a pattern pad to mute or unmute
+  that track in the current scene. The bottom button is red: hold it and press
+  a pattern pad to delete that pattern (the last pattern cannot be deleted).
+  Pressing a playing pad no longer mutes it.
 
 ## Keys mode
 
@@ -59,15 +63,16 @@ Brain off.
   and scale and follows the XY Brain track's current root and scale. Selecting
   a root key or scale pad turns Brain off. If Brain is not available, it falls
   back to root C and chromatic scale.
-- The right column selects the track: the top button (CC 89) is track 1, and
-  the bottom button (CC 19) is track 8. The selected button is green.
+- The right column selects the track in Keys mode: the top button (CC 89) is
+  track 1, and the bottom button (CC 19) is track 8. The selected button is
+  green.
 - Press a pad to play its note on the selected track; release to release it.
   If several held pads map to the same note, it plays until the last of them is
   released. Duplicate press or release messages are ignored. Notes use the XY's
   normal live MIDI note path and record when the track is armed. Root notes are green and other notes are white; any note actively
   playing on the selected track, from the XY or from the pad, turns its pad red.
 - On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
-  left for the 24 drum sample notes (MIDI 53 to 76), and a 4x3 group of amber
+  left for the 24 drum sample notes (MIDI 53 to 76), and a 6x2 group of amber
   pads in the top left for the first 12 percussion punch-in FX. A drum pad
   flashes white while its note plays. Hold a punch-in pad to run its effect;
   it pulses amber while held.

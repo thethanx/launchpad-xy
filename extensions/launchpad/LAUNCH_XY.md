@@ -46,17 +46,14 @@ Pad colours:
 
 | Colour | Meaning |
 | --- | --- |
-| Dark | The track does not hold this pattern. A press does nothing. |
-| Dim white | The pattern exists and has no notes. |
+| Dark | The track does not hold this pattern, or the pattern is empty. A press on a pattern the track does not hold does nothing. |
 | Light blue | The pattern on tracks 1 to 8 exists and has notes. |
 | Purple | The pattern on tracks 9 to 16 exists and has notes. |
-| Pulsing green | The pattern is queued and waits for its launch boundary. |
-| Solid green | The pattern is playing now and has notes. |
-| Dim yellow | The pattern is playing now and has no notes (it plays silence). |
+| Pulsing light blue or purple | The pattern is queued or playing now and keeps its colour. |
 | Red | The pattern is current and its track is muted. |
-| Dim amber | Press to create and launch the track's next pattern. |
+| Dim white | Press to create and launch the track's next pattern. |
 
-The dim amber create pad sits just below the track's last pattern. If the last
+The dim white create pad sits just below the track's last pattern. If the last
 pattern is on page 1, the create pad is on page 1; otherwise it is on page 2
 (patterns 9 to 16). It does not appear when the track holds 16 patterns. A press
 copies the last pattern into the next slot, clears its notes, raises the count,
@@ -71,9 +68,28 @@ Press a pad to launch that track's pattern. The XY screen does not change, the
 transport does not stop, and a pattern the track does not hold is ignored. The
 launch writes the current scene, so it saves with the project.
 
-Press the pad of the track's current pattern to toggle that track's mute in the
-current scene. Press it again to unmute. A launch of another pattern on a muted
-track keeps the track muted; selecting a new pattern on a muted track unmutes it.
+Pressing a playing pad does not mute it. In Pattern view the right column has
+its own controls:
+
+| Button from top | Colour | Function in Pattern view |
+| --- | --- | --- |
+| 1 | White | Bar 1 pattern length |
+| 2 | White | Bar 2 pattern length |
+| 3 | White | Bar 3 pattern length |
+| 4 | White | Bar 4 pattern length |
+| 5 | Dark | None |
+| 6 | Amber | Hold to mute or unmute a pressed pattern's track |
+| 7 | Dark | None |
+| 8 (bottom) | Red | Hold to delete a pressed pattern |
+
+To set a pattern's length, hold a pattern pad and press a white bar button (or
+hold a bar button and press a pattern pad). To mute or unmute a track's current
+pattern in the current scene, hold the amber button and press a pattern pad;
+the muted current pattern is red. To delete a pattern, hold the red bottom
+button and press the pattern pad. The last pattern on a track cannot be deleted.
+Deleting a pattern shifts later patterns down and updates the scenes. A launch
+of another pattern on a muted track keeps the track muted; selecting a new
+pattern on a muted track unmutes it.
 
 ## Keys mode
 
@@ -102,14 +118,15 @@ Pad colours:
 | White | Another note in the grid, or a drum pad while its note plays |
 | Red | Note actively playing on the selected track |
 | Light blue | Drum pad on a drum track (6x4 box, bottom left) |
-| Amber | Punch-in FX pad on a drum track (4x3 group, top left) |
+| Amber | Punch-in FX pad on a drum track (6x2 group, top left) |
 | Pulsing amber | Punch-in FX pad held (effect active) |
 | Dark | Note outside the grid, drum box, punch-in group or MIDI 0 to 127 |
 
-The right column selects the track for Keys mode: the top button (CC 89) is
+The right column selects the track in Keys mode: the top button (CC 89) is
 track 1, and each button below is the next track down to track 8 (CC 19). The
 selected track button is green; the others are dim white. In Pattern view the
-Left and Right arrows select the track bank instead.
+right column sets length, mute and delete, and the Left and Right arrows select
+the track bank instead.
 
 Press a pad to play its mapped note on the selected track; release to release
 it. If several held pads map to the same note, it plays until the last of them
@@ -123,7 +140,7 @@ same mapped note.
 When the selected track is a drum track, Keys mode replaces the grid with a
 6-column by 4-row box of light-blue pads in the bottom-left corner. The 24 pads
 play the 24 drum sample notes, MIDI 53 to 76. A drum pad flashes white while
-its note plays. A 4-column by 3-row group of amber pads in the top-left corner
+its note plays. A 6-column by 2-row group of amber pads in the top-left corner
 triggers the first 12 percussion punch-in FX (MIDI 53 to 64 on the punch-in FX
 track). Hold a pad to run its effect and release it to stop; the pad pulses
 amber while held.
@@ -232,17 +249,18 @@ Version 1 files are read and migrated to launch quantization `1/32`.
 
 The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
 
-- `pattern_cc` queues launch and create requests from the MIDI task, applies
-  launch quantization, pastes one 33-byte scene record on the controller path,
-  clears the track mute, and persists the Launch XY settings.
+- `pattern_cc` queues launch, create, delete and length requests from the MIDI
+  task, applies launch quantization, pastes one 33-byte scene record on the
+  controller path, clears the track mute, and persists the Launch XY settings.
 - `pattern_notes` decodes the Launchpad notes and top controls. In Pattern view
-  it silences pad notes, toggles mute, creates or queues patterns, and switches
-  pages and track banks (tracks 1 to 8 or 9 to 16). In Keys mode it maps pad
-  notes and releases to MIDI notes for stock's live note path on the selected
-  track, shifts octaves with the arrows, detects drum tracks for the 6x4 drum
-  pad box, 4x3 punch-in FX group and right-column volume slider, writes and
-  publishes the drum key's level byte for the slider, keeps drum sample notes
-  chromatic past stock's Brain map, and reads the Brain's root and scale. In
+  it silences pad notes, creates, deletes, mutes or sets pattern length, and
+  switches pages and track banks (tracks 1 to 8 or 9 to 16). In Keys mode it
+  maps pad notes and releases to MIDI notes for stock's live note path on the
+  selected track, shifts octaves with the arrows, detects drum tracks for the
+  6x4 drum pad box, 6x2 punch-in FX group and right-column volume slider, writes
+  and publishes the drum key's level byte for the slider, keeps drum sample
+  notes chromatic past stock's Brain map, and reads the Brain's root and scale.
+  In
   User settings mode it maps piano root keys, scales, Brain, quantization and
   enable pads, and applies queued settings on the controller path with stock
   popups.

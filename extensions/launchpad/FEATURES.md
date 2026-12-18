@@ -29,25 +29,25 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 - The XY screen does not move and the transport does not stop.
 - A pattern the track does not hold is ignored. Value clamping cannot select a
   wrong pattern.
-- A pad just below the track's last pattern is dim amber. Press it to copy the
+- A pad just below the track's last pattern is dim white. Press it to copy the
   last pattern, clear the copy, raise the track's pattern count and launch it.
-- Pressing the pad of the track's current pattern toggles that track's mute in
-  the current scene. Press it again to unmute.
+- Pressing a playing pad does not mute it.
 - Pad colours:
-  - Dark: the track does not hold the pattern.
-  - Dim white: the pattern exists and has no notes.
+  - Dark: the track does not hold the pattern, or the pattern is empty.
   - Light blue: the pattern has notes on tracks 1 to 8.
   - Purple: the pattern has notes on tracks 9 to 16.
-  - Pulsing green: the pattern is queued and waits for its launch boundary.
-  - Solid green: the pattern is playing and has notes.
-  - Dim yellow: the pattern is playing and has no notes.
+  - Pulsing light blue or purple: the pattern is queued or playing.
   - Red: the pattern is current and its track is muted.
-  - Dim amber: create and launch the next pattern.
+  - Dim white: create and launch the next pattern.
 - The active page and bank arrows are green. Inactive arrows are dim white.
-- The right-column buttons (CC 89 top to CC 19 bottom) select tracks 1 to 8.
-  The selected track is green and the others are dim white. The selected track
-  is also written to stock's selected-track byte so stock routing and menus
-  follow it.
+- In Pattern view the right-column buttons have their own functions:
+  - Top four, white: pattern length bars 1 to 4, top button is bar 1. Hold a
+    pattern pad and press a bar button, or hold a bar button and press a
+    pattern pad.
+  - Sixth, amber: hold it and press a pattern pad to mute or unmute that track
+    in the current scene.
+  - Bottom, red: hold it and press a pattern pad to delete that pattern. The
+    last pattern cannot be deleted.
 - The active mode button is green and the other mode buttons are dim white.
 
 ## Keys mode (Keys button)
@@ -86,13 +86,17 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
 - Active note feedback reads stock's per-track note gate map. It is not an
   audio envelope reading.
 - Left and Right arrows do nothing in Keys mode.
+- In Keys mode the right column selects tracks 1 to 8: CC 89 (top) is track 1
+  and CC 19 (bottom) is track 8. The selected track is green and the others
+  are dim white. Stock's selected-track byte follows it so routing and menus
+  follow the selection.
 
 ## Drum tracks in Keys mode
 
 - A drum track replaces the grid with:
   - A 6-column by 4-row box at the bottom left for the 24 drum sample notes
     (MIDI 53 to 76).
-  - A 4-column by 3-row group at the top left for the first 12 percussion
+  - A 6-column by 2-row group at the top left for the first 12 percussion
     punch-in FX (MIDI 53 to 64 on track 9).
   - An 8-pad volume slider in the rightmost column (column 7).
 - Drum sample notes stay chromatic while Launch XY is on. Stock's Brain map does

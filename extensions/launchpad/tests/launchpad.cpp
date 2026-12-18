@@ -143,22 +143,20 @@ int main() {
     CHECK(mode_bytes[0] == 0x04 && mode_bytes[1] == 0xf0 && mode_bytes[5] == 0x29);
     CHECK(mode_bytes[12] == 0x04 && mode_bytes[20] == 0x07 && mode_bytes[22] == 0x28 &&
           mode_bytes[23] == 0xf7);
-    // Page 0 pad colours: playing track 0 pattern 0 is solid green; a pattern
-    // with notes that is not playing is light blue; its empty patterns are
-    // dim white; a pattern track 1 does not hold is dark; track 1's current
-    // pattern 2 is solid green.
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 21));
-    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
-    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
+    // Page 0 pad colours: the playing track 0 pattern 0 keeps its light blue
+    // and pulses; empty patterns are dark; patterns with notes are light blue;
+    // the create pad is dim white; track 1's playing pattern 2 pulses blue.
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 11)); // dim amber create pad below track 1's 2 patterns
-    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 1));
-    CHECK(has_message(0x09, 0x90, pad_note(1, 1), 21));
-    CHECK(!has_message(0x09, 0x92, pad_note(1, 1), 21));
-    // Track 2 plays a blank pattern: dim yellow instead of green.
-    CHECK(has_message(0x09, 0x90, pad_note(0, 2), 15));
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 21));
-    CHECK(!has_message(0x09, 0x92, pad_note(1, 1), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 1)); // dim white create pad below track 1's 2 patterns
+    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 0));
+    CHECK(has_message(0x09, 0x92, pad_note(1, 1), 37));
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 1), 37));
+    // Track 2 plays a blank pattern: its pad stays off.
+    CHECK(has_message(0x09, 0x90, pad_note(0, 2), 0));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 15));
     // Buttons: Session green; Keys dim; Up green and Down dim for page 0;
     // Left green and Right dim for tracks 1 to 8.
     CHECK(has_message(0x0b, 0xb0, cc::session, 21));
@@ -168,14 +166,19 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::left, 21));
     CHECK(has_message(0x0b, 0xb0, cc::right, 1));
     CHECK(has_message(0x0b, 0xb0, cc::user, 1));
-    // Right column track select LEDs: selected track 1 green (89 = track 1),
-    // the other seven dim white.
-    CHECK(has_message(0x0b, 0xb0, 89, 21));
-    CHECK(has_message(0x0b, 0xb0, 79, 1));
-    CHECK(has_message(0x0b, 0xb0, 19, 1));
+    // In Pattern view the right column shows length bars 1 to 4 white (top
+    // four), mute amber (sixth), delete red (bottom), and the others dark.
+    CHECK(has_message(0x0b, 0xb0, 89, 3));
+    CHECK(has_message(0x0b, 0xb0, 79, 3));
+    CHECK(has_message(0x0b, 0xb0, 69, 3));
+    CHECK(has_message(0x0b, 0xb0, 59, 3));
+    CHECK(has_message(0x0b, 0xb0, 39, 9));
+    CHECK(has_message(0x0b, 0xb0, 19, 5));
+    CHECK(has_message(0x0b, 0xb0, 49, 0));
+    CHECK(has_message(0x0b, 0xb0, 29, 0));
 
     // A muted track's current pad is red; its other patterns keep their
-    // light-blue or dim-white colours.
+    // light-blue or dark colours.
     sent_count = 0;
     c.grid.muted[0] = 1;
     hooks.context(c);
@@ -183,22 +186,22 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 5));
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
     CHECK(sent_count == 1);  // unchanged pads and buttons are not resent
-    // Unmuting a playing track returns its current pad to solid green.
+    // Unmuting a playing track returns its current pad to pulsing blue.
     sent_count = 0;
     c.grid.muted[0] = 0;
     hooks.context(c);
     pump(8);
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 21));
-    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 37));
     CHECK(sent_count == 1);
 
-    // A queued pattern (pad pressed, not yet triggered) pulses green while the
-    // playing pattern stays solid green.
+    // A queued pattern keeps its notes colour and pulses; while playing the
+    // current pattern also pulses its colour.
     sent_count = 0;
     c.grid.queued[0] = 3;  // pattern 3 (index 2) is queued on track 0
     hooks.context(c);
     pump(8);
-    CHECK(has_message(0x09, 0x92, pad_note(2, 0), 21));
+    CHECK(has_message(0x09, 0x92, pad_note(2, 0), 37));
     CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 37));
     CHECK(sent_count == 1);
     sent_count = 0;
@@ -231,23 +234,23 @@ int main() {
     pump(8);
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 37));   // pattern 9 has notes
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 37));   // pattern 10 has notes
-    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 1));    // pattern 11 is empty
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 0));    // pattern 11 is empty
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
-    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 0));    // track 1 lacks pattern 9
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 37));  // track 1 lacks pattern 9: stays dark
     CHECK(has_message(0x09, 0x90, pad_note(1, 1), 0));    // nor pattern 10
     CHECK(has_message(0x0b, 0xb0, cc::up, 1));
     CHECK(has_message(0x0b, 0xb0, cc::down, 21));
 
     // Track bank 1 (tracks 9 to 16): pads with notes are purple, a blank
-    // playing current pattern is dim yellow, the create pad is dim amber, and
+    // playing current pattern is dark, the create pad is dim white, and
     // Left/Right show the active bank.
     sent_count = 0;
     fake_page = 0;
     fake_bank = 1;
     pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 15));   // track 8 blank playing
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));    // track 8 blank playing
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 49));   // track 8 pattern 2 has notes: purple
-    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 11));   // dim amber create pad
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 1));    // dim white create pad
     CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 37));  // not light blue on bank 1
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 49));   // track 16 pattern 1 has notes: purple
     CHECK(has_message(0x0b, 0xb0, cc::left, 1));
@@ -275,7 +278,7 @@ int main() {
     fake_key_state[3][1] = 41 | 256;  // muted active drum pad stays red
     fake_key_state[3][7] = 17;  // punch-in FX pad: in range + punch, top-left
     fake_key_state[2][7] = 21;  // held punch-in FX pad: in range + punch + held
-    fake_key_state[4][7] = 1;  // first column right of the 4x3 punch group: white
+    fake_key_state[6][7] = 1;  // first column right of the 6x2 punch group: white
     fake_key_state[7][7] = 65;  // volume slider pad: in range + slider
     fake_key_state[7][4] = 193;  // current volume position: in range + slider + marker
     pump(12);
@@ -299,11 +302,16 @@ int main() {
     CHECK(!has_message(0x09, 0x90, pad_note(0, 3), 37));
     CHECK(has_message(0x09, 0x92, pad_note(0, 2), 9));   // pulse amber while held
     CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 9));
-    CHECK(has_message(0x09, 0x90, pad_note(0, 4), 3));  // not a punch pad: white
+    CHECK(has_message(0x09, 0x90, pad_note(0, 6), 3));  // not a punch pad: white
     CHECK(has_message(0x0b, 0xb0, cc::keys, 21));
     CHECK(has_message(0x0b, 0xb0, cc::session, 1));
     CHECK(has_message(0x0b, 0xb0, cc::up, 0));
     CHECK(has_message(0x0b, 0xb0, cc::down, 0));
+    // In Keys mode the right column shows track selection again: selected track
+    // 1 green, the others dim white.
+    CHECK(has_message(0x0b, 0xb0, 89, 21));
+    CHECK(has_message(0x0b, 0xb0, 79, 1));
+    CHECK(has_message(0x0b, 0xb0, 19, 1));
     // Selecting track 3 (CC 69) moves the green right-column LED there.
     sent_count = 0;
     fake_track = 2;
@@ -323,6 +331,7 @@ int main() {
     CHECK(!has_message(0x0b, 0xb0, cc::user, 0));  // User stays visible
     CHECK(has_message(0x0b, 0xb0, 69, 0));
     CHECK(has_message(0x0b, 0xb0, 89, 0));
+    CHECK(has_message(0x0b, 0xb0, 19, 0));
     sent_count = 0;
     fake_enabled = true;
     pump(12);

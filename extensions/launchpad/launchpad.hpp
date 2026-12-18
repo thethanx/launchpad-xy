@@ -30,25 +30,23 @@ const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kAmber = 9,
          kPurple = 49, kDimPurple = 51;
 struct Led { u8 value; bool pulse; };
 
-// The pad for one track's pattern: dark when the track does not hold it; dim
-// amber just below the last pattern when the track can hold one more, to create
-// and launch it; red when the current pattern is muted; solid green while that
-// unmuted pattern plays and has notes; dim yellow while it plays with no notes;
-// pulsing green while the pattern is queued and waiting for its launch
-// boundary; purple when it has notes on tracks 9 to 16, light blue on tracks 1
-// to 8; dim white when empty.
+// The pad for one track's pattern: dark when the track does not hold it or
+// when it is empty; dim white just below the last pattern when the track can
+// hold one more, to create and launch it; red when the current pattern is
+// muted; purple when it has notes on tracks 9 to 16, light blue on tracks 1 to
+// 8; pulsing in that colour while the pattern is queued or playing.
 inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     if (track >= 16 || pattern >= 16) return Led{kOff, false};
     const u32 count = grid.counts[track];
-    if (pattern == count && count > 0 && count < 16) return Led{kDimAmber, false};
+    if (pattern == count && count > 0 && count < 16) return Led{kDimWhite, false};
     if (pattern >= count) return Led{kOff, false};
     const bool current = grid.current[track] == pattern;
     if (current && grid.muted[track]) return Led{kRed, false};
-    if (grid.queued[track] == pattern + 1) return Led{kGreen, true};
-    if (playing && current)
-        return Led{grid.notes[track][pattern] ? kGreen : kDimYellow, false};
-    if (!grid.notes[track][pattern]) return Led{kDimWhite, false};
-    return Led{track >= 8 ? kPurple : kLightBlue, false};
+    if (!grid.notes[track][pattern]) return Led{kOff, false};
+    const u8 colour = track >= 8 ? kPurple : kLightBlue;
+    if (grid.queued[track] == pattern + 1) return Led{colour, true};
+    if (playing && current) return Led{colour, true};
+    return Led{colour, false};
 }
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
@@ -58,7 +56,7 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
 // current position bright purple), green on a root pitch class, white on other
 // notes, red while a note is actively playing, light blue on the 24 drum pads
 // of a drum track (white while a drum note plays, red when muted), and amber
-// (pulsing while held) on the 4x3 punch-in FX pads of a drum track.
+// (pulsing while held) on the 6x2 punch-in FX pads of a drum track.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedEnable)
@@ -82,12 +80,21 @@ inline Led key_led(u32 state) {
     return Led{kWhite, false};
 }
 
-// Top row buttons, in Programmer mode: CC numbers. The right column selects
-// tracks: 89 (top) is track 1 and 19 (bottom) is track 8.
+// Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
+// column selects tracks: 89 (top) is track 1 and 19 (bottom) is track 8. In
+// Pattern view it shows length bars 1 to 4 white (top four), mute amber
+// (sixth) and delete red (bottom).
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, drums = 96, keys = 97, user = 98;
 const u8 track_top = 89, track_step = 10, tracks = 8;
+}
+
+inline u8 pattern_column_led(u32 index) {
+    if (index < 4) return kWhite;
+    if (index == 5) return kAmber;
+    if (index == 7) return kRed;
+    return kOff;
 }
 
 // USB-MIDI event packets: 4 bytes each, packet header first. The header holds
