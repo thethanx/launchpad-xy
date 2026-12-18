@@ -5,12 +5,15 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 ## Top buttons
 
-- **Session**: Pattern view. Hold 0.5 s for the Performance page.
+- **Session**: Pattern view. Press Session while already in Pattern view for
+  the Performance page; press it again to return.
 - **Scene** (Drums button, purple): 64 scenes. Hold Scene and tap an empty
   scene to save the active scene there; hold Scene and tap Session to save it
-  to the next empty scene.
+  to the next empty scene. Releasing Scene after a save returns to Pattern
+  view. In Scene mode, hold Scene 0.5 s for the scene delete view.
 - **Keys**: 8x8 note grid.
-- **User**: root, scale, Brain, launch quantization, scene order and enable.
+- **User**: root, scale, Brain, launch quantization, scene launch
+  quantization, scene order and enable.
 - **Arrows**: page and track bank in Pattern view; octave in Keys mode.
 
 ## Pattern view
@@ -19,8 +22,9 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 - Tap a pad to launch it. The dim white create pad copies the last pattern,
   clears it and launches it.
 - Hold the purple bottom track-column button (CC 19) and tap a pattern to
-  select it without launching it. The bars show the selected pattern's length
-  and playing bar as before.
+  select it without launching it. The selected pattern's pad turns purple
+  until a normal launch clears the selection. The bars show the selected
+  pattern's length and playing bar as before.
 - Light blue: notes on tracks 1 to 8. Purple: notes on tracks 9 to 16. Pulsing:
   queued or playing. Dark: empty or missing. Muted track: red column; the mute
   stays on pattern change.
@@ -31,11 +35,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
     the same button is tapped again, another send/mixer button is tapped, or the
     purple pattern select button is pressed. Values sent on the page are saved
     and persist when it closes.
-  - While one of those three buttons is held (0.5 s), one temporary fader
-    appears beside the active track: directly right of its column, or directly
-    left for tracks 8 and 16. It changes that track live and restores the
-    previous value on release. The mixer's bottom row still toggles that track's
-    mute.
+  - While one of those three buttons is held (0.5 s), every track column in
+    the current bank becomes a temporary fader. It changes each track live and
+    restores all previous values on release. The mixer's bottom row still
+    toggles that track's mute.
   - The mixer page makes each grid column a track volume fader (top maximum,
     third row 0 dB, seventh row -60 dB) with dim/bright red mute pads on the
     bottom row.
@@ -48,6 +51,11 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   used scenes. Dark: unused. A scene stays dark until something is saved to it.
 - Holding the Scene button and tapping an empty scene saves the active scene to
   that pad. Holding Scene and tapping Session saves it to the next empty scene.
+  Releasing Scene after a save returns to Pattern view.
+- In Scene mode, hold Scene for 0.5 s to enter the delete view: every written
+  scene pad turns red and pulses. Tap a scene pad to delete that scene. Press
+  Scene again to return to the regular Scene view; pressing another mode
+  button such as Keys also leaves the delete view.
 - Descending order (default) starts scene 1 at top-left. Ascending order starts
   scene 1 at bottom-left; toggle it in User settings.
 
@@ -67,8 +75,9 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 ## Performance page
 
-- Hold Session for 0.5 s to open Performance mode; tap Session (or another mode
-  button) to leave it. The Session button is amber while it is open.
+- Press Session while already in Pattern view to open Performance mode; press
+  Session again (or another mode button) to leave it. The Session button is
+  amber while it is open.
 - The bottom three rows hold the 24 punch-in effects on the punch-in FX track:
   the 4x3 square on the bottom-left is the 12 drum effects, and the 4x3 square
   on the bottom-right is the 12 instrument effects. Pads run left to right, top
@@ -83,9 +92,15 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 ## User settings
 
-- Pads set root, scale, Brain, launch quantization, Launch XY enable (green or
-  red) and scene order (purple descending, light blue ascending). Saved in
-  `user/launchpad.cfg`.
+- Pads set root, scale, Brain, launch quantization, scene launch quantization,
+  Launch XY enable (green or red) and scene order (purple descending, light
+  blue ascending). Launch quantization and scene launch quantization are each
+  one button that cycles through the choices on every press. Scene launch
+  quantization sits directly below launch quantization, and scene order sits
+  next to it. Saved in `user/launchpad.cfg`.
+- The bottom three rows reserve four 2x3 groups for page settings. The first
+  group holds launch quantization, scene launch quantization, scene order and
+  enable; the other three groups are empty for future settings.
 
 ## Limits
 

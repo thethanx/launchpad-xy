@@ -6,24 +6,30 @@ directly, with no computer in the chain.
 Launch XY has five modes, selected by the top row buttons:
 
 - **Pattern view** (Session button): launch tracks' patterns with LED feedback.
-- **Performance page** (hold Session 0.5 s): the 24 punch-in effects in the
-  bottom three rows.
+- **Performance page** (press Session while already in Pattern view): the 24
+  punch-in effects in the bottom three rows.
 - **Scene mode** (the Drums button between Session and Keys, purple): all 64
   pads become scenes 1 to 64; press a pad to select that scene.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid.
 - **User settings mode** (User button): set root note, scale, launch
-  quantization, scene order and Launch XY enable with the pads.
+  quantization, scene launch quantization, scene order and Launch XY enable
+  with the pads.
 
 In User settings mode, the top two rows are root piano keys: the second row has
 white keys C to B, and the top row has black keys in one group of five, with
 `Brain` at the far top-right. Row 3 has `chromatic` first, then the seven Brain
 mode scales (`major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor`,
-`locrian`), row 6 selects launch quantization (`off` to `pattern`), the
-bottom-left pad toggles Launch XY on or off and the next pad toggles scene
-order (`scenes descending`, the default, or `scenes ascending`). A selection shows a short popup
-such as `root note: C`, `scale: dorian`, `key/scale: brain` or
-`launch quantization: 1/8`. Quick presses apply in order; leaving settings mode
-clears queued actions. The enable pad toggles Launch XY after settings load.
+`locrian`). In the bottom three rows, launch quantization is at row 6 column 1
+and cycles through `off` to `pattern` on each press; scene launch quantization
+is directly below it at row 7 column 1 and cycles the same choices; scene order
+is next to it at row 7 column 2 (`scenes descending`, the default, or `scenes
+ascending`); and the bottom-left pad toggles Launch XY on or off. The bottom
+three rows reserve four 2x3 groups for page settings; the first group holds
+these controls and the other three are empty. A selection shows a short popup
+such as `root note: C`, `scale: dorian`, `key/scale: brain`,
+`launch quantization: 1/8` or `scene launch quantize: 1/4`. Quick presses apply
+in order; leaving settings mode clears queued actions. The enable pad toggles
+Launch XY after settings load.
 `Brain` is one setting that replaces both root and scale and follows the XY
 Brain track's current root and scale. Selecting a root key or scale pad turns
 Brain off.
@@ -52,7 +58,8 @@ Brain off.
 - The active pattern is the last pattern selected or triggered on the pad for
   this project, or the current pattern of the XY's selected track.
 - Hold the purple bottom button (CC 19) and tap a pattern to select it without
-  launching it. The bars show its length and playing bar.
+  launching it. The selected pattern's pad turns purple until a normal launch
+  clears the selection. The bars show its length and playing bar.
 - In Pattern view the right column is the track column. The top four buttons
   always show the active pattern's length (bars 1 to 4, top is bar 1); press
   one to set the active pattern's length. The bar playing now pulses light
@@ -63,14 +70,14 @@ Brain off.
   fader page on every track column; tap the same button again, tap another
   send/mixer button or press the purple pattern select button to close or
   switch it. Values sent on a latched page are saved and persist after it
-  closes. Hold one of those buttons for 0.5 s to show one temporary fader next
-  to the active track (right of its column, left for tracks 8 and 16); it
-  changes that track live and restores the previous value on release. Send
-  faders use rows 0 to 7 (bottom off, top 100%). The mixer page makes each
-  track column a volume fader (top maximum, third row 0 dB, seventh row -60
-  dB) with dim/bright red mute pads on the bottom row. The bottom button is
-  purple; a press closes a latched fader page. Pressing a playing pad does not
-  mute it. There is no delete pattern button or function.
+  closes. Hold one of those buttons for 0.5 s to turn every track column in
+  the current bank into a temporary fader; it changes each track live and
+  restores all previous values on release. Send faders use rows 0 to 7 (bottom
+  off, top 100%). The mixer page makes each track column a volume fader (top
+  maximum, third row 0 dB, seventh row -60 dB) with dim/bright red mute pads
+  on the bottom row. The bottom button is purple; a press closes a latched
+  fader page. Pressing a playing pad does not mute it. There is no delete
+  pattern button or function.
 
 ## Scene mode
 
@@ -78,6 +85,11 @@ Brain off.
   scenes 1 to 64. Press a pad to select that scene.
 - Hold the Scene button and tap an empty scene pad to save the active scene
   there. Hold Scene and tap Session to save it to the next empty scene slot.
+  Releasing Scene after a save returns to Pattern view.
+- In Scene mode, hold Scene for 0.5 s to enter the delete view: every written
+  scene pad turns red and pulses. Tap a scene pad to delete that scene. Press
+  Scene again to return to the regular Scene view; pressing another mode
+  button such as Keys also leaves the delete view.
 - By default scene 1 is the top-left pad and scenes run left to right to scene
   64 at the bottom-right. With scene order ascending, scene 1 is the
   bottom-left pad and scene 64 is the top-right pad.
@@ -86,8 +98,9 @@ Brain off.
 
 ## Performance page
 
-- Hold Session for 0.5 s to open Performance mode. Tap Session or another mode
-  button to leave it. The Session button is amber while it is open.
+- Press Session while already in Pattern view to open Performance mode. Press
+  Session again or another mode button to leave it. The Session button is
+  amber while it is open.
 - The bottom three rows hold the 24 punch-in effects on the punch-in FX track.
   The bottom-left 4x3 square has the 12 drum effects; the bottom-right 4x3
   square has the 12 instrument effects. Hold a pad to run its effect; several

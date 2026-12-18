@@ -17,10 +17,9 @@ using namespace opxy::extensions::launchpad;
 static u32 fake_page, fake_bank, fake_mode, fake_track;
 static bool fake_enabled = true;
 static u32 fake_key_state[8][8];
-static u32 fake_active_pattern, fake_playing_bar, fake_send_mode;
+static u32 fake_active_pattern, fake_selected_pattern, fake_playing_bar, fake_send_mode;
 static u32 fake_send_fader[16];
 static u32 fake_bars[16][16];
-static u32 fake_hold_track = 0xffffffffu;
 static bool settings_poll_called, fake_reset_called;
 static u32 fake_poll_us;
 namespace opxy { namespace pattern_notes {
@@ -33,10 +32,10 @@ u32 mode() { return fake_mode; }
 void set_mode(u32 value) { if (value < 5) fake_mode = value; }
 u32 selected_track() { return fake_track; }
 u32 active_pattern() { return fake_active_pattern; }
+u32 selected_pattern() { return fake_selected_pattern; }
 u32 held_pattern() { return fake_active_pattern; }
 u32 send_mode() { return fake_send_mode; }
 u32 send_fader(u32 track) { return track < 16 ? fake_send_fader[track] : 0xffffffffu; }
-u32 hold_fader_track() { return fake_hold_track; }
 u32 pattern_bars(u32 track, u32 pattern) {
     return track < 16 && pattern < 16 ? fake_bars[track][pattern] : 0;
 }
@@ -203,6 +202,18 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, 29, 9));
     CHECK(has_message(0x0b, 0xb0, 19, 49));
 
+    // Pattern select: the selected pattern pad is purple, even when empty.
+    sent_count = 0;
+    fake_selected_pattern = 2;  // track 1 pattern 2 (empty)
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 49));
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 0));
+    sent_count = 0;
+    fake_selected_pattern = 0;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));
+    sent_count = 0;
+
     // The active pattern always shows its length without holding a pad: three
     // white bars, and bar 2 pulses light blue because it plays now.
     sent_count = 0;
@@ -286,23 +297,6 @@ int main() {
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
-    // Holding a send button shows one temporary fader on the column directly
-    // right of the active track (track 1 -> column 1), with pattern pads on the
-    // other columns.
-    sent_count = 0;
-    fake_send_mode = opxy::pattern_notes::kSendModeFx1;
-    fake_hold_track = 0;
-    fake_send_fader[0] = 4;
-    pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(3, 1), 21));  // row_up 4 marker on column 1
-    CHECK(has_message(0x09, 0x90, pad_note(4, 1), 1));   // below marker dim white
-    CHECK(!has_message(0x09, 0x90, pad_note(3, 0), 21)); // column 0 stays pattern pads
-    sent_count = 0;
-    fake_hold_track = 0xffffffffu;
-    fake_send_mode = opxy::pattern_notes::kSendModeOff;
-    pump(12);
-    sent_count = 0;
-
     // Holding the amber mixer button turns every track column into a volume
     // fader: the bottom row is dim red when unmuted and bright red when muted.
     // Row 5 is the third row from the top (0 dB) and row 1 is -60 dB.
@@ -341,6 +335,18 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::session, 1));
     CHECK(has_message(0x0b, 0xb0, 89, 0));              // track column dark
     CHECK(has_message(0x0b, 0xb0, 19, 0));
+    // Scene delete view: every used scene is red and pulsing.
+    sent_count = 0;
+    clear_key_states();
+    fake_key_state[0][0] = 1 | opxy::pattern_notes::kLedSceneUsed |
+                           opxy::pattern_notes::kLedSceneDelete;
+    fake_key_state[1][0] = 1 | opxy::pattern_notes::kLedSceneUsed |
+                           opxy::pattern_notes::kLedSceneDelete |
+                           opxy::pattern_notes::kLedSceneCurrent;
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(7, 0), 5));
+    CHECK(has_message(0x09, 0x92, pad_note(7, 1), 5));
+    CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 49));
     sent_count = 0;
     fake_mode = opxy::pattern_notes::kModePatterns;
     pump(12);
@@ -531,9 +537,10 @@ int main() {
     fake_key_state[0][7] = 1 | opxy::pattern_notes::kLedBlackKey;      // black C#
     fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedBrain;         // Brain
     fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedScale;         // scale major
-    fake_key_state[0][2] = 1 | 2 | opxy::pattern_notes::kLedQuant;     // quantization selected
+    fake_key_state[0][2] = 1 | 2 | opxy::pattern_notes::kLedQuant;     // launch quantization active
+    fake_key_state[0][1] = 1 | 2 | opxy::pattern_notes::kLedSceneQuant; // scene launch quantization active
     fake_key_state[0][0] = 1 | 2 | opxy::pattern_notes::kLedEnable;    // enable on
-    fake_key_state[1][0] = 1 | opxy::pattern_notes::kLedSceneOrder;    // scenes descending
+    fake_key_state[1][1] = 1 | opxy::pattern_notes::kLedSceneOrder;    // scenes descending
     sent_count = 0;
     fake_mode = opxy::pattern_notes::kModeSettings;
     pump(12);
@@ -542,16 +549,17 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 49));   // black key purple
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 9));    // Brain amber
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));   // scale light blue
-    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // selected quantization
-    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 49));   // scene order descending purple
+    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // launch quantization active
+    CHECK(has_message(0x09, 0x90, pad_note(6, 0), 21));   // scene launch quantization active
+    CHECK(has_message(0x09, 0x90, pad_note(6, 1), 49));   // scene order descending purple
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim
     CHECK(has_message(0x0b, 0xb0, 69, 0));                // track LEDs blank
     CHECK(has_message(0x0b, 0xb0, 89, 0));
     // Ascending scene order: the scene order pad turns light blue.
     sent_count = 0;
-    fake_key_state[1][0] = 1 | 2 | opxy::pattern_notes::kLedSceneOrder;
+    fake_key_state[1][1] = 1 | 2 | opxy::pattern_notes::kLedSceneOrder;
     pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));
     // Launch XY off keeps the User settings panel visible so enable is reachable.
     sent_count = 0;
     fake_enabled = false;

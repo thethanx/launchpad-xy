@@ -22,6 +22,7 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Pattern grid | Empty, missing or unused pad | Off (0) |
 | Pattern grid | Pattern with notes, tracks 1 to 8 | Light blue (37); pulses when queued or playing |
 | Pattern grid | Pattern with notes, tracks 9 to 16 | Purple (49); pulses when queued or playing |
+| Pattern grid | Pattern selected with pattern select | Purple (49); pulses when queued or playing |
 | Pattern grid | Muted track column | Red (5); pulses when queued or playing |
 | Pattern grid | Create pad for the next pattern | Dim white (1) |
 | Pattern right column | Bar 1 to 4, not playing | White (3) |
@@ -40,6 +41,7 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Send faders | Send 1 level / Send 2 level | Green (21) / Light blue (37) |
 | Scene mode | Used current scene | Green (21) |
 | Scene mode | Other used scene | Purple (49) |
+| Scene mode | Written scene in delete view | Red (5), pulsing |
 | Scene mode | Unused scene | Off (0) |
 | Keys mode | Root pitch class | Light blue (37) |
 | Keys mode | Other note | White (3) |
@@ -50,8 +52,8 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Drum volume slider / current slider pad | Dim purple (51) / Purple (49) |
 | Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
 | User settings | White key / Black key | White (3) / Purple (49) |
-| User settings | Scale pad / Quantization pad | Light blue (37) / Dim white (1) |
-| User settings | Selected root, scale or quantization pad | Green (21) |
+| User settings | Scale pad / Quantization buttons | Light blue (37) / Dim white (1) |
+| User settings | Selected root, scale or active quantization button | Green (21) |
 | User settings | Brain pad, off / on | Amber (9) / Green (21) |
 | User settings | Launch XY enable, on / off | Green (21) / Red (5) |
 | User settings | Scene order, descending / ascending | Purple (49) / Light blue (37) |

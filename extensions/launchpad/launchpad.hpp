@@ -33,10 +33,12 @@ struct Led { u8 value; bool pulse; };
 // when it is empty; dim white just below the last pattern when the track can
 // hold one more, to create and launch it; purple when it has notes on tracks
 // 9 to 16, light blue on tracks 1 to 8; pulsing in that colour while the
-// pattern is queued or playing. On a muted track the whole column is red
-// (including empty, missing and create pads), pulsing on the queued or playing
-// pad.
-inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
+// pattern is queued or playing. The pattern selected with pattern select is
+// purple (pulsing while queued or playing), even when it is empty. On a muted
+// track the whole column is red (including empty, missing and create pads),
+// pulsing on the queued or playing pad.
+inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing,
+                   u32 selected_pattern = 0) {
     if (track >= 16 || pattern >= 16) return Led{kOff, false};
     const bool current = grid.current[track] == pattern;
     const bool muted = grid.muted[track] != 0;
@@ -46,6 +48,12 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
         return Led{kRed, false};
     }
     const u32 count = grid.counts[track];
+    const bool selected = selected_pattern && pattern < count &&
+        selected_pattern == track * 16u + pattern + 1u;
+    if (selected) {
+        if (grid.queued[track] == pattern + 1 || (playing && current)) return Led{kPurple, true};
+        return Led{kPurple, false};
+    }
     if (pattern == count && count > 0 && count < 16) return Led{kDimWhite, false};
     if (pattern >= count) return Led{kOff, false};
     if (!grid.notes[track][pattern]) return Led{kOff, false};
@@ -70,8 +78,8 @@ inline Led send_fader_led(u32 level, u32 marker, u8 colour = kLightBlue) {
 inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false}; }
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
-// green for the selected pad, white keys white, black keys purple, scale pads
-// light blue, quantization pads dim white, Brain amber, and the enable pad
+// green for the selected pad or an active cyclic setting, white keys white,
+// black keys purple, scale pads light blue, Brain amber, and the enable pad
 // green when on or red when off. Keys mode: volume slider pads dim purple (the
 // current position bright purple), light blue on a root pitch class, white on
 // other notes, off on chromatic notes outside the stock Brain scale, red while
@@ -84,6 +92,8 @@ inline Led key_led(u32 state) {
         return Led{(state & 2u) ? kGreen : kRed, false};
     if (state & opxy::pattern_notes::kLedSceneOrder)
         return Led{(state & 2u) ? kLightBlue : kPurple, false};
+    if (state & opxy::pattern_notes::kLedSceneQuant)
+        return Led{(state & 2u) ? kGreen : kDimWhite, false};
     if (state & opxy::pattern_notes::kLedBrain)
         return Led{(state & 2u) ? kGreen : kAmber, false};
     if (state & opxy::pattern_notes::kLedQuant)
@@ -111,20 +121,14 @@ inline Led key_led(u32 state) {
 }
 
 // One pad of the Scene mode grid: green for the used current scene, purple for
-// another used scene, off for an unused scene.
+// another used scene, off for an unused scene. In delete view every used scene
+// is red and pulsing.
 inline Led scene_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
+    if (state & opxy::pattern_notes::kLedSceneDelete) return Led{kRed, true};
     if (state & opxy::pattern_notes::kLedSceneCurrent) return Led{kGreen, false};
     if (state & opxy::pattern_notes::kLedSceneUsed) return Led{kPurple, false};
     return Led{kOff, false};
-}
-
-// The grid column of the single temporary fader while a send or mixer button
-// is held: right of the active track's column, or left for tracks 8 and 16.
-inline u32 fader_hold_column(u32 track) {
-    if (track >= 16) return 0xffffffffu;
-    const u32 column = track % 8u;
-    return column == 7u ? 6u : column + 1u;
 }
 
 // Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
@@ -133,6 +137,7 @@ inline u32 fader_hold_column(u32 track) {
 // length bars 1 to 4 (the active bar pulses light blue), the fifth and sixth
 // are the FX I (green) and FX II (light blue) send buttons, the seventh is the
 // amber mixer button, and the bottom is the purple pattern select button.
+// Pressing Session while already in Pattern view opens Performance view.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, scene = 96, keys = 97, user = 98;
