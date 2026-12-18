@@ -52,7 +52,7 @@ void send_leds() {
         sent_valid = true;
     }
     const u32 mode = opxy::pattern_notes::mode();
-    if (!opxy::pattern_notes::enabled() && mode != kModeSettings) {
+    if (!opxy::pattern_notes::enabled() && mode != opxy::pattern_notes::kModeSettings) {
         // Launch XY off: blank every pad, top button and track light once.
         u32 length = 0, messages = 0;
         for (u32 i = 0; i < kPads && messages < 16; ++i) {
@@ -83,8 +83,8 @@ void send_leds() {
     }
     const u32 page = opxy::pattern_notes::page() < 2 ? opxy::pattern_notes::page() : 0;
     const u32 bank = opxy::pattern_notes::track_bank() < 2 ? opxy::pattern_notes::track_bank() : 0;
-    const bool keys = mode == kModeKeys;
-    const bool settings = mode == kModeSettings;
+    const bool keys = mode == opxy::pattern_notes::kModeKeys;
+    const bool settings = mode == opxy::pattern_notes::kModeSettings;
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
     u32 key_states[kPads];
@@ -106,13 +106,14 @@ void send_leds() {
     for (u32 i = 0; i < 8 && messages < 16; ++i) {
         const u8 number = static_cast<u8>(91 + i);
         u8 value = 0;
-        if (number == cc::session) value = mode == 0 ? kGreen : kDimWhite;
+        const bool patterns = mode == opxy::pattern_notes::kModePatterns;
+        if (number == cc::session) value = patterns ? kGreen : kDimWhite;
         else if (number == cc::keys) value = keys ? kGreen : kDimWhite;
         else if (number == cc::user) value = settings ? kGreen : kDimWhite;
-        else if (mode == 0 && number == cc::up) value = page ? kDimWhite : kGreen;
-        else if (mode == 0 && number == cc::down) value = page ? kGreen : kDimWhite;
-        else if (mode == 0 && number == cc::left) value = bank ? kDimWhite : kGreen;
-        else if (mode == 0 && number == cc::right) value = bank ? kGreen : kDimWhite;
+        else if (patterns && number == cc::up) value = page ? kDimWhite : kGreen;
+        else if (patterns && number == cc::down) value = page ? kGreen : kDimWhite;
+        else if (patterns && number == cc::left) value = bank ? kDimWhite : kGreen;
+        else if (patterns && number == cc::right) value = bank ? kGreen : kDimWhite;
         if (sent_buttons[i] == value) continue;
         sent_buttons[i] = value;
         cc_led_packet(outgoing + length, number, value);
@@ -138,7 +139,7 @@ void init() {
         reset();
         opxy::pattern_notes::set_page(0);
         opxy::pattern_notes::set_track_bank(0);
-        opxy::pattern_notes::set_mode(0);
+        opxy::pattern_notes::set_mode(opxy::pattern_notes::kModePatterns);
         if (services.set_interface) services.set_interface(device, kMidiInterface, 0);
         init_step = 1;
         return;

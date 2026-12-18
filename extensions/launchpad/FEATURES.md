@@ -124,16 +124,16 @@ The step-by-step user guide is in [LAUNCH_XY.md](LAUNCH_XY.md).
     `phrygian`, `lydian`, `mixo`, `minor`, `locrian`. Row 4 column 0 is
     `chromatic`.
   - Row 6 columns 0 to 7 are launch quantization: `off`, `1/32`, `1/16`, `1/8`,
-    `1/4`, `1/2`, `1 bar`, `pat end`.
+    `1/4`, `1/2`, `1 bar`, `pattern`.
   - Bottom-left (row 8, column 0) toggles Launch XY on or off.
   - Other pads are dark and do nothing.
 - Pressing a root key sets the root note. Pressing a scale pad sets the scale.
   Pressing `Brain` sets root and scale to `brain`. Pressing quantization sets the
   launch timing. Pressing enable toggles Launch XY.
 - The selected root, scale and quantization pads are green; the active `Brain`
-  pad is green when both root and scale are `brain`. White keys are white, black
-  keys purple, scale pads light blue, quantization pads dim white, `Brain`
-  amber, and enable green when on or red when off.
+  pad is green when root or scale is `brain`. White keys are white, black keys
+  purple, scale pads light blue, quantization pads dim white, `Brain` amber,
+  and enable green when on or red when off.
 - Each selection shows a popup for about 2 seconds, for example `root note: C`,
   `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8` or
   `launch XY: off`. Quick presses apply in order; leaving settings mode clears

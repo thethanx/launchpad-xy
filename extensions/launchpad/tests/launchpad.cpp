@@ -334,15 +334,15 @@ int main() {
     // quantization dim white, Brain amber, enable green when on / red when off.
     for (u32 c = 0; c < 8; ++c)
         for (u32 r = 0; r < 8; ++r) fake_key_state[c][r] = 0;
-    fake_key_state[0][6] = 1 | 2 | 512;   // white C selected
-    fake_key_state[1][6] = 1 | 512;       // white D
-    fake_key_state[0][7] = 1 | 1024;      // black C#
-    fake_key_state[7][7] = 1 | 8192;      // Brain
-    fake_key_state[0][5] = 1 | 2048;      // scale major
-    fake_key_state[0][2] = 1 | 2 | 4096;  // quantization selected
-    fake_key_state[0][0] = 1 | 2 | 16384; // enable on
+    fake_key_state[0][6] = 1 | 2 | opxy::pattern_notes::kLedWhiteKey;   // white C selected
+    fake_key_state[1][6] = 1 | opxy::pattern_notes::kLedWhiteKey;       // white D
+    fake_key_state[0][7] = 1 | opxy::pattern_notes::kLedBlackKey;      // black C#
+    fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedBrain;         // Brain
+    fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedScale;         // scale major
+    fake_key_state[0][2] = 1 | 2 | opxy::pattern_notes::kLedQuant;     // quantization selected
+    fake_key_state[0][0] = 1 | 2 | opxy::pattern_notes::kLedEnable;    // enable on
     sent_count = 0;
-    fake_mode = 2;
+    fake_mode = opxy::pattern_notes::kModeSettings;
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 21));   // selected white key
     CHECK(has_message(0x09, 0x90, pad_note(1, 1), 3));    // white key
@@ -357,14 +357,14 @@ int main() {
     // Launch XY off keeps the User settings panel visible so enable is reachable.
     sent_count = 0;
     fake_enabled = false;
-    fake_key_state[0][0] = 1 | 16384;  // enable off
+    fake_key_state[0][0] = 1 | opxy::pattern_notes::kLedEnable;  // enable off
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 5));    // enable red
     CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 0));   // panel stays lit
     // Leaving settings while Launch XY is off blanks the panel but keeps User
     // visible so settings can be opened again.
     sent_count = 0;
-    fake_mode = 1;
+    fake_mode = opxy::pattern_notes::kModeKeys;
     pump(12);
     CHECK(has_message(0x0b, 0xb0, cc::user, 1));          // User dim white
     CHECK(has_message(0x0b, 0xb0, cc::keys, 0));

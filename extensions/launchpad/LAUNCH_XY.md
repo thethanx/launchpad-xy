@@ -164,7 +164,7 @@ the top:
 | 2 | White keys `C D E F G A B` in columns 1 to 7; column 8 is dark |
 | 3 | Scales `major`, `dorian`, `phrygian`, `lydian`, `mixo`, `minor`, `locrian` in columns 1 to 7; column 8 is dark |
 | 4 | `chromatic` at column 1; other pads dark |
-| 6 | Launch quantization `off`, `1/32`, `1/16`, `1/8`, `1/4`, `1/2`, `1 bar`, `pat end` in columns 1 to 8 |
+| 6 | Launch quantization `off`, `1/32`, `1/16`, `1/8`, `1/4`, `1/2`, `1 bar`, `pattern` in columns 1 to 8 |
 | 8 (bottom) | Launch XY enable toggle at column 1; other pads dark |
 
 Press a white or black key to set the root note. Press a scale pad to set the
@@ -173,10 +173,9 @@ to set the launch timing. Press the bottom-left pad to turn Launch XY on or
 off.
 
 Colours: the selected root key, scale pad and quantization pad are green; the
-`Brain` pad is green when both root and scale are `brain`. White keys are white,
-black keys purple, scale pads light blue, quantization pads dim white, `Brain`
-amber, and the enable pad green when on or red when off. All other pads are
-dark.
+`Brain` pad is green when root or scale is `brain`. White keys are white, black
+keys purple, scale pads light blue, quantization pads dim white, `Brain` amber,
+and the enable pad green when on or red when off. All other pads are dark.
 
 Each selection shows a popup on the XY screen for about 2 seconds, such as
 `root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`
@@ -184,9 +183,9 @@ or `launch XY: off`. Quick presses apply in order; leaving settings mode clears
 queued actions. The enable pad toggles Launch XY after settings load.
 
 Launch quantization choices are `off`, `1/32` (default), `1/16`, `1/8`, `1/4`,
-`1/2`, `1 bar` and `pat end`. `off` starts every launch at once, even while
+`1/2`, `1 bar` and `pattern`. `off` starts every launch at once, even while
 playing. Note divisions wait for the next boundary of that division in the
-transport clock. `pat end` waits for the track's current pattern to wrap and
+transport clock. `pattern` waits for the track's current pattern to wrap and
 finish. A launch pressed while stopped starts at once.
 
 Root note choices are `C` to `B` or `brain`. Scale choices are `chromatic`,

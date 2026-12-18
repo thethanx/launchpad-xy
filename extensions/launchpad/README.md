@@ -14,7 +14,7 @@ In User settings mode, the top two rows are root piano keys: the second row has
 white keys C to B, and the top row has black keys in 2 and 3 groups, with
 `Brain` at the far top-right. Row 3 has the seven Brain mode scales (`major`,
 `dorian`, `phrygian`, `lydian`, `mixo`, `minor`, `locrian`), row 4 column 0 is
-`chromatic`, row 6 selects launch quantization (`off` to `pat end`) and the
+`chromatic`, row 6 selects launch quantization (`off` to `pattern`) and the
 bottom-left pad toggles Launch XY on or off. A selection shows a short popup
 such as `root note: C`, `scale: dorian`, `key/scale: brain` or
 `launch quantization: 1/8`. Quick presses apply in order; leaving settings mode
