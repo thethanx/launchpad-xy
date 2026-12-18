@@ -61,7 +61,7 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   outside the Brain scale in chromatic mode.
 - Drum track: bottom-left 6x4 plays 24 samples; top-left 6x2 triggers 12
   punch-in FX; right column sets the volume of held drum pads.
-- Duplicate pad messages are ignored; shared notes release on the last pad up.
+- Duplicate pad messages are ignored. A second pad on the same pitch is suppressed and does not keep the note alive; the pad that started the note always releases it.
 - Launchpad notes keep their mapped pitch through the stock Brain map, so the
   release always reaches the note that started.
 
