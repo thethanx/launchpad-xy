@@ -21,12 +21,14 @@ inline u8 pad_note(u32 row, u32 column) {
 }
 
 // Palette values: 0 off, 1 dim white and 21 green were checked on the device;
-// 3 white, 5 red, 7 dim red, 9 amber, 37 light blue, 49 purple and 51 dim
-// purple are the Mini MK3 palette entries from its Programmer's Reference.
+// 3 white, 5 red, 7 dim red, 9 amber, 37 light blue, 49 purple, 51 dim
+// purple, 53 bright magenta, 82 pink, 95 bright pink and 96 bright orange are
+// the Mini MK3 palette entries from its Programmer's Reference.
 // Channel 1 (status 0x90) is static; channel 3 (status 0x92) pulses.
 const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kDimRed = 7,
          kAmber = 9, kGreen = 21, kLightBlue = 37, kPurple = 49,
-         kDimPurple = 51;
+         kDimPurple = 51, kBrightMagenta = 53, kPink = 82,
+         kBrightPink = 95, kBrightOrange = 96;
 struct Led { u8 value; bool pulse; };
 
 // The pad for one track's pattern: dark when the track does not hold it or
@@ -83,31 +85,42 @@ inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false};
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
 // green for the selected pad or an active cyclic setting, white keys white,
-// black keys purple, scale pads light blue, Brain amber, and the enable pad
-// green when on or red when off, new pattern length pads green/light blue/
-// purple/amber for 1/2/3/4 bars. Keys mode: light blue on a root pitch class,
-// white on other notes, off on chromatic notes outside the stock Brain scale,
-// red while a note is actively playing, light blue on the 24 drum pads of a
-// drum track (white while a drum note plays, red when muted, dark without a
-// sample), red on the drum page's bottom-right mute modifier, amber (pulsing
-// while held) on the 6x2 punch-in FX pads of a drum track or hybrid instrument
-// Keys mode, green (pulsing while held) on the two hybrid pitch bend pads,
-// green/dim white on the hybrid arp toggle, light blue/dim white on the hybrid
-// arp options, and white/light blue on the hybrid pattern bar pads.
+// black keys purple, scale pads light blue, Brain amber, enable green when on
+// or red when off, default key mode green for hybrid or light blue for full,
+// and new pattern length pads green/light blue/purple/amber/pink/bright
+// pink/bright magenta/bright orange for 1 to 8 bars. Keys mode: light blue on a
+// root pitch class, white on other notes, off on chromatic notes outside the
+// stock Brain scale, red while a note is actively playing, light blue on the
+// 24 drum pads of a drum track (white while a drum note plays, red when muted,
+// dark without a sample), red on the drum page's bottom mute modifier in
+// column 7, amber (pulsing while held) on the 6x2 punch-in FX pads of a drum
+// track or hybrid instrument Keys mode, green (pulsing while held) on the two
+// hybrid pitch bend pads, green/dim white on the hybrid arp toggle, light
+// blue/dim white on the hybrid arp options, white/light blue on the lower
+// pattern bar pads (bars 1 to 4), and pink on the upper pattern bar pads
+// (bars 5 to 8, pulsing while playing).
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedArpOption)
         return Led{(state & 2u) ? kLightBlue : kDimWhite, false};
     if (state & opxy::pattern_notes::kLedArpToggle)
         return Led{(state & 2u) ? kGreen : kDimWhite, false};
+    if (state & opxy::pattern_notes::kLedKeyMode)
+        return Led{(state & 2u) ? kGreen : kLightBlue, false};
     if (state & opxy::pattern_notes::kLedNewPatternLength) {
-        const u32 bars = ((state >> 1) & 3u) + 1u;
+        const u32 bars = ((state >> 1) & 7u) + 1u;
         const u8 colour = bars == 1 ? kGreen : bars == 2 ? kLightBlue
-                        : bars == 3 ? kPurple : kAmber;
+                        : bars == 3 ? kPurple : bars == 4 ? kAmber
+                        : bars == 5 ? kPink : bars == 6 ? kBrightPink
+                        : bars == 7 ? kBrightMagenta : kBrightOrange;
         return Led{colour, false};
     }
-    if (state & opxy::pattern_notes::kLedPatternBar)
-        return Led{(state & 4u) ? kLightBlue : kWhite, (state & 4u) != 0};
+    if (state & opxy::pattern_notes::kLedPatternBar) {
+        const bool high = (state & 2u) != 0;
+        const bool playing = (state & 4u) != 0;
+        if (high) return Led{kPink, playing};
+        return Led{playing ? kLightBlue : kWhite, playing};
+    }
     if (state & opxy::pattern_notes::kLedPerformancePercussion)
         return Led{(state & 256u) ? kWhite : kRed, (state & 4u) != 0};
     if (state & opxy::pattern_notes::kLedEnable)
@@ -171,9 +184,10 @@ inline Led scene_led(u32 state) {
 // Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
 // column selects tracks: 89 (top) is track 1 and 19 (bottom) is track 8. In
 // Pattern view the track column's top four buttons show the active pattern's
-// length bars 1 to 4 (the active bar pulses light blue), the fifth and sixth
-// are the FX I (green) and FX II (light blue) send buttons, the seventh is the
-// amber mixer button, and the bottom is the purple pattern select button.
+// length bars 1 to 4 (white, the active bar pulses light blue), or bars 5 to 8
+// in pink while a bar from 5 to 8 plays (the active bar pulses); the fifth and
+// sixth are the FX I (green) and FX II (light blue) send buttons, the seventh
+// is the amber mixer button, and the bottom is the purple pattern select button.
 // Pressing Session while already in Pattern view opens Performance view.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
@@ -187,9 +201,13 @@ inline Led track_column_led(u32 index, u32 mode, u32 track, u32 bars, u32 active
         return Led{index == track ? kGreen : kDimWhite, false};
     if (mode != opxy::pattern_notes::kModePatterns) return Led{kOff, false};
     if (index < 4) {
-        if (index >= bars) return Led{kOff, false};
-        if (active_bar == index + 1) return Led{kLightBlue, true};
-        return Led{kWhite, false};
+        const bool high = active_bar > 4;
+        const u32 offset = high ? 4u : 0u;
+        const u32 visible = bars > offset ? bars - offset : 0u;
+        if (index >= visible) return Led{kOff, false};
+        if (active_bar == offset + index + 1)
+            return Led{high ? kPink : kLightBlue, true};
+        return Led{high ? kPink : kWhite, false};
     }
     if (index == 4) return Led{kGreen, false};
     if (index == 5) return Led{kLightBlue, false};

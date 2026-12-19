@@ -246,6 +246,31 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, 89, 3));
     CHECK(has_message(0x0b, 0xb2, 79, 37));
     CHECK(has_message(0x0b, 0xb0, 69, 3));
+    // Playing bars 5 to 8 turns the four length pads pink: bars outside the
+    // pattern length are dark, and the playing bar pulses pink.
+    sent_count = 0;
+    fake_bars[1][1] = 8;
+    fake_playing_bar = 6;
+    pump(12);
+    CHECK(has_message(0x0b, 0xb0, 89, 82));
+    CHECK(has_message(0x0b, 0xb2, 79, 82));
+    CHECK(has_message(0x0b, 0xb0, 69, 82));
+    CHECK(has_message(0x0b, 0xb0, 59, 82));
+    CHECK(!has_message(0x0b, 0xb0, 89, 3));
+    CHECK(!has_message(0x0b, 0xb0, 79, 3));
+    sent_count = 0;
+    fake_bars[1][1] = 6;
+    fake_playing_bar = 5;
+    pump(12);
+    CHECK(has_message(0x0b, 0xb2, 89, 82));  // bar 5 plays pink
+    CHECK(has_message(0x0b, 0xb0, 79, 82));  // bar 6 pink
+    CHECK(has_message(0x0b, 0xb0, 69, 0));   // bars 7 and 8 dark
+    CHECK(has_message(0x0b, 0xb0, 59, 0));
+    sent_count = 0;
+    fake_active_pattern = 1;
+    fake_bars[0][0] = 1;
+    fake_playing_bar = 1;
+    pump(12);
 
     // A muted track turns its whole grid column red, including empty,
     // missing and create pads; the current playing pattern pulses red.
@@ -508,6 +533,8 @@ int main() {
     fake_key_state[6][1] = 1 | opxy::pattern_notes::kLedPitchBendUp;  // bend up
     fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedPatternBar;  // bar 1 white
     fake_key_state[7][6] = 1 | opxy::pattern_notes::kLedPatternBar | 4;  // playing bar pulses light blue
+    fake_key_state[7][3] = 1 | opxy::pattern_notes::kLedPatternBar | 2;  // bar 5 pink
+    fake_key_state[7][2] = 1 | opxy::pattern_notes::kLedPatternBar | 2 | 4;  // playing bar 6 pulses pink
     fake_key_state[7][0] = 1 | opxy::pattern_notes::kLedDrumMute;  // drum mute modifier red
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));  // root is light blue
@@ -527,10 +554,13 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(6, 0), 3));   // active drum pad flashes white
     CHECK(!has_message(0x09, 0x90, pad_note(6, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(6, 3), 5));   // muted active drum pad stays red
-    CHECK(has_message(0x09, 0x90, pad_note(7, 7), 5));   // drum page mute modifier is red
+    CHECK(has_message(0x09, 0x90, pad_note(7, 7), 5));   // drum mute modifier role is red
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 3));   // hybrid bar: white
     CHECK(has_message(0x09, 0x92, pad_note(1, 7), 37)); // playing bar pulses light blue
     CHECK(!has_message(0x09, 0x90, pad_note(1, 7), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(4, 7), 82));  // bar 5 pink
+    CHECK(has_message(0x09, 0x92, pad_note(5, 7), 82));  // playing bar 6 pulses pink
+    CHECK(!has_message(0x09, 0x90, pad_note(5, 7), 82));
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));
     CHECK(has_message(0x09, 0x90, pad_note(0, 3), 9));   // amber punch pad
     CHECK(!has_message(0x09, 0x90, pad_note(0, 3), 37));
@@ -588,6 +618,9 @@ int main() {
     fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedScale;         // scale major
     fake_key_state[0][2] = 1 | 2 | opxy::pattern_notes::kLedQuant;     // launch quantization active
     fake_key_state[1][2] = 1 | opxy::pattern_notes::kLedNewPatternLength | (2u << 1); // new length 3 bars
+    fake_key_state[1][1] = 1 | opxy::pattern_notes::kLedNewPatternLength | (7u << 1); // new length 8 bars
+    fake_key_state[6][2] = 1 | 2 | opxy::pattern_notes::kLedKeyMode;    // default key mode hybrid
+    fake_key_state[5][2] = 1 | opxy::pattern_notes::kLedKeyMode;        // default key mode full
     fake_key_state[3][2] = 1 | 2 | opxy::pattern_notes::kLedSceneQuant; // scene launch quantization active
     fake_key_state[4][2] = 1 | opxy::pattern_notes::kLedSceneOrder;    // scenes descending
     fake_key_state[0][0] = 1 | 2 | opxy::pattern_notes::kLedEnable;    // enable on
@@ -601,6 +634,9 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));   // scale light blue
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // launch quantization active
     CHECK(has_message(0x09, 0x90, pad_note(5, 1), 49));   // new pattern length 3 bars purple
+    CHECK(has_message(0x09, 0x90, pad_note(6, 1), 96));   // new pattern length 8 bars bright orange
+    CHECK(has_message(0x09, 0x90, pad_note(5, 6), 21));   // default key mode hybrid green
+    CHECK(has_message(0x09, 0x90, pad_note(5, 5), 37));   // default key mode full light blue
     CHECK(has_message(0x09, 0x90, pad_note(5, 3), 21));   // scene launch quantization active
     CHECK(has_message(0x09, 0x90, pad_note(5, 4), 49));   // scene order descending purple
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim

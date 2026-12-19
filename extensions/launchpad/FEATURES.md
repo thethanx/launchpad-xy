@@ -15,7 +15,7 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   save it to the next empty scene. Releasing Scene after a save returns to
   Pattern view. In Scene mode, hold Scene 0.5 s for the scene delete view.
 - **Keys**: 8x8 note grid.
-- **User**: root, scale, Brain, launch quantization, new pattern length,
+- **User**: root, scale, Brain, launch quantization, new pattern length 1 to 8,
   scene launch quantization, scene order and enable.
 - **Arrows**: page and track bank in Pattern view; octave in Keys mode.
 
@@ -43,7 +43,8 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   empties it. Releasing Session keeps the delete view; pressing Session again
   or another mode button leaves it.
 - Right column:
-  - Top four: active pattern length, 1 to 4 bars (playing bar pulses).
+  - Top four: active pattern length, 1 to 8 bars (short release 1 to 4, long
+    press 5 to 8; playing bar pulses; bars 5 to 8 show pink).
   - Fifth and sixth (FX I green, FX II light blue) and seventh (amber mixer):
     tap one to latch its fader page on every track column. The page stays until
     the same button is tapped again, another send/mixer button is tapped, or the
@@ -87,24 +88,25 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   scale, the saved root is kept and only root pitch-class pads are lit.
 - Drum track: bottom-left 6x4 plays 24 samples (keys without a sample are dark
   and silent); top-left 6x2 triggers 12 punch-in FX. The old right-column
-  volume fader is gone. The bottom-right pad (column 8, bottom row) is a red
+  volume fader is gone. The bottom pad of column 7 is a red
   mute modifier: hold it and tap a drum pad to save that pad's level and mute
   it (off/-30 dB); hold it and tap a muted pad to restore its saved level. A
   muted pad is red, silent and does not play. The drum page also has the
-  arpeggiator toggle and options in column 7 and the active pattern's four bar
-  pads in column 8.
-- Instrument track hybrid: press Keys again while already in Keys mode to
-  toggle it. The isomorphic grid shrinks to 6x6 at the bottom-left; the top-left
+  arpeggiator toggle and options in column 7 and the active pattern's eight bar
+  pads in column 8 (bars 5 to 8 pink).
+- Instrument track hybrid: User settings row 6 column 7 chooses whether
+  Keys mode starts full or hybrid; press Keys again while already in Keys mode
+  to toggle it. The isomorphic grid shrinks to 6x6 at the bottom-left; the top-left
   6x2 holds the 12 melodic punch-in FX (MIDI 65 to 76); column 7 rows 0 and 1
   are pitch bend (bottom down, upper up; green, pulsing while held; ramps at
   600 cents/s to +/-200 cents and back); column 7 row 8 is the arpeggiator
   on/off button (dim white off, green on) with three option pads below it in
   rows 7/6/5 for encoder options 1/2/3 (speed, pattern, range; dim white off,
-  light blue on); column 8 top four pads are the active pattern's bars 1 to 4
-  (white, playing bar pulses light blue, dark beyond length; press to set
-  length), with the bottom four pads dark. Press Keys again to return to 8x8;
-  leaving Keys mode clears the hybrid setting; a drum track keeps its drum
-  layout.
+  light blue on); column 8's eight pads are the active pattern's bars 1 to 8
+  (white for bars 1 to 4, pink for bars 5 to 8, the playing bar pulses, dark
+  beyond length; press to set length). Press Keys again to return to 8x8;
+  leaving Keys mode clears the temporary toggle and the next Keys press uses
+  the saved default; a drum track keeps its drum layout.
 - Duplicate pad messages are ignored. A second pad on the same pitch is suppressed and does not keep the note alive; the pad that started the note always releases it.
 - Launchpad notes keep their mapped pitch through the stock Brain map, so the
   release always reaches the note that started.
@@ -130,13 +132,16 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 - Pads set root, scale, Brain, launch quantization, new pattern length,
   scene launch quantization, Launch XY enable (green or red) and scene order
-  (purple descending, light blue ascending). Launch quantization (row 6 column
+  (purple descending, light blue ascending), and default key mode (row 6 column
+  7: light blue full, green hybrid). Launch quantization (row 6 column
   1), new pattern length (row 6 column 2), scene launch quantization (row 6
-  column 4) and scene order (row 6 column 5) each cycle or toggle on press.
-  New pattern length is 1 to 4 bars (default 1) and applies to new patterns.
-  Saved in `user/launchpad.cfg` version 6. The first
+  column 4), scene order (row 6 column 5) and default key mode (row 6 column
+  7) each cycle or toggle on press. New pattern length is 1 to 8 bars (default
+  1) and applies to new patterns.
+  Saved in `user/launchpad.cfg` version 7. The first
   group holds launch quantization, scene launch quantization, scene order and
-  enable; the other three groups are empty for future settings.
+  enable; default key mode is at row 6 column 7, and the remaining pads are
+  empty for future settings.
 
 ## Limits
 

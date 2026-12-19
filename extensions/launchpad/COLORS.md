@@ -30,7 +30,9 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Pattern delete view | Existing empty pattern | Amber (9) |
 | Pattern delete view | Missing or create pad | Off (0) |
 | Pattern right column | Bar 1 to 4, not playing | White (3) |
-| Pattern right column | Bar playing now | Light blue (37), pulsing |
+| Pattern right column | Bar 1 to 4 playing now | Light blue (37), pulsing |
+| Pattern right column | Bars 5 to 8 while playing, not current | Pink (82) |
+| Pattern right column | Bars 5 to 8 playing now | Pink (82), pulsing |
 | Pattern right column | Send 1 button | Green (21) |
 | Pattern right column | Send 2 button | Light blue (37) |
 | Pattern right column | Mixer button | Amber (9) |
@@ -59,12 +61,14 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Hybrid pitch bend up or down pad / held | Green (21); pulse while held |
 | Keys mode | Hybrid arpeggiator toggle, off / on | Dim white (1) / Green (21) |
 | Keys mode | Hybrid arpeggiator option, arp off / on | Dim white (1) / Light blue (37) |
-| Keys mode | Hybrid pattern bar / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
-| Keys mode | Drum page mute modifier pad | Red (5) |
+| Keys mode | Pattern bars 1 to 4 / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
+| Keys mode | Pattern bars 5 to 8 / playing bar / beyond length | Pink (82) / Pink (82), pulsing / Off (0) |
+| Keys mode | Drum page mute modifier pad (column 7 bottom) | Red (5) |
 | Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
 | User settings | White key / Black key | White (3) / Purple (49) |
 | User settings | Scale pad / Quantization buttons | Light blue (37) / Dim white (1) |
-| User settings | New pattern length, 1 / 2 / 3 / 4 bars | Green (21) / Light blue (37) / Purple (49) / Amber (9) |
+| User settings | New pattern length, 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 bars | Green (21) / Light blue (37) / Purple (49) / Amber (9) / Pink (82) / Bright pink (95) / Bright magenta (53) / Bright orange (96) |
+| User settings | Default key mode, full / hybrid | Light blue (37) / Green (21) |
 | User settings | Selected root, scale or active quantization button | Green (21) |
 | User settings | Brain pad, off / on | Amber (9) / Green (21) |
 | User settings | Launch XY enable, on / off | Green (21) / Red (5) |
