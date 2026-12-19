@@ -14,12 +14,13 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 
 | Area | Item | Current color |
 | --- | --- | --- |
-| Top buttons | Active Session, Scene, Keys or User button | Green (21); Scene is purple (49) |
+| Top buttons | Active Session, Scene, Keys or User button | Green (21) |
 | Top buttons | Session in Performance page | Amber (9) |
 | Top buttons | Other mode buttons | Dim white (1) |
 | Top buttons | Active arrow | Green (21) |
 | Top buttons | Other arrow | Dim white (1) |
 | Pattern grid | Empty, missing or unused pad | Off (0) |
+| Pattern grid | Empty pattern playing now | Dim white (1), pulsing |
 | Pattern grid | Pattern with notes, tracks 1 to 8 | Light blue (37); pulses when queued or playing |
 | Pattern grid | Pattern with notes, tracks 9 to 16 | Purple (49); pulses when queued or playing |
 | Pattern grid | Pattern selected with pattern select | Purple (49); pulses when queued or playing |
@@ -31,7 +32,8 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Pattern right column | Send 2 button | Light blue (37) |
 | Pattern right column | Mixer button | Amber (9) |
 | Pattern right column | Pattern select button | Purple (49) |
-| Performance page | Drum and instrument punch-in FX pads | Amber (9); pulse while held; white while sounding |
+| Performance page | Percussion punch-in FX pads | Red (5); pulse while held; white while sounding |
+| Performance page | Melodic punch-in FX pads | Amber (9); pulse while held; white while sounding |
 | Performance page | Tape keys | Purple (49); pulse while held; white while sounding |
 | Performance page | Send rows, lower 30% / top 75% | Green (21) / Light blue (37) |
 | Mixer faders | Lit range below the level | Dim white (1) |
@@ -41,6 +43,7 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Send faders | Send 1 level / Send 2 level | Green (21) / Light blue (37) |
 | Scene mode | Used current scene | Green (21) |
 | Scene mode | Other used scene | Purple (49) |
+| Scene mode | Queued scene, current / other | Green (21) / Purple (49), pulsing |
 | Scene mode | Written scene in delete view | Red (5), pulsing |
 | Scene mode | Unused scene | Off (0) |
 | Keys mode | Root pitch class | Light blue (37) |
@@ -48,12 +51,17 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Note playing now | Red (5) |
 | Keys mode | Note outside Brain scale (chromatic) | Off (0) |
 | Keys mode | Drum pad / drum pad playing / muted drum pad | Light blue (37) / White (3) / Red (5) |
+| Keys mode | Drum pad without a sample | Off (0) |
 | Keys mode | Punch-in FX pad / held punch-in FX pad (drum or hybrid) | Amber (9); pulse while held |
 | Keys mode | Hybrid pitch bend up or down pad / held | Green (21); pulse while held |
-| Keys mode | Drum or hybrid volume slider / current slider pad | Dim purple (51) / Purple (49) |
+| Keys mode | Hybrid arpeggiator toggle, off / on | Dim white (1) / Green (21) |
+| Keys mode | Hybrid arpeggiator option, arp off / on | Dim white (1) / Light blue (37) |
+| Keys mode | Hybrid pattern bar / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
+| Keys mode | Drum volume slider / current slider pad | Dim purple (51) / Purple (49) |
 | Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
 | User settings | White key / Black key | White (3) / Purple (49) |
 | User settings | Scale pad / Quantization buttons | Light blue (37) / Dim white (1) |
+| User settings | New pattern length, 1 / 2 / 3 / 4 bars | Green (21) / Light blue (37) / Purple (49) / Amber (9) |
 | User settings | Selected root, scale or active quantization button | Green (21) |
 | User settings | Brain pad, off / on | Amber (9) / Green (21) |
 | User settings | Launch XY enable, on / off | Green (21) / Red (5) |

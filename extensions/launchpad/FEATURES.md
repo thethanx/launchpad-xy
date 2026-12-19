@@ -7,27 +7,32 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 - **Session**: Pattern view. Press Session while already in Pattern view for
   the Performance page; press it again to return.
-- **Scene** (Drums button, purple): 64 scenes. Hold Scene and tap an empty
-  scene to save the active scene there; hold Scene and tap Session to save it
-  to the next empty scene. Releasing Scene after a save returns to Pattern
-  view. In Scene mode, hold Scene 0.5 s for the scene delete view.
+- **Scene** (Drums button, green when active): 64 scenes. Hold Scene and tap
+  an empty scene to save the active scene there; hold Scene and tap Session to
+  save it to the next empty scene. Releasing Scene after a save returns to
+  Pattern view. In Scene mode, hold Scene 0.5 s for the scene delete view.
 - **Keys**: 8x8 note grid.
-- **User**: root, scale, Brain, launch quantization, scene launch
-  quantization, scene order and enable.
+- **User**: root, scale, Brain, launch quantization, new pattern length,
+  scene launch quantization, scene order and enable.
 - **Arrows**: page and track bank in Pattern view; octave in Keys mode.
 
 ## Pattern view
 
 - Columns are the current bank's tracks. Rows are the current page's patterns.
 - Tap a pad to launch it. The dim white create pad copies the last pattern,
-  clears it and launches it.
+  clears it and launches it at the new pattern length setting.
+- Hold a used pattern pad, then press an empty pad in the same track (an
+  existing empty pattern, or the create pad for the next slot), to copy the
+  held pattern into it without launching. Release the source pad to end the
+  copy chord; a non-empty target launches normally.
+- An empty pattern that is playing pulses dim white.
 - Hold the purple bottom track-column button (CC 19) and tap a pattern to
   select it without launching it. The selected pattern's pad turns purple
   until a normal launch clears the selection. The bars show the selected
   pattern's length and playing bar as before.
 - Light blue: notes on tracks 1 to 8. Purple: notes on tracks 9 to 16. Pulsing:
-  queued or playing. Dark: empty or missing. Muted track: red column; the mute
-  stays on pattern change.
+  queued or playing (an empty playing pattern pulses dim white). Dark: empty
+  or missing. Muted track: red column; the mute stays on pattern change.
 - Right column:
   - Top four: active pattern length, 1 to 4 bars (playing bar pulses).
   - Fifth and sixth (FX I green, FX II light blue) and seventh (amber mixer):
@@ -39,16 +44,19 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
     the current bank becomes a temporary fader. It changes each track live and
     restores all previous values on release. The mixer's bottom row still
     toggles that track's mute.
-  - The mixer page makes each grid column a track volume fader (top maximum,
-    third row 0 dB, seventh row -60 dB) with dim/bright red mute pads on the
-    bottom row.
+  - The mixer page makes each grid column a track volume fader with the XY
+    mixer's linear Q31 levels: seven equal steps from near-zero to maximum,
+    with the default volume on the third row from the top, and dim/bright red
+    mute pads on the bottom row.
   - Bottom (purple, CC 19): pattern select hold modifier. A press closes a
     latched fader page.
 
 ## Scene mode
 
 - All 64 pads are scenes 1 to 64. Green: used current scene. Purple: other
-  used scenes. Dark: unused. A scene stays dark until something is saved to it.
+  used scenes. Dark: unused (unless queued). A queued scene pad pulses: green
+  when current, purple otherwise. A scene stays dark until something is saved
+  to it.
 - Holding the Scene button and tapping an empty scene saves the active scene to
   that pad. Holding Scene and tapping Session saves it to the next empty scene.
   Releasing Scene after a save returns to Pattern view.
@@ -66,17 +74,23 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   modes. Brain follows the Brain track's root and scale.
 - Right column selects tracks 1 to 8. Arrows shift the selected track's octave.
 - Light blue: root. White: notes. Red: sounding note. Dark: out of range, or
-  outside the Brain scale in chromatic mode.
-- Drum track: bottom-left 6x4 plays 24 samples; top-left 6x2 triggers 12
-  punch-in FX; right column sets the volume of held drum pads.
+  outside the Brain scale in chromatic mode. With Brain on but no resolved
+  scale, the saved root is kept and only root pitch-class pads are lit.
+- Drum track: bottom-left 6x4 plays 24 samples (keys without a sample are dark
+  and silent); top-left 6x2 triggers 12 punch-in FX; right column sets the
+  volume of held drum pads.
 - Instrument track hybrid: press Keys again while already in Keys mode to
   toggle it. The isomorphic grid shrinks to 6x6 at the bottom-left; the top-left
-  6x2 holds the 12 melodic punch-in FX (MIDI 65 to 76); the bottom two pads of
-  column 7 are pitch bend (bottom down, upper up; green, pulsing while held);
-  column 8 is an 8-step track volume slider (dim purple, current position bright
-  purple; top maximum, third from top 0 dB, bottom off). Press Keys again to
-  return to 8x8; leaving Keys mode clears the hybrid setting; a drum track
-  keeps its drum layout.
+  6x2 holds the 12 melodic punch-in FX (MIDI 65 to 76); column 7 rows 0 and 1
+  are pitch bend (bottom down, upper up; green, pulsing while held; ramps at
+  600 cents/s to +/-200 cents and back); column 7 row 8 is the arpeggiator
+  on/off button (dim white off, green on) with three option pads below it in
+  rows 7/6/5 for encoder options 1/2/3 (speed, pattern, range; dim white off,
+  light blue on); column 8 top four pads are the active pattern's bars 1 to 4
+  (white, playing bar pulses light blue, dark beyond length; press to set
+  length), with the bottom four pads dark. Press Keys again to return to 8x8;
+  leaving Keys mode clears the hybrid setting; a drum track keeps its drum
+  layout.
 - Duplicate pad messages are ignored. A second pad on the same pitch is suppressed and does not keep the note alive; the pad that started the note always releases it.
 - Launchpad notes keep their mapped pitch through the stock Brain map, so the
   release always reaches the note that started.
@@ -87,10 +101,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   Session again (or another mode button) to leave it. The Session button is
   amber while it is open.
 - The bottom three rows hold the 24 punch-in effects on the punch-in FX track:
-  the 4x3 square on the bottom-left is the 12 drum effects, and the 4x3 square
-  on the bottom-right is the 12 instrument effects. Pads run left to right, top
-  row first. Hold a pad to run its effect; combinations work. Amber pads;
-  pulsing amber while held.
+  the 4x3 square on the bottom-left is the 12 percussion effects (red), and
+  the 4x3 square on the bottom-right is the 12 melodic effects (amber). Pads
+  run left to right, top row first. Hold a pad to run its effect; combinations
+  work. Both pulse while held.
 - The three rows above are 24 chromatic keys for the tape track (track 14):
   MIDI 53 to 76, lowest at the bottom-left, left to right and row by row upward.
   Purple pads; pulsing purple while held; white while sounding.
@@ -100,13 +114,13 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 ## User settings
 
-- Pads set root, scale, Brain, launch quantization, scene launch quantization,
-  Launch XY enable (green or red) and scene order (purple descending, light
-  blue ascending). Launch quantization and scene launch quantization are each
-  one button that cycles through the choices on every press. Scene launch
-  quantization sits directly below launch quantization, and scene order sits
-  next to it. Saved in `user/launchpad.cfg`.
-- The bottom three rows reserve four 2x3 groups for page settings. The first
+- Pads set root, scale, Brain, launch quantization, new pattern length,
+  scene launch quantization, Launch XY enable (green or red) and scene order
+  (purple descending, light blue ascending). Launch quantization (row 6 column
+  1), new pattern length (row 6 column 2), scene launch quantization (row 6
+  column 4) and scene order (row 6 column 5) each cycle or toggle on press.
+  New pattern length is 1 to 4 bars (default 1) and applies to new patterns.
+  Saved in `user/launchpad.cfg` version 6. The first
   group holds launch quantization, scene launch quantization, scene order and
   enable; the other three groups are empty for future settings.
 

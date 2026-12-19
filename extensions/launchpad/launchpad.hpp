@@ -30,10 +30,11 @@ const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kDimRed = 7,
 struct Led { u8 value; bool pulse; };
 
 // The pad for one track's pattern: dark when the track does not hold it or
-// when it is empty; dim white just below the last pattern when the track can
-// hold one more, to create and launch it; purple when it has notes on tracks
-// 9 to 16, light blue on tracks 1 to 8; pulsing in that colour while the
-// pattern is queued or playing. The pattern selected with pattern select is
+// when it is empty, except an empty playing pattern which pulses dim white;
+// dim white just below the last pattern when the track can hold one more, to
+// create and launch it; purple when it has notes on tracks 9 to 16, light blue
+// on tracks 1 to 8; pulsing in that colour while the pattern is queued or
+// playing. The pattern selected with pattern select is
 // purple (pulsing while queued or playing), even when it is empty. On a muted
 // track the whole column is red (including empty, missing and create pads),
 // pulsing on the queued or playing pad.
@@ -56,7 +57,10 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing,
     }
     if (pattern == count && count > 0 && count < 16) return Led{kDimWhite, false};
     if (pattern >= count) return Led{kOff, false};
-    if (!grid.notes[track][pattern]) return Led{kOff, false};
+    if (!grid.notes[track][pattern]) {
+        if (playing && current) return Led{kDimWhite, true};
+        return Led{kOff, false};
+    }
     const u8 colour = track >= 8 ? kPurple : kLightBlue;
     if (grid.queued[track] == pattern + 1) return Led{colour, true};
     if (playing && current) return Led{colour, true};
@@ -80,15 +84,33 @@ inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false};
 // A Keys or User settings mode pad: off out of range. User settings pads use
 // green for the selected pad or an active cyclic setting, white keys white,
 // black keys purple, scale pads light blue, Brain amber, and the enable pad
-// green when on or red when off. Keys mode: volume slider pads dim purple (the
-// current position bright purple), light blue on a root pitch class, white on
-// other notes, off on chromatic notes outside the stock Brain scale, red while
-// a note is actively playing, light blue on the 24 drum pads of a
-// drum track (white while a drum note plays, red when muted), amber (pulsing
-// while held) on the 6x2 punch-in FX pads of a drum track or hybrid instrument
-// Keys mode, and green (pulsing while held) on the two hybrid pitch bend pads.
+// green when on or red when off, new pattern length pads green/light blue/
+// purple/amber for 1/2/3/4 bars. Keys mode: drum volume slider pads dim purple
+// (the current position bright purple), light blue on a root pitch class, white
+// on other notes, off on chromatic notes outside the stock Brain scale, red
+// while a note is actively playing, light blue on the 24 drum pads of a drum
+// track (white while a drum note plays, red when muted, dark without a sample),
+// amber (pulsing while held) on the 6x2 punch-in FX pads of a drum track or
+// hybrid instrument Keys mode, green (pulsing while held) on the two hybrid
+// pitch bend pads, green/dim white on the hybrid arp toggle, light blue/dim
+// white on the hybrid arp options, and white/light blue on the hybrid pattern
+// bar pads.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
+    if (state & opxy::pattern_notes::kLedArpOption)
+        return Led{(state & 2u) ? kLightBlue : kDimWhite, false};
+    if (state & opxy::pattern_notes::kLedArpToggle)
+        return Led{(state & 2u) ? kGreen : kDimWhite, false};
+    if (state & opxy::pattern_notes::kLedNewPatternLength) {
+        const u32 bars = ((state >> 1) & 3u) + 1u;
+        const u8 colour = bars == 1 ? kGreen : bars == 2 ? kLightBlue
+                        : bars == 3 ? kPurple : kAmber;
+        return Led{colour, false};
+    }
+    if (state & opxy::pattern_notes::kLedPatternBar)
+        return Led{(state & 4u) ? kLightBlue : kWhite, (state & 4u) != 0};
+    if (state & opxy::pattern_notes::kLedPerformancePercussion)
+        return Led{(state & 256u) ? kWhite : kRed, (state & 4u) != 0};
     if (state & opxy::pattern_notes::kLedEnable)
         return Led{(state & 2u) ? kGreen : kRed, false};
     if (state & opxy::pattern_notes::kLedSceneOrder)
@@ -125,11 +147,14 @@ inline Led key_led(u32 state) {
 }
 
 // One pad of the Scene mode grid: green for the used current scene, purple for
-// another used scene, off for an unused scene. In delete view every used scene
-// is red and pulsing.
+// another used scene, off for an unused scene; a queued scene pulses green
+// when current or purple otherwise. In delete view every used scene is red and
+// pulsing.
 inline Led scene_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedSceneDelete) return Led{kRed, true};
+    if (state & opxy::pattern_notes::kLedSceneQueued)
+        return Led{(state & opxy::pattern_notes::kLedSceneCurrent) ? kGreen : kPurple, true};
     if (state & opxy::pattern_notes::kLedSceneCurrent) return Led{kGreen, false};
     if (state & opxy::pattern_notes::kLedSceneUsed) return Led{kPurple, false};
     return Led{kOff, false};
@@ -169,7 +194,7 @@ inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank) {
     if (number == cc::session)
         return mode == patterns ? kGreen
              : mode == opxy::pattern_notes::kModePerformance ? kAmber : kDimWhite;
-    if (number == cc::scene) return mode == opxy::pattern_notes::kModeScenes ? kPurple : kDimWhite;
+    if (number == cc::scene) return mode == opxy::pattern_notes::kModeScenes ? kGreen : kDimWhite;
     if (number == cc::keys) return mode == opxy::pattern_notes::kModeKeys ? kGreen : kDimWhite;
     if (number == cc::user) return mode == opxy::pattern_notes::kModeSettings ? kGreen : kDimWhite;
     if (mode != patterns) return kOff;

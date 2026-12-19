@@ -177,9 +177,10 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 0));
     CHECK(has_message(0x09, 0x92, pad_note(1, 1), 37));
     CHECK(!has_message(0x09, 0x90, pad_note(1, 1), 37));
-    // Track 2 plays a blank pattern: its pad stays off.
-    CHECK(has_message(0x09, 0x90, pad_note(0, 2), 0));
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 15));
+    // Track 2 plays a blank pattern: its pad pulses dim white.
+    CHECK(has_message(0x09, 0x92, pad_note(0, 2), 1));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 1));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 0));
     // Buttons: Session green; Keys dim; Up green and Down dim for page 0;
     // Left green and Right dim for tracks 1 to 8.
     CHECK(has_message(0x0b, 0xb0, cc::session, 21));
@@ -331,10 +332,27 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 49));
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));   // unused scene dark
-    CHECK(has_message(0x0b, 0xb0, cc::scene, 49));       // purple scene button
+    CHECK(has_message(0x0b, 0xb0, cc::scene, 21));       // green scene button
     CHECK(has_message(0x0b, 0xb0, cc::session, 1));
     CHECK(has_message(0x0b, 0xb0, 89, 0));              // track column dark
     CHECK(has_message(0x0b, 0xb0, 19, 0));
+    // A queued scene pad pulses: purple when not current, green when current.
+    clear_key_states();
+    fake_key_state[0][0] = 1 | opxy::pattern_notes::kLedSceneUsed |
+                           opxy::pattern_notes::kLedSceneCurrent;
+    fake_key_state[1][0] = 1 | opxy::pattern_notes::kLedSceneUsed |
+                           opxy::pattern_notes::kLedSceneQueued;
+    fake_key_state[2][0] = 1 | opxy::pattern_notes::kLedSceneCurrent |
+                           opxy::pattern_notes::kLedSceneQueued;
+    sent_count = 0;
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(7, 1), 49));
+    CHECK(!has_message(0x09, 0x90, pad_note(7, 1), 49));
+    CHECK(has_message(0x09, 0x92, pad_note(7, 2), 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(7, 2), 21));
+    set_scene_states();
+    sent_count = 0;
+    pump(12);
     // Scene delete view: every used scene is red and pulsing.
     sent_count = 0;
     clear_key_states();
@@ -399,13 +417,13 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::down, 21));
 
     // Track bank 1 (tracks 9 to 16): pads with notes are purple, a blank
-    // playing current pattern is dark, the create pad is dim white, and
-    // Left/Right show the active bank.
+    // playing current pattern pulses dim white, the create pad is dim white,
+    // and Left/Right show the active bank.
     sent_count = 0;
     fake_page = 0;
     fake_bank = 1;
     pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));    // track 8 blank playing
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 1));    // track 8 blank playing
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 49));   // track 8 pattern 2 has notes: purple
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 1));    // dim white create pad
     CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 37));  // not light blue on bank 1
@@ -419,20 +437,23 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::left, 21));
     CHECK(has_message(0x0b, 0xb0, cc::right, 1));
 
-    // Performance mode: the 24 punch-in pads are amber (pulsing while held),
-    // others dark, and the Session button is amber.
+    // Performance mode: percussion punch-in pads are red and melodic ones are
+    // amber (pulsing while held), others dark, and the Session button is amber.
     sent_count = 0;
     clear_key_states();
-    fake_key_state[0][2] = 1 | 16;
-    fake_key_state[1][2] = 1 | 16 | 4;
+    fake_key_state[0][2] = 1 | 16 | opxy::pattern_notes::kLedPerformancePercussion;
+    fake_key_state[1][2] = 1 | 16 | opxy::pattern_notes::kLedPerformancePercussion | 4;
+    fake_key_state[4][2] = 1 | 16;  // melodic punch-in pad: amber
     fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedPerformanceTape;
     fake_key_state[1][5] = 1 | opxy::pattern_notes::kLedPerformanceTape | 4;
     fake_key_state[0][6] = 1 | opxy::pattern_notes::kLedPerformanceSendLow;
     fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedPerformanceSendHigh;
     fake_mode = opxy::pattern_notes::kModePerformance;
     pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 9));
-    CHECK(has_message(0x09, 0x92, pad_note(5, 1), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 5));
+    CHECK(has_message(0x09, 0x92, pad_note(5, 1), 5));
+    CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 9));
+    CHECK(has_message(0x09, 0x90, pad_note(5, 4), 9));  // melodic punch-in FX amber
     CHECK(!has_message(0x09, 0x90, pad_note(4, 0), 9));
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 49));  // tape key: purple
     CHECK(has_message(0x09, 0x92, pad_note(2, 1), 49)); // held tape key pulses
@@ -464,11 +485,13 @@ int main() {
     fake_key_state[3][1] = 41 | 256;  // muted active drum pad stays red
     fake_key_state[3][7] = 17;  // punch-in FX pad: in range + punch, top-left
     fake_key_state[2][7] = 21;  // held punch-in FX pad: in range + punch + held
-    fake_key_state[6][7] = 1;  // first column right of the 6x2 punch group: white
+    fake_key_state[6][7] = 1 | 2 | opxy::pattern_notes::kLedArpToggle;  // arp on green
+    fake_key_state[6][6] = 1 | 2 | opxy::pattern_notes::kLedArpOption;  // option active light blue
+    fake_key_state[6][5] = 1 | opxy::pattern_notes::kLedArpOption;       // option off dim white
     fake_key_state[6][0] = 1 | opxy::pattern_notes::kLedPitchBendDown | 4;  // held bend down
     fake_key_state[6][1] = 1 | opxy::pattern_notes::kLedPitchBendUp;  // bend up
-    fake_key_state[7][7] = 65;  // volume slider pad: in range + slider
-    fake_key_state[7][4] = 193;  // current volume position: in range + slider + marker
+    fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedPatternBar;  // bar 1 white
+    fake_key_state[7][6] = 1 | opxy::pattern_notes::kLedPatternBar | 4;  // playing bar pulses light blue
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));  // root is light blue
     CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 21));
@@ -487,14 +510,17 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(6, 0), 3));   // active drum pad flashes white
     CHECK(!has_message(0x09, 0x90, pad_note(6, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(6, 3), 5));   // muted active drum pad stays red
-    CHECK(has_message(0x09, 0x90, pad_note(0, 7), 51));  // dim purple slider pad (top)
-    CHECK(has_message(0x09, 0x90, pad_note(3, 7), 49));  // bright purple current position
+    CHECK(has_message(0x09, 0x90, pad_note(0, 7), 3));   // hybrid bar: white
+    CHECK(has_message(0x09, 0x92, pad_note(1, 7), 37)); // playing bar pulses light blue
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 7), 37));
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));
     CHECK(has_message(0x09, 0x90, pad_note(0, 3), 9));   // amber punch pad
     CHECK(!has_message(0x09, 0x90, pad_note(0, 3), 37));
     CHECK(has_message(0x09, 0x92, pad_note(0, 2), 9));   // pulse amber while held
     CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 9));
-    CHECK(has_message(0x09, 0x90, pad_note(0, 6), 3));  // not a punch pad: white
+    CHECK(has_message(0x09, 0x90, pad_note(0, 6), 21));  // arp toggle on green
+    CHECK(has_message(0x09, 0x90, pad_note(1, 6), 37));  // active arp option light blue
+    CHECK(has_message(0x09, 0x90, pad_note(2, 6), 1));   // inactive arp option dim white
     CHECK(has_message(0x09, 0x92, pad_note(7, 6), 21)); // held bend down pulses green
     CHECK(!has_message(0x09, 0x90, pad_note(7, 6), 21));
     CHECK(has_message(0x09, 0x90, pad_note(6, 6), 21)); // bend up green
@@ -543,9 +569,10 @@ int main() {
     fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedBrain;         // Brain
     fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedScale;         // scale major
     fake_key_state[0][2] = 1 | 2 | opxy::pattern_notes::kLedQuant;     // launch quantization active
-    fake_key_state[0][1] = 1 | 2 | opxy::pattern_notes::kLedSceneQuant; // scene launch quantization active
+    fake_key_state[1][2] = 1 | opxy::pattern_notes::kLedNewPatternLength | (2u << 1); // new length 3 bars
+    fake_key_state[3][2] = 1 | 2 | opxy::pattern_notes::kLedSceneQuant; // scene launch quantization active
+    fake_key_state[4][2] = 1 | opxy::pattern_notes::kLedSceneOrder;    // scenes descending
     fake_key_state[0][0] = 1 | 2 | opxy::pattern_notes::kLedEnable;    // enable on
-    fake_key_state[1][1] = 1 | opxy::pattern_notes::kLedSceneOrder;    // scenes descending
     sent_count = 0;
     fake_mode = opxy::pattern_notes::kModeSettings;
     pump(12);
@@ -555,16 +582,17 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 9));    // Brain amber
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));   // scale light blue
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // launch quantization active
-    CHECK(has_message(0x09, 0x90, pad_note(6, 0), 21));   // scene launch quantization active
-    CHECK(has_message(0x09, 0x90, pad_note(6, 1), 49));   // scene order descending purple
+    CHECK(has_message(0x09, 0x90, pad_note(5, 1), 49));   // new pattern length 3 bars purple
+    CHECK(has_message(0x09, 0x90, pad_note(5, 3), 21));   // scene launch quantization active
+    CHECK(has_message(0x09, 0x90, pad_note(5, 4), 49));   // scene order descending purple
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim
     CHECK(has_message(0x0b, 0xb0, 69, 0));                // track LEDs blank
     CHECK(has_message(0x0b, 0xb0, 89, 0));
     // Ascending scene order: the scene order pad turns light blue.
     sent_count = 0;
-    fake_key_state[1][1] = 1 | 2 | opxy::pattern_notes::kLedSceneOrder;
+    fake_key_state[4][2] = 1 | 2 | opxy::pattern_notes::kLedSceneOrder;
     pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(5, 4), 37));
     // Launch XY off keeps the User settings panel visible so enable is reachable.
     sent_count = 0;
     fake_enabled = false;

@@ -9,12 +9,12 @@ The pad runs in Programmer mode, with brightness 40. Launch XY has five modes:
 - **Pattern view** (Session button): launch and create patterns.
 - **Performance page** (press Session while already in Pattern view): punch-in
   effects, tape keys and sends.
-- **Scene mode** (the Drums button between Session and Keys, purple scene
+- **Scene mode** (the Drums button between Session and Keys, green scene
   button): all 64 pads become scenes 1 to 64; press a pad to select that scene.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid; press Keys again on an instrument track for the hybrid layout.
 - **User settings mode** (User button): set root note, scale, launch
-  quantization, scene launch quantization, scene order and Launch XY enable
-  with the pads.
+  quantization, new pattern length, scene launch quantization, scene order and
+  Launch XY enable with the pads.
 
 ## Pad and buttons
 
@@ -36,9 +36,10 @@ The top row buttons send control changes on channel 1:
 
 Session selects Pattern view. Pressing Session while already in Pattern view
 opens the Performance page; pressing it again returns to Pattern view. The
-purple scene button (Drums) selects Scene mode; it is purple when active. Keys
-selects Keys mode. User selects User settings mode. The active Session, Keys
-and User buttons are green; the other mode buttons are dim white.
+scene button (Drums) selects Scene mode; it is green when active, like the
+other mode buttons. Keys selects Keys mode. User selects User settings mode.
+The active Session, Scene, Keys and User buttons are green; the other mode
+buttons are dim white.
 
 ## Pattern view
 
@@ -55,6 +56,7 @@ Pad colours:
 | Colour | Meaning |
 | --- | --- |
 | Dark | The track does not hold this pattern, or the pattern is empty. A press on a pattern the track does not hold does nothing. |
+| Pulsing dim white | An empty pattern is playing now. |
 | Light blue | The pattern on tracks 1 to 8 exists and has notes. |
 | Purple | The pattern on tracks 9 to 16 exists and has notes. |
 | Pulsing light blue or purple | The pattern is queued or playing now and keeps its colour. |
@@ -65,8 +67,15 @@ Pad colours:
 The dim white create pad sits just below the track's last pattern. If the last
 pattern is on page 1, the create pad is on page 1; otherwise it is on page 2
 (patterns 9 to 16). It does not appear when the track holds 16 patterns. A press
-copies the last pattern into the next slot, clears its notes, raises the count,
-marks the project changed and launches the new empty pattern.
+copies the last pattern into the next slot, clears its notes, sets its length
+to the new pattern length setting (1 to 4 bars), raises the count, marks the
+project changed and launches the new empty pattern.
+
+To copy a pattern, hold down the pad of a used pattern and press an empty pad
+in the same track. The empty pad can be an existing empty pattern or the create
+pad below the last pattern; the copy fills it without launching or creating an
+empty pattern first. Release the held source pad to end the copy chord. A
+non-empty pad is not overwritten; it launches normally.
 
 The Up arrow selects page 1 (patterns 1 to 8). The Down arrow selects page 2
 (patterns 9 to 16). The active page's arrow is green; the other is dim white.
@@ -104,19 +113,22 @@ pattern pad and pressing a bar button, or holding a bar button and pressing a
 pattern pad, still sets that pattern's length.
 
 Hold the amber mixer button to bring up the mixer. Every track column becomes
-a volume fader for the eight tracks in the current bank. In each column:
+a volume fader for the eight tracks in the current bank. The seven level rows
+match the XY mixer's linear Q31 volume (0 to full scale) instead of the old dB
+table:
 
+- The seventh row from the top (just above the mute pad) is the lowest level.
+- Each row up is an equal linear step.
 - The top row is maximum volume.
-- The third row from the top is 0 dB.
-- The seventh row from the top is -60 dB.
+- The XY default volume sits on the third row from the top, leaving two rows
+  above it.
 - The very bottom row toggles that track's mute: dim red when unmuted, bright
   red when muted.
 
-The second row is +3 dB; the fourth, fifth and sixth rows are -15, -30 and
--45 dB. Press a fader pad to set that track's volume. The rows below the level
-are dim white and the current level is light blue. Press the bottom mute pad
-to mute or unmute that track. Release the mixer button to return to the pattern
-pads; the volumes stay set. A tap on the mixer button does not change any mute.
+Press a fader pad to set that track's volume. The rows below the level are dim
+white and the current level is light blue. Press the bottom mute pad to mute or
+unmute that track. Release the mixer button to return to the pattern pads; the
+volumes stay set. A tap on the mixer button does not change any mute.
 Mutes apply to the whole track: while a track is muted, its whole grid column
 is red, including empty, missing and create pads (the queued or playing one
 pulses red). A pattern change keeps the track muted; only the mute pad changes
@@ -128,13 +140,15 @@ track column. Tap the same button again, tap another send/mixer button or press
 the purple pattern select button to close or switch the page. Send faders use
 the bottom pad for off and the top pad for 100%. Values sent on a latched page
 are saved and persist after it closes. The mixer page makes each track column
-a volume fader (top maximum, third row 0 dB, seventh row -60 dB) with dim/bright
-red mute pads on the bottom row.
+a volume fader with the XY mixer's linear Q31 levels (seven even steps to
+maximum, default on the third row from the top) with dim/bright red mute pads
+on the bottom row.
 
 Hold one of those three buttons for 0.5 s to turn every track column in the
 current bank into a temporary fader. Change the levels while held; releasing
 the button restores all previous values. The mixer's bottom row still toggles
-that track's mute.
+that track's mute. The latched and temporary mixer pages use the same linear
+levels.
 
 Hold the purple bottom button (CC 19) and tap a pattern to select it without
 launching it. The selected pattern's pad turns purple until a normal launch
@@ -144,14 +158,15 @@ There is no delete pattern button or function.
 
 ## Scene mode
 
-The Scene button (the Drums button between Session and Keys) is purple when
+The Scene button (the Drums button between Session and Keys) is green when
 active and is also the save modifier. In Scene mode all 64 pads are scenes 1 to
 64: press a pad to select that scene on the XY. Hold the Scene button and tap
 an empty scene pad to save the active scene there; hold Scene and tap Session
 to save it to the next empty scene slot. Releasing Scene after a save returns
 to Pattern view. The used current scene is green, other used or saved scenes
 are purple, and unused scenes are dark. A scene stays dark until something is
-saved to it. The right column and arrows are dark.
+saved to it, unless it is queued: a queued scene pad pulses (green when it is
+the current scene, otherwise purple). The right column and arrows are dark.
 
 While already in Scene mode, hold Scene for 0.5 s to enter the delete view:
 every written scene pad turns red and pulses. Tap a scene pad to delete that
@@ -175,7 +190,8 @@ The bottom three rows hold the 24 punch-in effects on the punch-in FX track:
 - Bottom-right 4x3 square: the 12 instrument (melodic) effects.
 
 Each square runs left to right, top row first. Hold a pad to run its effect and
-release it to stop; several held pads combine. Amber pads pulse while held.
+release it to stop; several held pads combine. Percussion pads are red and
+melodic pads are amber; both pulse while held.
 
 The three rows above the punch-in effects are the 24 chromatic keys for the
 tape track (track 14), MIDI 53 to 76. The bottom-left pad is the lowest note;
@@ -195,8 +211,9 @@ pitch classes repeat across the grid.
 With scale set to `chromatic`, each pad is one semitone above its left
 neighbour. For root C the bottom row is C, C#, D, D#, E, F, F#, G, and the row
 above starts on F. The root pad is light blue. Notes in the XY Brain's current
-scale are bright white and other notes are off. If the Brain scale is not
-available, the other notes stay white.
+scale are bright white and other notes are off. If Brain has no defined scale,
+the saved root note is kept and only the root pitch-class pads are lit light
+blue; all other pads are off.
 
 With scale set to `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor` or
 `locrian`, pads move by scale degrees: one pad right is the next scale degree,
@@ -221,7 +238,12 @@ Pad colours:
 | Amber | Punch-in FX pad on a drum track or hybrid instrument Keys mode (6x2 group, top left) |
 | Pulsing amber | Punch-in FX pad held (effect active) |
 | Green | Hybrid pitch bend pad; pulsing while held |
-| Dim purple / Purple | Drum or hybrid volume slider / current slider pad |
+| Dim purple / Purple | Drum volume slider / current slider pad |
+| Green / Dim white | Hybrid arpeggiator toggle on / off |
+| Light blue / Dim white | Hybrid arpeggiator option while arp on / off |
+| White / Pulsing light blue | Hybrid pattern bar / playing bar; dark beyond length |
+| Red | Performance percussion punch-in FX pad (melodic pads stay amber) |
+| Pulsing dim white | Empty pattern playing now |
 | Dark | Note outside the grid, drum box, punch-in group, pitch bend pads or MIDI 0 to 127 |
 
 The right column selects the track in Keys mode: the top button (CC 89) is
@@ -243,11 +265,12 @@ same mapped note.
 
 When the selected track is a drum track, Keys mode replaces the grid with a
 6-column by 4-row box of light-blue pads in the bottom-left corner. The 24 pads
-play the 24 drum sample notes, MIDI 53 to 76. A drum pad flashes white while
-its note plays. A 6-column by 2-row group of amber pads in the top-left corner
-triggers the first 12 percussion punch-in FX (MIDI 53 to 64 on the punch-in FX
-track). Hold a pad to run its effect and release it to stop; the pad pulses
-amber while held.
+play the 24 drum sample notes, MIDI 53 to 76. A drum key whose kit has no sample
+for that note stays dark and silent. A drum pad flashes white while its note
+plays. A 6-column by 2-row group of amber pads in the top-left corner triggers
+the first 12 percussion punch-in FX (MIDI 53 to 64 on the punch-in FX track).
+Hold a pad to run its effect and release it to stop; the pad pulses amber while
+held.
 
 The farthest right column (column 7) is a dim purple volume slider for the
 drum pads. It has 8 pads from top to bottom:
@@ -287,13 +310,22 @@ grid. A drum track keeps its drum layout.
   the punch-in FX track), row by row from the top. Amber, pulsing while held;
   hold a pad to run its effect and release it to stop.
 - Column 7 (bottom two pads): pitch bend for the selected track. The bottom
-  pad bends down and the pad above it bends up, at full bend range. Both are
-  green and pulse while held. Release returns the bend to centre; changing
-  track clears the bend.
-- Column 8 (far right): an 8-step volume slider for the selected track's saved
-  volume. From the top: maximum, +3 dB, 0 dB, -15 dB, -30 dB, -45 dB, -60 dB,
-  off. Pads are dim purple; the current level is bright purple. Press a pad to
-  set the volume.
+  pad bends down and the pad above it bends up. Both are green and pulse while
+  held. The bend ramps at 600 cents a second to +/-200 cents (full strip
+  pressure), re-sends held pressure slowly, and ramps back to centre on
+  release; changing track clears the old track at once.
+- Column 7, row 8 (top pad): the arpeggiator on/off button. Dim white when off,
+  green when on. Turning it on selects the arpeggio player for the track (with
+  stock's default speed and range if it was another player) and turns it on.
+- Column 7, rows 7, 6 and 5 (under the arp button): three option pads that
+  cycle the arpeggiator's first, second and third encoder options: speed,
+  pattern and range. Dim white while the arpeggiator is off, light blue while
+  on. Pressing one while off does nothing.
+- Column 8, top four pads: the active pattern's bars 1 to 4, like the top four
+  buttons in Pattern view. White for bars in the pattern's length, light blue
+  pulsing for the bar playing now, dark beyond the length. Press one to set the
+  active pattern's length. The bottom four pads of column 8 are dark.
+- The old hybrid volume slider is removed; use the Pattern view mixer faders.
 
 ## User settings mode
 
@@ -307,36 +339,36 @@ the top:
 | 3 | `chromatic` first, then `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor`, `locrian` in columns 1 to 8 |
 | 4 | Dark |
 | 5 | Dark |
-| 6 | Launch quantization cycle button at column 1; other pads dark |
-| 7 | Scene launch quantization cycle button at column 1; scene order toggle at column 2; other pads dark |
+| 6 | Launch quantization cycle button at column 1; new pattern length cycle button at column 2; scene launch quantization cycle button at column 4; scene order toggle at column 5; other pads dark |
+| 7 | Dark |
 | 8 (bottom) | Launch XY enable toggle at column 1; other pads dark |
-
-The bottom three rows reserve four 2x3 groups for page settings. The first
-group (columns 1 and 2) holds launch quantization, scene launch quantization,
-scene order and enable; the other three groups are empty for future settings.
 
 Press a white or black key to set the root note and turn Brain off. Press a
 scale pad to set the scale and turn Brain off. Press `Brain` to turn Brain on;
 it replaces both root and scale with the Brain's current root and scale. Press
-the launch quantization button to cycle through the launch timing choices;
-press the scene launch quantization button directly below it to cycle through
-the scene launch timing choices. Press the bottom-left pad to turn Launch XY on
-or off. Press the pad next to scene launch quantization to toggle scene order
-between `scenes descending` and `scenes ascending`.
+the launch quantization button to cycle through the launch timing choices.
+Press the new pattern length button next to it to cycle 1, 2, 3 and 4 bars; new
+patterns created in Pattern view start at that length (default 1 bar). Press
+the scene launch quantization button (row 6 column 4) to cycle through the
+scene launch timing choices. Press the bottom-left pad to turn Launch XY on or
+or off. Press the pad next to scene launch quantization (row 6 column 5) to
+toggle scene order between `scenes descending` and `scenes ascending`.
 
 Colours: the selected root key, scale pad, launch quantization button and
 scene launch quantization button are green when active; the `Brain` pad is
 green when Brain is on. While Brain is on, the root and scale pads are not
 selected. White keys are white, black keys purple, scale pads light blue,
-quantization buttons dim white when off, `Brain` amber, the enable pad green
-when on or red when off, and the scene order pad purple for descending or light
-blue for ascending. All other pads are dark.
+quantization buttons dim white when off, `Brain` amber, the new pattern length
+pad green for 1 bar, light blue for 2, purple for 3 and amber for 4, the enable
+pad green when on or red when off, and the scene order pad purple for descending
+or light blue for ascending. All other pads are dark.
 
 Each selection shows a centered popup on the XY screen for about 2 seconds, such as
 `root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`,
-`scene launch quantize: 1/4`, `scenes: descending`, `scenes: ascending` or
-`launch XY: off`. Quick presses apply in order; leaving settings mode clears
-queued actions. The enable pad toggles Launch XY after settings load.
+`scene launch quantize: 1/4`, `new pattern length: 2 bars`, `scenes:
+descending`, `scenes: ascending` or `launch XY: off`. Quick presses apply in
+order; leaving settings mode clears queued actions. The enable pad toggles
+Launch XY after settings load.
 
 Launch quantization and scene launch quantization choices are `off`, `1/32`
 (default), `1/16`, `1/8`, `1/4`, `1/2`, `1 bar` and `pattern`. Each press cycles
@@ -364,23 +396,26 @@ Brain follows the XY Brain track. When Brain is on, both root and scale follow
 the Brain's stored song key and resolved mode from stock's parent scale and
 family, with the same seven notes stock's Brain uses, so Keys mode plays the
 same notes as the Brain. Selecting a root key or scale pad turns Brain off and
-uses the manual root and scale. If the Brain is not available, Brain falls back
-to root C and chromatic scale.
+uses the manual root and scale. If the Brain scale is not available, the saved
+root note is kept and only the root pitch-class pads are lit; other pads stay
+dark.
 
 Settings are saved in `user/launchpad.cfg` on the XY and load when the project
-loads. Version 5 files include scene launch quantization; version 4 and older
-files load with scene launch quantization `1/32`. Version 3 files load with
-scene order descending; version 2 files migrate old Brain root/scale values to
-the Brain setting. Version 1 files are read and migrated to launch quantization
-`1/32`.
+loads. Version 6 files include the new pattern length (default 1 bar); version
+5 files load with new pattern length 1 bar. Version 5 includes scene launch
+quantization; version 4 and older files load with scene launch quantization
+`1/32`. Version 3 files load with scene order descending; version 2 files
+migrate old Brain root/scale values to the Brain setting. Version 1 files are
+read and migrated to launch quantization `1/32`.
 
 ## Limits
 
 - Keys mode selects tracks 1 to 8 only. Tracks 9 to 16 are available in
   Pattern view through the Right arrow track bank.
-- The volume slider changes the stock drum keys' gain for all held drum pads.
-  For a muted pad, live Launchpad hits are silenced; sequenced hits use the
-  stored -30 dB level.
+- The drum volume slider changes the stock drum keys' gain for all held drum
+  pads. For a muted pad, live Launchpad hits are silenced; sequenced hits use
+  the stored -30 dB level. Drum keys without a sample are dark and silent in
+  Keys mode.
 - While Launch XY is on, any MIDI input on channel 1 that sends a note in the
   grid range (11 to 88), or CC 91 to 98 with a nonzero value, is taken, not only
   the Launchpad. With Launch XY off, MIDI behaves as stock, except User (CC 98)
@@ -392,11 +427,12 @@ the Brain setting. Version 1 files are read and migrated to launch quantization
 
 The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
 
-- `pattern_cc` queues launch, create, length and scene requests from the MIDI
-  task, applies launch and scene launch quantization, pastes one 33-byte scene
-  record on the controller path, keeps the track mute across pattern changes,
-  and persists the Launch XY settings including scene order and scene launch
-  quantization.
+- `pattern_cc` queues launch, create, copy, length and scene requests from the
+  MIDI task, applies launch and scene launch quantization, pastes one 33-byte
+  scene record on the controller path, keeps the track mute across pattern
+  changes, and persists the Launch XY settings including scene order, scene
+  launch quantization and new pattern length. New patterns get the selected
+  length; copying fills an empty slot with the source pattern.
 - `pattern_notes` decodes the Launchpad notes and top controls. In Pattern view
   it silences pad notes, creates, sets track volume and mute with the held-mixer
   faders, sets pattern length, saves and deletes scenes, holds the temporary
@@ -407,13 +443,13 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   maps pad notes and releases to MIDI notes for stock's live note path on the
   selected track, shifts that track's octave with the arrows, detects drum
   tracks for the 6x4 drum pad box, 6x2 punch-in FX group and right-column
-  volume slider, writes
-  and publishes the drum key's level byte for the slider, keeps drum sample
-  notes chromatic past stock's Brain map, and reads the Brain's root and scale.
-  In
-  User settings mode it maps piano root keys, scales, Brain, quantization and
-  enable pads, and applies queued settings on the controller path with stock
-  popups.
+  volume slider, leaves drum keys without samples dark and silent, writes and
+  publishes the drum key's level byte for the slider, keeps drum sample notes
+  chromatic past stock's Brain map, and reads the Brain's root and scale. On
+  instrument tracks it provides the hybrid layout with arpeggiator pads, pattern
+  bar pads and ramped pitch bend. In User settings mode it maps piano root keys,
+  scales, Brain, quantization, new pattern length, scene settings and enable
+  pads, and applies queued settings on the controller path with stock popups.
 - The Launchpad extension drives the USB host, sends Programmer mode, brightness
   and LED changes, and reads the page, mode, Keys or User pad state and grid for
   the LEDs. It never reads the pad's IN endpoint.
