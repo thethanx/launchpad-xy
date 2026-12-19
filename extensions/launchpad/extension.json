@@ -1,8 +1,8 @@
 {
   "id": "launchpad",
   "name": "Launchpad session",
-  "description": "Launchpad Mini MK3: launch/create/length/select; temporary send/mixer faders; 64 scenes save/delete; Keys notes/hybrid; User settings.",
-  "note": "Pattern: launch/create/length/select. Scene: save/delete. Keys: notes/hybrid. User: settings.",
+  "description": "Launchpad Mini MK3: patterns launch/create/delete, scenes, Keys/hybrid, drum mute, send/mixer faders, settings.",
+  "note": "Patterns: launch/create/delete. Scenes: save/delete. Keys: notes/hybrid/drum mute. User: settings.",
   "claims": [],
   "actions": [],
   "capabilities": [

@@ -21,7 +21,7 @@ static u32 fake_active_pattern, fake_selected_pattern, fake_playing_bar, fake_se
 static u32 fake_send_fader[16];
 static u32 fake_bars[16][16];
 static bool settings_poll_called, fake_reset_called;
-static u32 fake_poll_us;
+static u32 fake_poll_us, fake_delete_view;
 namespace opxy { namespace pattern_notes {
 u32 enabled() { return fake_enabled ? 1u : 0u; }
 u32 page() { return fake_page; }
@@ -34,6 +34,7 @@ u32 selected_track() { return fake_track; }
 u32 active_pattern() { return fake_active_pattern; }
 u32 selected_pattern() { return fake_selected_pattern; }
 u32 held_pattern() { return fake_active_pattern; }
+u32 pattern_delete_view() { return fake_delete_view; }
 u32 send_mode() { return fake_send_mode; }
 u32 send_fader(u32 track) { return track < 16 ? fake_send_fader[track] : 0xffffffffu; }
 u32 pattern_bars(u32 track, u32 pattern) {
@@ -277,6 +278,21 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(2, 1), 1));
     CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 5));
 
+    // Pattern delete view: existing patterns with notes are red, existing empty
+    // patterns amber, and missing/create pads dark.
+    sent_count = 0;
+    fake_delete_view = 1;
+    hooks.context(c);
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 5));   // track 1 pattern 1 has notes
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 9));   // track 1 pattern 2 empty
+    CHECK(has_message(0x09, 0x90, pad_note(1, 1), 5));   // track 2 pattern 2 has notes
+    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 9));   // track 2 pattern 1 empty
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 0));   // track 2 create pad dark
+    fake_delete_view = 0;
+    sent_count = 0;
+    pump(12);
+
     // Holding send 1 turns every track column into an 8-step fader: pads
     // below the level are dim white, the current level is green, and above it
     // is off. Send 2 uses light blue and the mixer faders use light blue.
@@ -492,6 +508,7 @@ int main() {
     fake_key_state[6][1] = 1 | opxy::pattern_notes::kLedPitchBendUp;  // bend up
     fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedPatternBar;  // bar 1 white
     fake_key_state[7][6] = 1 | opxy::pattern_notes::kLedPatternBar | 4;  // playing bar pulses light blue
+    fake_key_state[7][0] = 1 | opxy::pattern_notes::kLedDrumMute;  // drum mute modifier red
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));  // root is light blue
     CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 21));
@@ -510,6 +527,7 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(6, 0), 3));   // active drum pad flashes white
     CHECK(!has_message(0x09, 0x90, pad_note(6, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(6, 3), 5));   // muted active drum pad stays red
+    CHECK(has_message(0x09, 0x90, pad_note(7, 7), 5));   // drum page mute modifier is red
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 3));   // hybrid bar: white
     CHECK(has_message(0x09, 0x92, pad_note(1, 7), 37)); // playing bar pulses light blue
     CHECK(!has_message(0x09, 0x90, pad_note(1, 7), 37));

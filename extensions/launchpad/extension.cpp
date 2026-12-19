@@ -6,15 +6,16 @@
 // Launchpad session mode for the OP-XY: the XY hosts the pad and lights it in
 // Programmer mode. A pad press arrives at the XY as a MIDI note; the
 // pattern_notes build capability turns each grid note into a pattern launch,
-// select, create, mute, volume, send or length change, or a scene select/save,
-// in Pattern view, maps it to a note on the selected track in Keys mode and
-// triggers one of the 24 punch-in effects in Performance mode. Session
-// (CC 95) selects Pattern view, or Performance mode when already there; the
-// Drums/Scene button (CC 96) selects Scene mode and holds 0.5 s for scene
-// delete view, Keys (CC 97) selects Keys mode, and User (CC 98) selects pad
-// settings; the arrows switch pattern pages and track banks in Pattern view or
-// octaves in Keys mode. This extension only sends LED changes and reads the
-// page, bank, mode, pad state and grid state for the LEDs.
+// select, create, delete, mute, volume, send or length change, or a scene
+// select/save, in Pattern view, maps it to a note on the selected track in Keys
+// mode and triggers one of the 24 punch-in effects in Performance mode. Session
+// (CC 95) selects Pattern view on release, or Performance mode when released
+// in Pattern view; holding it 0.5 s opens the Pattern delete view. The
+// Drums/Scene button (CC 96) selects Scene mode and holds 0.5 s for scene delete
+// view, Keys (CC 97) selects Keys mode, and User (CC 98) selects pad settings;
+// the arrows switch pattern pages and track banks in Pattern view or octaves in
+// Keys mode. This extension only sends LED changes and reads the page, bank,
+// mode, pad state and grid state for the LEDs.
 
 namespace opxy { namespace extensions { namespace launchpad {
 namespace {
@@ -97,8 +98,9 @@ void send_leds() {
     const bool scenes = mode == opxy::pattern_notes::kModeScenes;
     const bool settings = mode == opxy::pattern_notes::kModeSettings;
     const bool performance = mode == opxy::pattern_notes::kModePerformance;
-    const u32 send_mode = patterns ? opxy::pattern_notes::send_mode()
-                                   : opxy::pattern_notes::kSendModeOff;
+    const bool pattern_delete = patterns && opxy::pattern_notes::pattern_delete_view() != 0;
+    const u32 send_mode = patterns && !pattern_delete ? opxy::pattern_notes::send_mode()
+                                                       : opxy::pattern_notes::kSendModeOff;
     u32 fader_levels[8] = {};
     if (send_mode) {
         for (u32 column = 0; column < 8; ++column)
@@ -125,6 +127,8 @@ void send_leds() {
                     led = mute_pad_led(view.grid.muted[bank * 8 + column] != 0);
                 else
                     led = send_fader_led(7 - row, fader_levels[column], fader_colour);
+            } else if (pattern_delete) {
+                led = pattern_delete_led(view.grid, bank * 8 + column, page * 8 + row);
             } else {
                 led = pad_led(view.grid, bank * 8 + column, page * 8 + row, playing,
                               selected_pattern);

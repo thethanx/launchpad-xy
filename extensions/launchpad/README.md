@@ -6,8 +6,8 @@ directly, with no computer in the chain.
 Launch XY has five modes, selected by the top row buttons:
 
 - **Pattern view** (Session button): launch tracks' patterns with LED feedback.
-- **Performance page** (press Session while already in Pattern view): the 24
-  punch-in effects in the bottom three rows.
+- **Performance page** (release Session while already in Pattern view): the 24
+  punch-in effects in the bottom three rows. Mode switches happen on release.
 - **Scene mode** (the Drums button between Session and Keys, green when
   active): all 64 pads become scenes 1 to 64; press a pad to select that scene.
 - **Keys mode** (Keys button): play an isomorphic 8x8 note grid; press Keys again on an instrument track for the hybrid layout.
@@ -82,8 +82,13 @@ Brain off.
   the XY mixer's linear Q31 levels (seven even steps to maximum; default on the
   third row from the top) with dim/bright red mute pads on the bottom row. The
   bottom button is purple; a press closes a latched
-  fader page. Pressing a playing pad does not mute it. There is no delete
-  pattern button or function.
+  fader page. Pressing a playing pad does not mute it.
+- Pattern delete view: hold Session for 0.5 s in Pattern view. Existing patterns
+  with notes turn bright red, existing empty patterns turn amber, and missing
+  or create pads stay dark. Tap a pattern pad to delete that pattern; later
+  patterns on the track shift down and scene references are remapped. Deleting
+  the last remaining pattern empties it. Releasing Session keeps the delete
+  view; pressing Session again leaves it without switching mode.
 
 ## Scene mode
 
@@ -105,9 +110,9 @@ Brain off.
 
 ## Performance page
 
-- Press Session while already in Pattern view to open Performance mode. Press
-  Session again or another mode button to leave it. The Session button is
-  amber while it is open.
+- Press and release Session while already in Pattern view to open Performance
+  mode. Press and release Session again, or press another mode button, to leave
+  it. The Session button is amber while it is open.
 - The bottom three rows hold the 24 punch-in effects on the punch-in FX track.
   The bottom-left 4x3 square has the 12 percussion effects (red); the
   bottom-right 4x3 square has the 12 melodic effects (amber). Hold a pad to run
@@ -162,12 +167,16 @@ Brain off.
   without a sample stays dark and silent. A drum pad flashes white while its
   note plays. Hold a punch-in pad to run its effect; it pulses amber while
   held.
-- The rightmost column on a drum track is a dim purple volume slider. Hold one
-  or more drum pads and tap a slider pad to set all their volumes: top is
-  +6 dB, the fourth pad down is 0 dB (default), and the bottom is off/muted. A
-  muted drum pad is red (even when its note plays); hold only muted pads and
-  tap the bottom again to return them all to 0 dB. The slider shows the last
-  held pad's volume position in bright purple.
+- The old right-column volume fader is removed from the drum page. The
+  bottom-right pad (column 8, bottom row) is a red mute modifier. Hold it and
+  tap a drum pad to save that pad's level and mute it (set it to off/-30 dB);
+  hold it and tap a muted drum pad to restore the level it had before muting.
+  A muted pad is red, silent, and does not play until restored.
+- The drum page also carries the hybrid controls: column 7's top pad toggles
+  the arpeggiator with its three option pads below, and column 8's top four
+  pads are the active pattern's bars 1 to 4 (white; the playing bar pulses
+  light blue; dark beyond the pattern length). Tapping a bar pad sets the
+  active pattern's length.
 
 The pad is in Programmer mode, so each pad press arrives as a MIDI note (column
 c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's
@@ -181,6 +190,23 @@ to 88) is taken, and channel 1 CC 19 to 98 with a nonzero value changes the
 track, page, bank or mode, not only the Launchpad.
 
 Brightness is 40. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
+
+## Stuck-note probe
+
+This build includes the Keys-mode stuck-note probe (user ask: diagnose the
+remaining stuck-note bug). While Launch XY is on, the firmware writes a rolling
+text log to `user/keys_probe.txt` on the OP-XY. It records raw USB-MIDI
+packets, parsed incoming MIDI messages (status/channel), the note on/off
+handling path (input/output note, returned track, held state, active-map and
+sounding-table flags), Brain map calls, and periodic snapshots with the held
+pads and per-track counts from stock's note gate map and sounding-note table.
+
+When a stuck note happens (for example on channel 5), stop playback and copy
+`user/keys_probe.txt` off the device. The last note events and the snapshot
+lines show which track still has a note in `mapTr`/`tblTr` and whether the
+release reached the same note/track that started it. The probe adds only one
+MIDI-in hook and extra logging in the existing USB-MIDI hook; remove its probe
+block and hooks before an upstream pull request.
 
 ## Build and test
 

@@ -7,7 +7,7 @@ computer is in the chain.
 The pad runs in Programmer mode, with brightness 40. Launch XY has five modes:
 
 - **Pattern view** (Session button): launch and create patterns.
-- **Performance page** (press Session while already in Pattern view): punch-in
+- **Performance page** (release Session while already in Pattern view): punch-in
   effects, tape keys and sends.
 - **Scene mode** (the Drums button between Session and Keys, green scene
   button): all 64 pads become scenes 1 to 64; press a pad to select that scene.
@@ -34,10 +34,12 @@ The top row buttons send control changes on channel 1:
 | Keys | 97 |
 | User | 98 |
 
-Session selects Pattern view. Pressing Session while already in Pattern view
-opens the Performance page; pressing it again returns to Pattern view. The
-scene button (Drums) selects Scene mode; it is green when active, like the
-other mode buttons. Keys selects Keys mode. User selects User settings mode.
+Session switches mode when you release it. Releasing Session in Pattern view
+opens the Performance page; releasing it in Performance returns to Pattern
+view; releasing it from another mode selects Pattern view. Holding Session
+0.5 s in Pattern view enters the Pattern delete view. The scene button (Drums)
+selects Scene mode; it is green when active, like the other mode buttons. Keys
+selects Keys mode. User selects User settings mode.
 The active Session, Scene, Keys and User buttons are green; the other mode
 buttons are dim white.
 
@@ -101,7 +103,7 @@ In Pattern view the right column is the track column:
 | 5 | Green | Hold for the Send 1 (FX I) fader |
 | 6 | Light blue | Hold for the Send 2 (FX II) fader |
 | 7 | Amber | Hold for the mixer: track volume faders with mute pads on the bottom row. A tap does not change a mute |
-| 8 (bottom) | Purple | Pattern select: hold and tap a pattern to select it without launching; a press closes a latched fader page |
+| 8 (bottom) | Purple | Pattern select: hold and tap a pattern to select it without launching; a press closes a latched fader page. Holding Session 0.5 s enters the Pattern delete view |
 
 The top four buttons always show the active pattern's loop length, with no
 pad held: bars 1 to the pattern's length are white, and the bar playing now
@@ -134,6 +136,18 @@ is red, including empty, missing and create pads (the queued or playing one
 pulses red). A pattern change keeps the track muted; only the mute pad changes
 the mute.
 
+## Pattern delete view
+
+Hold Session for 0.5 s while in Pattern view. Existing patterns with notes
+turn bright red, existing empty patterns turn amber, and missing or create pads
+stay dark. Tap a pattern pad to delete that pattern: later patterns on the
+track shift down one slot, the track's count drops, and scene references are
+remapped to the shifted pattern. Deleting the last remaining pattern leaves it
+empty instead of removing the track's last slot. Releasing Session keeps the
+delete view; pressing Session again leaves it without switching mode, and
+changing to another mode also leaves it. While in delete view the right-column
+controls are inert.
+
 Tap the fifth button (Send 1, FX I, green), sixth button (Send 2, FX II,
 light blue) or seventh button (mixer, amber) to latch its fader page on every
 track column. Tap the same button again, tap another send/mixer button or press
@@ -154,7 +168,7 @@ Hold the purple bottom button (CC 19) and tap a pattern to select it without
 launching it. The selected pattern's pad turns purple until a normal launch
 clears the selection. The active pattern's bars stay visible as before.
 
-There is no delete pattern button or function.
+Pattern deletion is in the Pattern delete view above.
 
 ## Scene mode
 
@@ -180,9 +194,9 @@ to right, and scene 64 is the top-right pad.
 
 ## Performance page
 
-Press Session while already in Pattern view to open Performance mode. Press
-Session again or any other mode button to leave it. The Session button is amber
-while it is open.
+Press and release Session while already in Pattern view to open Performance
+mode. Press and release Session again or press any other mode button to leave
+it. The Session button is amber while it is open.
 
 The bottom three rows hold the 24 punch-in effects on the punch-in FX track:
 
@@ -238,7 +252,7 @@ Pad colours:
 | Amber | Punch-in FX pad on a drum track or hybrid instrument Keys mode (6x2 group, top left) |
 | Pulsing amber | Punch-in FX pad held (effect active) |
 | Green | Hybrid pitch bend pad; pulsing while held |
-| Dim purple / Purple | Drum volume slider / current slider pad |
+| Red | Drum page mute modifier pad (bottom-right) |
 | Green / Dim white | Hybrid arpeggiator toggle on / off |
 | Light blue / Dim white | Hybrid arpeggiator option while arp on / off |
 | White / Pulsing light blue | Hybrid pattern bar / playing bar; dark beyond length |
@@ -272,30 +286,18 @@ the first 12 percussion punch-in FX (MIDI 53 to 64 on the punch-in FX track).
 Hold a pad to run its effect and release it to stop; the pad pulses amber while
 held.
 
-The farthest right column (column 7) is a dim purple volume slider for the
-drum pads. It has 8 pads from top to bottom:
+The old right-column volume slider is removed from the drum page. The
+bottom-right pad (column 8, bottom row) is a red mute modifier. Hold it and tap
+a drum pad to temporarily mute that pad: its current level is saved and its
+volume is set to off/muted (-30 dB). The pad turns red and its live hit sends
+no note. Hold the red pad and tap a muted drum pad again to restore the level
+it had before muting (0 dB if no level was saved).
 
-| Pad from top | Volume |
-| --- | --- |
-| 1 (top) | +6 dB |
-| 2 | +4 dB |
-| 3 | +2 dB |
-| 4 (default) | 0 dB (the sample's default volume) |
-| 5 | -4 dB |
-| 6 | -8 dB |
-| 7 | -16 dB |
-| 8 (bottom) | Off / muted |
-
-Hold one or more drum pads, then press a pad in the volume slider to set the
-volume of every held drum pad. The slider pad for the last held pad's volume is
-bright purple; the others are dim purple. The level is saved in the project
-with each drum key and plays on new hits.
-
-A drum pad at the bottom (off) volume is red to show it is silenced (even when
-its note plays), and its live hit sends no note. Hold only muted (red) drum
-pads and tap the bottom slider pad again to return them all to the default
-0 dB volume. Hold any pad that is not muted and tap the bottom slider pad to
-mute all held pads. The rest of the grid is dark and plays nothing.
+The drum page also has the hybrid pattern and arpeggiator controls in the right
+two columns: column 7's top pad toggles the arpeggiator with its three option
+pads below it, and column 8's top four pads are the active pattern's bars 1 to
+4 (white, playing bar pulses light blue, dark beyond length; press to set the
+active pattern's length). The rest of the grid is dark and plays nothing.
 
 ### Hybrid instrument Keys mode
 
@@ -325,7 +327,8 @@ grid. A drum track keeps its drum layout.
   buttons in Pattern view. White for bars in the pattern's length, light blue
   pulsing for the bar playing now, dark beyond the length. Press one to set the
   active pattern's length. The bottom four pads of column 8 are dark.
-- The old hybrid volume slider is removed; use the Pattern view mixer faders.
+- The old hybrid volume slider is removed; use the Pattern view mixer faders,
+  or the drum page's red mute modifier for drum pads.
 
 ## User settings mode
 
@@ -412,10 +415,11 @@ read and migrated to launch quantization `1/32`.
 
 - Keys mode selects tracks 1 to 8 only. Tracks 9 to 16 are available in
   Pattern view through the Right arrow track bank.
-- The drum volume slider changes the stock drum keys' gain for all held drum
-  pads. For a muted pad, live Launchpad hits are silenced; sequenced hits use
-  the stored -30 dB level. Drum keys without a sample are dark and silent in
-  Keys mode.
+- On the drum page, the bottom-right red mute pad changes a tapped drum pad's
+  stock level byte: muting saves the previous level and sets -30 dB; tapping
+  the muted pad with the red pad held restores the saved level. For a muted
+  pad, live hits are silenced; sequenced hits use the stored -30 dB level.
+  Drum keys without a sample are dark and silent in Keys mode.
 - While Launch XY is on, any MIDI input on channel 1 that sends a note in the
   grid range (11 to 88), or CC 91 to 98 with a nonzero value, is taken, not only
   the Launchpad. With Launch XY off, MIDI behaves as stock, except User (CC 98)
@@ -442,10 +446,11 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   Keys mode it
   maps pad notes and releases to MIDI notes for stock's live note path on the
   selected track, shifts that track's octave with the arrows, detects drum
-  tracks for the 6x4 drum pad box, 6x2 punch-in FX group and right-column
-  volume slider, leaves drum keys without samples dark and silent, writes and
-  publishes the drum key's level byte for the slider, keeps drum sample notes
-  chromatic past stock's Brain map, and reads the Brain's root and scale. On
+  tracks for the 6x4 drum pad box, 6x2 punch-in FX group, red mute modifier and
+  hybrid arp/bar controls, leaves drum keys without samples dark and silent,
+  saves and restores drum key level bytes for the red mute modifier, keeps drum
+  sample notes chromatic past stock's Brain map, and reads the Brain's root and
+  scale. On
   instrument tracks it provides the hybrid layout with arpeggiator pads, pattern
   bar pads and ramped pitch bend. In User settings mode it maps piano root keys,
   scales, Brain, quantization, new pattern length, scene settings and enable

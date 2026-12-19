@@ -85,16 +85,15 @@ inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false};
 // green for the selected pad or an active cyclic setting, white keys white,
 // black keys purple, scale pads light blue, Brain amber, and the enable pad
 // green when on or red when off, new pattern length pads green/light blue/
-// purple/amber for 1/2/3/4 bars. Keys mode: drum volume slider pads dim purple
-// (the current position bright purple), light blue on a root pitch class, white
-// on other notes, off on chromatic notes outside the stock Brain scale, red
-// while a note is actively playing, light blue on the 24 drum pads of a drum
-// track (white while a drum note plays, red when muted, dark without a sample),
-// amber (pulsing while held) on the 6x2 punch-in FX pads of a drum track or
-// hybrid instrument Keys mode, green (pulsing while held) on the two hybrid
-// pitch bend pads, green/dim white on the hybrid arp toggle, light blue/dim
-// white on the hybrid arp options, and white/light blue on the hybrid pattern
-// bar pads.
+// purple/amber for 1/2/3/4 bars. Keys mode: light blue on a root pitch class,
+// white on other notes, off on chromatic notes outside the stock Brain scale,
+// red while a note is actively playing, light blue on the 24 drum pads of a
+// drum track (white while a drum note plays, red when muted, dark without a
+// sample), red on the drum page's bottom-right mute modifier, amber (pulsing
+// while held) on the 6x2 punch-in FX pads of a drum track or hybrid instrument
+// Keys mode, green (pulsing while held) on the two hybrid pitch bend pads,
+// green/dim white on the hybrid arp toggle, light blue/dim white on the hybrid
+// arp options, and white/light blue on the hybrid pattern bar pads.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedArpOption)
@@ -136,7 +135,7 @@ inline Led key_led(u32 state) {
     if (state & (opxy::pattern_notes::kLedPitchBendUp |
                  opxy::pattern_notes::kLedPitchBendDown))
         return Led{kGreen, (state & 4u) != 0};
-    if (state & 64u) return Led{(state & 128u) ? kPurple : kDimPurple, false};
+    if (state & opxy::pattern_notes::kLedDrumMute) return Led{kRed, false};
     if (state & 16u) return Led{(state & 256u) ? kWhite : kAmber, (state & 4u) != 0};
     if (state & 32u) return Led{kRed, false};
     if (state & 8u) return Led{(state & 256u) ? kWhite : kLightBlue, false};
@@ -144,6 +143,15 @@ inline Led key_led(u32 state) {
     if (state & 2u) return Led{kLightBlue, false};
     if (state & opxy::pattern_notes::kLedOutOfScale) return Led{kOff, false};
     return Led{kWhite, false};
+}
+
+// One pad of the Pattern delete view: an existing pattern with notes is bright
+// red, an existing empty pattern is amber, and a missing slot or create pad is
+// dark.
+inline Led pattern_delete_led(const Grid& grid, u32 track, u32 pattern) {
+    if (track >= 16 || pattern >= 16) return Led{kOff, false};
+    if (pattern >= grid.counts[track]) return Led{kOff, false};
+    return Led{grid.notes[track][pattern] ? kRed : kAmber, false};
 }
 
 // One pad of the Scene mode grid: green for the used current scene, purple for

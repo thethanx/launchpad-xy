@@ -26,6 +26,9 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Pattern grid | Pattern selected with pattern select | Purple (49); pulses when queued or playing |
 | Pattern grid | Muted track column | Red (5); pulses when queued or playing |
 | Pattern grid | Create pad for the next pattern | Dim white (1) |
+| Pattern delete view | Existing pattern with notes | Red (5) |
+| Pattern delete view | Existing empty pattern | Amber (9) |
+| Pattern delete view | Missing or create pad | Off (0) |
 | Pattern right column | Bar 1 to 4, not playing | White (3) |
 | Pattern right column | Bar playing now | Light blue (37), pulsing |
 | Pattern right column | Send 1 button | Green (21) |
@@ -57,7 +60,7 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Hybrid arpeggiator toggle, off / on | Dim white (1) / Green (21) |
 | Keys mode | Hybrid arpeggiator option, arp off / on | Dim white (1) / Light blue (37) |
 | Keys mode | Hybrid pattern bar / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
-| Keys mode | Drum volume slider / current slider pad | Dim purple (51) / Purple (49) |
+| Keys mode | Drum page mute modifier pad | Red (5) |
 | Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
 | User settings | White key / Black key | White (3) / Purple (49) |
 | User settings | Scale pad / Quantization buttons | Light blue (37) / Dim white (1) |

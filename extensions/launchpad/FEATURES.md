@@ -5,8 +5,11 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 ## Top buttons
 
-- **Session**: Pattern view. Press Session while already in Pattern view for
-  the Performance page; press it again to return.
+- **Session**: Pattern view. Pressing Session switches mode on release:
+  releasing it in Pattern view opens the Performance page, releasing it in
+  Performance returns to Pattern view, and releasing it from another mode
+  selects Pattern view. Hold Session 0.5 s in Pattern view for the Pattern
+  delete view.
 - **Scene** (Drums button, green when active): 64 scenes. Hold Scene and tap
   an empty scene to save the active scene there; hold Scene and tap Session to
   save it to the next empty scene. Releasing Scene after a save returns to
@@ -33,6 +36,12 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 - Light blue: notes on tracks 1 to 8. Purple: notes on tracks 9 to 16. Pulsing:
   queued or playing (an empty playing pattern pulses dim white). Dark: empty
   or missing. Muted track: red column; the mute stays on pattern change.
+- Pattern delete view: hold Session 0.5 s in Pattern view. Existing patterns
+  with notes show bright red, existing empty patterns amber, and missing/create
+  pads dark. Tap a pattern pad to delete it; later patterns on the track shift
+  down and scene references are remapped. Deleting the last remaining pattern
+  empties it. Releasing Session keeps the delete view; pressing Session again
+  or another mode button leaves it.
 - Right column:
   - Top four: active pattern length, 1 to 4 bars (playing bar pulses).
   - Fifth and sixth (FX I green, FX II light blue) and seventh (amber mixer):
@@ -77,8 +86,13 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   outside the Brain scale in chromatic mode. With Brain on but no resolved
   scale, the saved root is kept and only root pitch-class pads are lit.
 - Drum track: bottom-left 6x4 plays 24 samples (keys without a sample are dark
-  and silent); top-left 6x2 triggers 12 punch-in FX; right column sets the
-  volume of held drum pads.
+  and silent); top-left 6x2 triggers 12 punch-in FX. The old right-column
+  volume fader is gone. The bottom-right pad (column 8, bottom row) is a red
+  mute modifier: hold it and tap a drum pad to save that pad's level and mute
+  it (off/-30 dB); hold it and tap a muted pad to restore its saved level. A
+  muted pad is red, silent and does not play. The drum page also has the
+  arpeggiator toggle and options in column 7 and the active pattern's four bar
+  pads in column 8.
 - Instrument track hybrid: press Keys again while already in Keys mode to
   toggle it. The isomorphic grid shrinks to 6x6 at the bottom-left; the top-left
   6x2 holds the 12 melodic punch-in FX (MIDI 65 to 76); column 7 rows 0 and 1
@@ -97,9 +111,9 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 ## Performance page
 
-- Press Session while already in Pattern view to open Performance mode; press
-  Session again (or another mode button) to leave it. The Session button is
-  amber while it is open.
+- Press and release Session while already in Pattern view to open Performance
+  mode; press and release Session again (or press another mode button) to
+  leave it. The Session button is amber while it is open.
 - The bottom three rows hold the 24 punch-in effects on the punch-in FX track:
   the 4x3 square on the bottom-left is the 12 percussion effects (red), and
   the 4x3 square on the bottom-right is the 12 melodic effects (amber). Pads
