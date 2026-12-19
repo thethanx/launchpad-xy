@@ -204,9 +204,20 @@ pads and per-track counts from stock's note gate map and sounding-note table.
 When a stuck note happens (for example on channel 5), stop playback and copy
 `user/keys_probe.txt` off the device. The last note events and the snapshot
 lines show which track still has a note in `mapTr`/`tblTr` and whether the
-release reached the same note/track that started it. The probe adds only one
-MIDI-in hook and extra logging in the existing USB-MIDI hook; remove its probe
-block and hooks before an upstream pull request.
+release reached the same note/track that started it.
+
+**Temporary probe — remove before an upstream pull request.** Delete only:
+- the `#if defined(__bfin__)` `probe` block in `pattern_notes.cpp` (including its
+  `probe::` calls in `brain_note`, `note_on`/`note_off`, `settings_poll`,
+  `sdk_pattern_notes_midi_in` and `sdk_pattern_notes_usb_midi`);
+- the probe-only MIDI-in hook: `sdk_pattern_notes_midi_in_hook` and
+  `sdk_pattern_notes_midi_in` in `pattern_notes_hooks.s`, plus its `8d579cfe`
+  profile patch entry (`Probe only: log every incoming MIDI message...`);
+- `user/keys_probe.txt` on the device after collecting it.
+
+Keep the USB-MIDI hook `sdk_pattern_notes_usb_midi` and its `8c06a5a0` profile
+entry: it also drops cable-1 USB-MIDI duplicates. After removing the probe log,
+keep only its `filter_usb_midi_packets` call. Also keep the cable-1 filter tests.
 
 ## Build and test
 
