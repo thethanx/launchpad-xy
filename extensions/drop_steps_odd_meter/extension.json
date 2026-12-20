@@ -1,0 +1,11 @@
+{
+  "id": "drop_steps_odd_meter",
+  "name": "Drop steps in odd meter",
+  "description": "In a non-4/4 project the sequencer skips the unused steps of each bar so every bar starts at the pattern start.",
+  "note": "3/4, 6/8 and 12/8 play 12 steps; 5/4 plays 10; 7/8 plays 14. 4/4 keeps 16.",
+  "claims": [],
+  "actions": [],
+  "capabilities": [
+    "odd_meter"
+  ]
+}

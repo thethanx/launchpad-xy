@@ -1,0 +1,47 @@
+# Drop steps in odd meter
+
+A settings extension: only `extension.json`, declaring the SDK's `odd_meter`
+capability. It links one small GUI/sequencer unit, `odd_meter`, and no machine
+code. It is separate from the Launchpad extension and does not depend on it.
+
+Stock's sequencer always runs a 16-step bar, whatever time signature the
+project has. With this extension, the project's time signature sets how many
+steps each bar plays:
+
+| Time signature | Steps played | Step timing by default |
+| --- | --- | --- |
+| 3/4 | 12 | sixteenth notes |
+| 4/4 | 16 | stock, unchanged |
+| 5/4 | 10 | eighth notes |
+| 6/8 | 12 | sixteenth notes |
+| 7/8 | 14 | sixteenth notes |
+| 12/8 | 12 | eighth notes |
+
+The steps after the played count in each 16-step bar are skipped. Notes in
+later bars move left by the skipped steps, so bar 2 starts at step 1 of its
+played bar and a multi-bar pattern loops after its last played bar. For
+example, in 3/4 a note stored at step 17 (bar 2, step 1) plays at step 13, and
+a note stored at step 13 does not play.
+
+The change is playback-only: project and pattern bytes stay in stock's
+16-step bar layout, and the stock editor and saver are unchanged. The
+extension reads byte `0x1c` of the live project header (stock's time signature
+enum: `0x10` = 3/4, `0x11` = 4/4, `0x12` = 5/4, `0x13` = 6/8, `0x14` = 7/8,
+`0x15` = 12/8). It does nothing in 4/4 or with an unknown value.
+
+For 5/4 and 12/8, when a track still has stock's default 1/1 track scale, the
+extension uses 1/2 scale so the shortened bar keeps the meter's full duration.
+A track scale you set yourself is kept. 3/4, 6/8 and 7/8 use stock's default
+sixteenth-note steps.
+
+Select it in the builder's Extensions step, or build it into firmware beside
+your machines:
+
+```sh
+python ../open-xy/sdk.py build --machine <folder> ... --extension extensions/drop_steps_odd_meter --stock-os <stock os.ldr> --out <dir>
+```
+
+`odd_meter` is a build capability, so `sdk.py settings apply` can't add it to an
+existing image.
+
+Needs the SDK's `odd_meter` capability. OS 1.2.1 only. Not yet run on a device.
