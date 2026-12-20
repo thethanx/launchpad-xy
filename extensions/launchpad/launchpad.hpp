@@ -83,26 +83,20 @@ inline Led send_fader_led(u32 level, u32 marker, u8 colour = kLightBlue) {
 // One track's mixer mute pad: dim red when unmuted, bright red when muted.
 inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false}; }
 
-// Colour of the key-grid flash shown after the column 8 view changes in drum
-// or hybrid Keys mode: bars white, volume light blue, FX I green, FX II
-// purple, patterns 1-8 amber and patterns 9-16 pink. The flash lights the
-// playable keys or drum pads for a moment and then they return to normal.
-inline u8 column8_flash_colour(u32 view) {
+// Colour of the column 8 view shown by the Left/Right arrows in drum or
+// hybrid Keys mode: bars white, volume light blue, FX I green, FX II purple,
+// patterns 1-8 amber and patterns 9-16 pink. Outside a column 8 view the
+// arrows are off.
+inline u8 column8_view_colour(u32 view) {
     switch (view) {
+        case opxy::pattern_notes::kKeysColumn8Bars: return kWhite;
         case opxy::pattern_notes::kKeysColumn8Volume: return kLightBlue;
         case opxy::pattern_notes::kKeysColumn8Send1: return kGreen;
         case opxy::pattern_notes::kKeysColumn8Send2: return kPurple;
         case opxy::pattern_notes::kKeysColumn8Patterns1: return kAmber;
         case opxy::pattern_notes::kKeysColumn8Patterns2: return kPink;
-        default: return kWhite;
+        default: return kOff;
     }
-}
-
-// The flashed area: the 6x6 note keys in Hybrid Keys mode (row_up 0 to 5) or
-// the 6x4 drum pads in Drum Keys mode (row_up 0 to 3). Column 8, the punch-in
-// FX pads and the column 7 controls do not flash.
-inline bool column8_flash_cell(u32 column, u32 row_up, bool drum) {
-    return column < 6u && row_up < (drum ? 4u : 6u);
 }
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
@@ -243,6 +237,8 @@ inline Led scene_led(u32 state) {
 // sixth are the FX I (green) and FX II (light blue) send buttons, the seventh
 // is the amber mixer button, and the bottom is the purple Shift pad.
 // Pressing Session while already in Pattern view opens Performance view.
+// In Keys mode with a column 8 view active (drum or hybrid), the Left and
+// Right arrows show that view's colour instead of the Pattern view bank.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, scene = 96, keys = 97, user = 98;
@@ -274,7 +270,8 @@ inline Led track_column_led(u32 index, u32 mode, u32 track, u32 bars, u32 active
     return index == 7 ? Led{kPurple, false} : Led{kOff, false};
 }
 
-inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank) {
+inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank,
+                         u32 column8 = opxy::pattern_notes::kKeysColumn8None) {
     const auto patterns = opxy::pattern_notes::kModePatterns;
     if (number == cc::session)
         return mode == patterns ? kGreen
@@ -282,6 +279,12 @@ inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank) {
     if (number == cc::scene) return mode == opxy::pattern_notes::kModeScenes ? kGreen : kDimWhite;
     if (number == cc::keys) return mode == opxy::pattern_notes::kModeKeys ? kGreen : kDimWhite;
     if (number == cc::user) return mode == opxy::pattern_notes::kModeSettings ? kGreen : kDimWhite;
+    if (mode == opxy::pattern_notes::kModeKeys) {
+        if (column8 != opxy::pattern_notes::kKeysColumn8None &&
+            (number == cc::left || number == cc::right))
+            return column8_view_colour(column8);
+        return kOff;
+    }
     if (mode != patterns) return kOff;
     if (number == cc::up) return page ? kDimWhite : kGreen;
     if (number == cc::down) return page ? kGreen : kDimWhite;

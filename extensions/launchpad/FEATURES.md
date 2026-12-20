@@ -98,10 +98,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   light blue for FX II; rows below the level are dim white, rows above dark,
   and the volume bottom pad toggles track mute. Pattern pages launch the
   pressed pattern and create the next pattern on the create pad. Changing
-  track, toggling the Keys layout or leaving Keys mode returns to bars. Each
-  view change flashes the 6x6 hybrid note keys or 6x4 drum pads in a colour
-  for the new view: white bars, light blue volume, green FX I, purple FX II,
-  amber patterns 1 to 8 and pink patterns 9 to 16.
+  track, toggling the Keys layout or leaving Keys mode returns to bars. In
+  these views the Left and Right arrows show the current view's colour: white
+  bars, light blue volume, green FX I, purple FX II, amber patterns 1 to 8 and
+  pink patterns 9 to 16. The keys and drum pads keep their normal colours.
 - Loopview machine track: when the selected track's machine is `loopview`,
   Keys mode shows a control layout instead of notes. Columns 7 and 8 are the
   FX I and FX II send faders; columns 5 and 6 are the filter cutoff and

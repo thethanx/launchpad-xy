@@ -20,7 +20,6 @@ static u32 fake_key_state[8][8];
 static u32 fake_active_pattern, fake_playing_bar, fake_send_mode;
 static u32 fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None,
            fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
-static bool fake_keys_drum;
 static u32 fake_length_hold;
 static u32 fake_send_fader[16];
 static u32 fake_bars[16][16];
@@ -47,7 +46,6 @@ u32 pattern_bars(u32 track, u32 pattern) {
 u32 pattern_playing_bar(u32 track) { (void)track; return fake_playing_bar; }
 u32 keys_column8() { return fake_keys_column8; }
 u32 keys_column8_fader() { return fake_keys_fader; }
-u32 keys_drum() { return fake_keys_drum ? 1u : 0u; }
 u32 key_state(u32 column, u32 row_up) { return fake_key_state[column][row_up]; }
 void key_states(u32* states) {
     for (u32 row_up = 0; row_up < 8; ++row_up)
@@ -632,6 +630,8 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::session, 1));
     CHECK(has_message(0x0b, 0xb0, cc::up, 0));
     CHECK(has_message(0x0b, 0xb0, cc::down, 0));
+    CHECK(has_message(0x0b, 0xb0, cc::left, 0));
+    CHECK(has_message(0x0b, 0xb0, cc::right, 0));
     // In Keys mode the right column shows track selection again: selected track
     // 1 green, the others dim white.
     CHECK(has_message(0x0b, 0xb0, 89, 21));
@@ -666,6 +666,8 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(2, 7), 37));  // volume marker light blue
     CHECK(has_message(0x09, 0x90, pad_note(6, 7), 1));   // below marker dim white
     CHECK(has_message(0x09, 0x90, pad_note(7, 7), 7));   // mute pad dim red
+    CHECK(has_message(0x0b, 0xb0, cc::left, 37));       // volume arrows light blue
+    CHECK(has_message(0x0b, 0xb0, cc::right, 37));
     sent_count = 0;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Send1;
     fake_keys_fader = 4;
@@ -674,6 +676,8 @@ int main() {
     CHECK(!has_message(0x09, 0x90, pad_note(1, 7), 1));
     CHECK(has_message(0x09, 0x90, pad_note(3, 7), 21));  // FX I marker green
     CHECK(has_message(0x09, 0x90, pad_note(7, 7), 1));   // send bottom row dim white
+    CHECK(has_message(0x0b, 0xb0, cc::left, 21));       // FX I arrows green
+    CHECK(has_message(0x0b, 0xb0, cc::right, 21));
     sent_count = 0;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Send2;
     fake_keys_fader = 7;
@@ -681,6 +685,8 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 37));  // FX II marker top light blue
     CHECK(has_message(0x09, 0x90, pad_note(1, 7), 1));   // row below lit dim white
     CHECK(!has_message(0x09, 0x90, pad_note(7, 7), 7));  // not a mute pad
+    CHECK(has_message(0x0b, 0xb0, cc::left, 49));       // FX II arrows purple
+    CHECK(has_message(0x0b, 0xb0, cc::right, 49));
     sent_count = 0;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Patterns1;
     fake_bars[0][0] = 1;
@@ -688,17 +694,23 @@ int main() {
     CHECK(has_message(0x09, 0x92, pad_note(0, 7), 37));  // pattern 1 current playing
     CHECK(has_message(0x09, 0x90, pad_note(2, 7), 37));  // pattern 3 has notes
     CHECK(!has_message(0x09, 0x90, pad_note(1, 7), 37)); // empty pattern is dark
+    CHECK(has_message(0x0b, 0xb0, cc::left, 9));        // patterns 1-8 arrows amber
+    CHECK(has_message(0x0b, 0xb0, cc::right, 9));
     sent_count = 0;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Patterns2;
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 37));  // pattern 9 has notes
     CHECK(has_message(0x09, 0x90, pad_note(1, 7), 37));  // pattern 10 has notes
     CHECK(!has_message(0x09, 0x90, pad_note(2, 7), 37)); // pattern 11 empty
+    CHECK(has_message(0x0b, 0xb0, cc::left, 82));       // patterns 9-16 arrows pink
+    CHECK(has_message(0x0b, 0xb0, cc::right, 82));
     sent_count = 0;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None;
     fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 7), 3));   // normal Keys pad again
+    CHECK(has_message(0x0b, 0xb0, cc::left, 0));        // no column 8 view: arrows off
+    CHECK(has_message(0x0b, 0xb0, cc::right, 0));
     sent_count = 0;
     clear_key_states();
     fake_key_state[0][0] = 3;  // bottom-left root for the re-enable check
@@ -706,14 +718,13 @@ int main() {
     pump(12);
     sent_count = 0;
 
-    // Changing the column 8 view in Hybrid Keys flashes all 36 note keys in
-    // the new view's colour for 0.7 s, while the punch-in FX pads stay amber;
-    // after the flash the keys return to their normal colours.
+    // Changing the column 8 view in Hybrid Keys turns both Left and Right
+    // arrows to the new view colour. The keys keep their normal colours (no
+    // pad flash), and the punch-in FX pads stay amber.
     clear_key_states();
     fake_key_state[0][0] = 1;  // bottom-left note: normally white
     fake_key_state[1][0] = 3;  // next note (root): normally light blue
     fake_key_state[0][7] = 1 | 16;  // top-left hybrid punch-in FX pad
-    fake_keys_drum = false;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Bars;
     fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
     sent_count = 0;
@@ -721,7 +732,9 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 3));
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 37));
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 9));
-    const u32 flash_views[6] = {
+    CHECK(has_message(0x0b, 0xb0, cc::left, 3));        // bars arrows white
+    CHECK(has_message(0x0b, 0xb0, cc::right, 3));
+    const u32 arrow_views[6] = {
         opxy::pattern_notes::kKeysColumn8Volume,
         opxy::pattern_notes::kKeysColumn8Send1,
         opxy::pattern_notes::kKeysColumn8Send2,
@@ -729,48 +742,41 @@ int main() {
         opxy::pattern_notes::kKeysColumn8Patterns2,
         opxy::pattern_notes::kKeysColumn8Bars,
     };
-    const u8 flash_colours[6] = {37, 21, 49, 9, 82, 3};
+    const u8 arrow_colours[6] = {37, 21, 49, 9, 82, 3};
     for (u32 i = 0; i < 6; ++i) {
         sent_count = 0;
-        fake_keys_column8 = flash_views[i];
+        fake_keys_column8 = arrow_views[i];
         pump(4);
-        const u8 noted = i == 5 ? pad_note(7, 1) : pad_note(7, 0);
-        CHECK(has_message(0x09, 0x90, noted, flash_colours[i]));
-        CHECK(has_message(0x09, 0x90, pad_note(2, 5), flash_colours[i]));  // top row of 6x6 keys
-        CHECK(!has_message(0x09, 0x90, pad_note(0, 0), flash_colours[i]));  // punch-in FX unchanged
+        CHECK(has_message(0x0b, 0xb0, cc::left, arrow_colours[i]));
+        CHECK(has_message(0x0b, 0xb0, cc::right, arrow_colours[i]));
+        // No note key or punch-in FX pad gets the view colour.
+        CHECK(!has_message(0x09, 0x90, pad_note(7, 1), arrow_colours[i]));
+        CHECK(!has_message(0x09, 0x90, pad_note(2, 5), arrow_colours[i]));
+        CHECK(!has_message(0x09, 0x90, pad_note(0, 0), arrow_colours[i]));
     }
-    fake_time_us += 800000;
-    sent_count = 0;
-    pump(2);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 37));  // root normal again
-    CHECK(has_message(0x09, 0x90, pad_note(2, 3), 0));   // dark key normal again
 
-    // On a drum track only the 6x4 drum-pad box flashes, not the unused rows
-    // above it and not the top-left percussion punch-in FX pads.
+    // On a drum track the Left/Right arrows also follow the column 8 view
+    // colour; the drum pads and punch-in FX pads keep their normal colours.
     clear_key_states();
-    fake_keys_drum = true;
     fake_key_state[0][0] = 1 | 8;  // bottom-left drum pad
     fake_key_state[0][3] = 1 | 8;  // top row of the 6x4 drum box
     fake_key_state[0][7] = 1 | 16 | 4; // held top-left punch-in FX pad: pulsing amber
-    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Bars;
+    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Volume;
     sent_count = 0;
     pump(4);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(4, 0), 37));
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 9));   // held punch-in FX stays amber
+    CHECK(has_message(0x0b, 0xb0, cc::left, 37));       // volume arrows light blue
+    CHECK(has_message(0x0b, 0xb0, cc::right, 37));
     sent_count = 0;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Send1;
     pump(4);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));  // flash green
-    CHECK(has_message(0x09, 0x90, pad_note(4, 0), 21));
-    CHECK(!has_message(0x09, 0x90, pad_note(3, 0), 21));
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
-    fake_time_us += 800000;
-    sent_count = 0;
-    pump(2);
-    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(4, 0), 37));
-    fake_keys_drum = false;
+    CHECK(has_message(0x0b, 0xb0, cc::left, 21));       // FX I arrows green
+    CHECK(has_message(0x0b, 0xb0, cc::right, 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 21));
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(4, 0), 21));
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None;
     clear_key_states();
     fake_key_state[0][0] = 3;  // bottom-left root for the re-enable check

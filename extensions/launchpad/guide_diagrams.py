@@ -651,7 +651,7 @@ def diagram_keys_hybrid():
         "Three pads below: speed, pattern and range options.",
         "Bottom two pads: pitch bend down and up (green).",
         "Grid column 8: selected column 8 view.",
-        "Left / Right arrows cycle the column 8 views.",
+        "Left / Right arrows cycle the column 8 views and show the current view colour.",
         "Press Keys again to return to Full layout.",
     ], size=12, width=265)
     svg.save("08-keys-hybrid.svg")
@@ -851,7 +851,7 @@ def diagram_column8_views():
         "General volume: rows 1–7 set track volume; bottom pad toggles track mute.",
         "Send 1 / Send 2: rows set the stored send level (bottom off, top 100%).",
         "Patterns 1–8 / 9–16: top pad is the first pattern of the page; press to launch or create the next pattern.",
-        "Changing view flashes the 6x6 hybrid keys or 6x4 drum pads for 0.7 s: white bars, light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16.",
+        "The Left / Right arrows show the current view colour: white bars, light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16. The keys and drum pads keep their normal colours.",
     ], size=13, width=1280)
     svg.text(54, max(800, end + 18),
              "Reset to Pattern bars when you change track, toggle Full/Hybrid Keys, or leave Keys mode. Full Keys mode ignores Left / Right.",

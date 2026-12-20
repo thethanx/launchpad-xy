@@ -121,6 +121,7 @@
 <circle cx="58" cy="787.4799999999999" r="3" fill="#00a6ff"/>
 <text x="70" y="791.4799999999999" font-size="13" fill="#1b2430" text-anchor="start" font-weight="500">Patterns 1–8 / 9–16: top pad is the first pattern of the page; press to launch or create the next pattern.</text>
 <circle cx="58" cy="812.6399999999999" r="3" fill="#00a6ff"/>
-<text x="70" y="816.6399999999999" font-size="13" fill="#1b2430" text-anchor="start" font-weight="500">Changing view flashes the 6x6 hybrid keys or 6x4 drum pads for 0.7 s: white bars, light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16.</text>
-<text x="54" y="859.7999999999998" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset to Pattern bars when you change track, toggle Full/Hybrid Keys, or leave Keys mode. Full Keys mode ignores Left / Right.</text>
+<text x="70" y="816.6399999999999" font-size="13" fill="#1b2430" text-anchor="start" font-weight="500">The Left / Right arrows show the current view colour: white bars, light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16. The keys and drum pads keep their</text>
+<text x="70" y="833.7999999999998" font-size="13" fill="#1b2430" text-anchor="start" font-weight="500">normal colours.</text>
+<text x="54" y="876.9599999999998" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset to Pattern bars when you change track, toggle Full/Hybrid Keys, or leave Keys mode. Full Keys mode ignores Left / Right.</text>
 </svg>

@@ -25,9 +25,10 @@ a note stored at step 13 does not play.
 
 The change is playback-only: project and pattern bytes stay in stock's
 16-step bar layout, and the stock editor and saver are unchanged. The
-extension reads byte `0x1c` of the live project header (stock's time signature
-enum: `0x10` = 3/4, `0x11` = 4/4, `0x12` = 5/4, `0x13` = 6/8, `0x14` = 7/8,
-`0x15` = 12/8). It does nothing in 4/4 or with an unknown value.
+extension reads the low nibble of byte `0x1f` of the live project header
+(stock's getter `8d584418`; time signature enum `0` = 3/4, `1` = 4/4,
+`2` = 5/4, `3` = 6/8, `4` = 7/8, `5` = 12/8). The same field is at byte `0x1c`
+in a serialized `.xy` image. It does nothing in 4/4 or with an unknown value.
 
 For 5/4 and 12/8, when a track still has stock's default 1/1 track scale, the
 extension uses 1/2 scale so the shortened bar keeps the meter's full duration.

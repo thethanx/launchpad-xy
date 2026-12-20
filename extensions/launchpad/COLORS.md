@@ -69,7 +69,7 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Column 8 fader rows below current level / rows above | Dim white (1) / Off (0) |
 | Keys mode | Column 8 volume mute pad, unmuted / muted | Dim red (7) / Red (5) |
 | Keys mode | Column 8 pattern pages 1 to 8 or 9 to 16, with notes / playing / empty | Light blue (37), pulsing while playing / Off (0) |
-| Keys mode | Column 8 view-change flash on playable keys or drum pads, bars / volume / FX I / FX II / patterns 1–8 / patterns 9–16 | White (3) / Light blue (37) / Green (21) / Purple (49) / Amber (9) / Pink (82), for 0.7 s |
+| Keys mode | Left / Right arrows in a column 8 view, bars / volume / FX I / FX II / patterns 1–8 / patterns 9–16 | White (3) / Light blue (37) / Green (21) / Purple (49) / Amber (9) / Pink (82) |
 | Keys mode | Drum page mute modifier pad (column 7 bottom) | Red (5) |
 | Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
 | Loopview Keys | Send fader FX I / FX II current level row | Green (21) / Light blue (37) |

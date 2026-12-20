@@ -22,7 +22,6 @@ namespace opxy { namespace extensions { namespace launchpad {
 namespace {
 
 const u32 kOutLength = 64, kTimeoutMs = 50;
-const Time kColumn8FlashUs = 700000;
 
 usb::Services services;
 usb::Device device;
@@ -32,8 +31,6 @@ bool ready;
 
 Context view;
 bool have_view;
-Time column8_flash_until;
-u32 last_column8 = opxy::pattern_notes::kKeysColumn8None;
 
 u16 sent_pads[kPads];
 u16 sent_buttons[8];
@@ -67,13 +64,11 @@ void put_cc(u16& slot, u8 number, Led led, u32& length, u32& messages) {
 
 void reset() {
     sent_valid = false;
-    column8_flash_until = 0;
-    last_column8 = opxy::pattern_notes::kKeysColumn8None;
 }
 
 // One OUT transfer at most: up to 16 four-byte packets, pads first then the
 // top row. A pad or button is sent only when its state differs from the last.
-void send_leds(Time now_us) {
+void send_leds() {
     if (!have_view) return;
     if (!sent_valid) {
         for (u32 i = 0; i < kPads; ++i) sent_pads[i] = 0xffff;
@@ -118,19 +113,6 @@ void send_leds(Time now_us) {
     const u32 track = opxy::pattern_notes::selected_track();
     const u32 keys_column8 = keys ? opxy::pattern_notes::keys_column8()
                                   : opxy::pattern_notes::kKeysColumn8None;
-    if (!keys || keys_column8 == opxy::pattern_notes::kKeysColumn8None) {
-        column8_flash_until = 0;
-        last_column8 = opxy::pattern_notes::kKeysColumn8None;
-    } else {
-        if (last_column8 != opxy::pattern_notes::kKeysColumn8None &&
-            last_column8 != keys_column8)
-            column8_flash_until = now_us + kColumn8FlashUs;
-        last_column8 = keys_column8;
-    }
-    const bool column8_flash = keys_column8 != opxy::pattern_notes::kKeysColumn8None &&
-                               now_us < column8_flash_until;
-    const bool keys_drum = keys_column8 != opxy::pattern_notes::kKeysColumn8None &&
-                           opxy::pattern_notes::keys_drum() != 0;
     const u32 keys_fader = keys &&
         (keys_column8 == opxy::pattern_notes::kKeysColumn8Volume ||
          keys_column8 == opxy::pattern_notes::kKeysColumn8Send1 ||
@@ -144,12 +126,7 @@ void send_leds(Time now_us) {
         for (u32 column = 0; column < 8 && messages < 16; ++column) {
             const u32 index = row * 8 + column;
             Led led;
-            const u32 row_up = 7u - row;
-            const bool flash_key = column8_flash &&
-                column8_flash_cell(column, row_up, keys_drum);
-            if (flash_key) {
-                led = Led{column8_flash_colour(keys_column8), false};
-            } else if (keys && column == 7 &&
+            if (keys && column == 7 &&
                 keys_column8 != opxy::pattern_notes::kKeysColumn8None &&
                 keys_column8 != opxy::pattern_notes::kKeysColumn8Bars) {
                 if (keys_column8 == opxy::pattern_notes::kKeysColumn8Patterns1 ||
@@ -187,7 +164,7 @@ void send_leds(Time now_us) {
     }
     for (u32 i = 0; i < 8 && messages < 16; ++i) {
         const u8 number = static_cast<u8>(91 + i);
-        const u8 value = top_button_led(number, mode, page, bank);
+        const u8 value = top_button_led(number, mode, page, bank, keys_column8);
         put_cc(sent_buttons[i], number, Led{value, false}, length, messages);
     }
     u32 active_bars = 0, active_bar = 0;
@@ -240,7 +217,7 @@ void motion(const Motion& sample, const InputMonitor&, const MotionActions&) {
     if (!attached) return;
     if (!ready) { init(); return; }
     if (!have_view) return;
-    send_leds(sample.time);
+    send_leds();
 }
 
 u32 probe(const usb::Services& offered, const usb::Device& d, u32 interface) {

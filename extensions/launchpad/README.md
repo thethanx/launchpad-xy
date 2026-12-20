@@ -152,10 +152,10 @@ while Brain is on starts from the Brain's last known key and mask.
   FX II send volume, patterns 1 to 8, patterns 9 to 16, then back to bars.
   Patterns 9 to 16 is skipped when the track has no notes in those patterns.
   Full Keys mode ignores Left and Right; changing track, toggling the Keys
-  layout or leaving Keys mode returns column 8 to bars. Each view change
-  flashes the playable keys or drum pads for 0.7 s in a colour for the new
-  view (white bars, light blue volume, green FX I, purple FX II, amber
-  patterns 1 to 8, pink patterns 9 to 16).
+  layout or leaving Keys mode returns column 8 to bars. In these views the
+  Left and Right arrows show the current view's colour (white bars, light blue
+  volume, green FX I, purple FX II, amber patterns 1 to 8, pink patterns 9 to
+  16); the keys and drum pads keep their normal colours.
 - Column 8 fader views: the current level row is light blue for volume and
   FX II (green for FX I), rows below are dim white and rows above dark; press
   a row to set the stored level. In the volume view the bottom pad toggles

@@ -45,7 +45,7 @@ Performance page.
 | Button / arrow | Action |
 | --- | --- |
 | **Up / Down arrows** | Pattern view: select page 1 (patterns 1–8) or page 2 (patterns 9–16). Keys mode: move the selected track's octave up or down. Other modes: no action |
-| **Left / Right arrows** | Pattern view: select track bank 1 (tracks 1–8) or bank 2 (tracks 9–16). Drum Keys and Hybrid Keys: cycle the column 8 views. Full Keys, Loopview Keys, Scene mode and User settings mode: no action |
+| **Left / Right arrows** | Pattern view: select track bank 1 (tracks 1–8) or bank 2 (tracks 9–16). Drum Keys and Hybrid Keys: cycle the column 8 views and show the current view's colour. Full Keys, Loopview Keys, Scene mode and User settings mode: no action |
 | **Session** | Select Pattern view on release. In Pattern view, press and release again to open the Performance page. Hold 0.4 s in Pattern view to open the Pattern delete view |
 | **Scene** | Select Scene mode. Hold Scene while tapping a pad or Session to save the active scene. Hold 0.4 s in Scene mode to open the Scene delete view |
 | **Keys** | Select Keys mode. On an instrument track with the normal Keys layout, press Keys again while in Keys mode to switch between Full Keys and Hybrid Keys |
@@ -271,12 +271,11 @@ In **Drum Keys** and **Hybrid Keys**, Left / Right arrows cycle what grid column
 6. **Patterns 9–16** — top pad is pattern 9, bottom pad is pattern 16. Skipped
    when the track has no notes in patterns 9 to 16.
 
-When you change the view, the playable keys or drum pads flash for 0.7 s in a
-view colour so the change is easy to see: white for Pattern bars, light blue
-for General volume, green for Send 1, purple for Send 2, amber for Patterns
-1–8 and pink for Patterns 9–16. The flash covers the 6x6 note keys in Hybrid
-Keys or the 6x4 drum pads in Drum Keys, not column 8 or the FX and arpeggiator
-controls. The keys return to their normal colours after the flash.
+In these views the Left and Right arrows show the current view's colour:
+white for Pattern bars, light blue for General volume, green for Send 1,
+purple for Send 2, amber for Patterns 1–8 and pink for Patterns 9–16. The
+keys and drum pads keep their normal colours. In Full Keys, Loopview Keys and
+other modes without a column 8 view the arrows are dark.
 
 Pattern views use the Pattern view pad colors: light blue for a pattern with
 notes, pulsing while it plays, and dark for an empty pattern. The create pad is

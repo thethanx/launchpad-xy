@@ -125,7 +125,7 @@
 <text x="988" y="372.71999999999986" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Grid column 8: selected column 8 view.</text>
 <circle cx="976" cy="392.55999999999983" r="3" fill="#00a6ff"/>
 <text x="988" y="396.55999999999983" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Left / Right arrows cycle the column 8</text>
-<text x="988" y="412.3999999999998" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">views.</text>
+<text x="988" y="412.3999999999998" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">views and show the current view colour.</text>
 <circle cx="976" cy="432.2399999999998" r="3" fill="#00a6ff"/>
 <text x="988" y="436.2399999999998" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Press Keys again to return to Full layout.</text>
 </svg>

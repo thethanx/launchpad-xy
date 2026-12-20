@@ -254,11 +254,10 @@ general volume, FX I send volume, FX II send volume, patterns 1 to 8, patterns
 9 to 16, then back to bars. Patterns 9 to 16 is skipped when the track has no
 notes in patterns 9 to 16. Full Keys mode ignores Left and Right. Changing
 track, toggling between full and hybrid Keys mode, or leaving Keys mode returns
-column 8 to the pattern bars. Each view change briefly lights the playable keys
-(6x6 in hybrid Keys) or drum pads (6x4 in drum Keys) in the new view's colour:
-white bars, light blue volume, green FX I, purple FX II, amber patterns 1 to 8
-and pink patterns 9 to 16. The flash lasts 0.7 s and leaves column 8, the
-punch-in FX pads and the column 7 controls unchanged.
+column 8 to the pattern bars. In these views the Left and Right arrows show
+the current view's colour: white bars, light blue volume, green FX I, purple
+FX II, amber patterns 1 to 8 and pink patterns 9 to 16. The keys and drum pads
+keep their normal colours.
 
 - Pattern bars: the active pattern's bars 1 to 8 (white for bars 1 to 4, pink
   for bars 5 to 8, the playing bar pulsing, dark beyond length). Press a pad
