@@ -17,11 +17,13 @@ steps each bar plays:
 | 7/8 | 14 | sixteenth notes |
 | 12/8 | 12 | eighth notes |
 
-The steps after the played count in each 16-step bar are skipped. Notes in
-later bars move left by the skipped steps, so bar 2 starts at step 1 of its
-played bar and a multi-bar pattern loops after its last played bar. For
-example, in 3/4 a note stored at step 17 (bar 2, step 1) plays at step 13, and
-a note stored at step 13 does not play.
+The steps after the played count in each 16-step bar are skipped. After the
+last played step of a bar, the playback position jumps to step 1 of the next
+bar, so each bar plays only its first steps. Notes in dropped steps do not
+play; notes in later bars keep their stock positions. For example, in 3/4 a
+note stored at step 13 does not play, and a note stored at step 17 (bar 2,
+step 1) plays at the start of bar 2. A multi-bar pattern loops after the last
+played step of its last bar.
 
 The change is playback-only: project and pattern bytes stay in stock's
 16-step bar layout, and the stock editor and saver are unchanged. The
@@ -45,4 +47,4 @@ python ../open-xy/sdk.py build --machine <folder> ... --extension extensions/dro
 `odd_meter` is a build capability, so `sdk.py settings apply` can't add it to an
 existing image.
 
-Needs the SDK's `odd_meter` capability. OS 1.2.1 only. Not yet run on a device.
+Needs the SDK's `odd_meter` capability. OS 1.2.1 only.
