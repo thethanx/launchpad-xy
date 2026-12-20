@@ -245,7 +245,7 @@ def diagram_overview():
               size=13, fill=INK, anchor="start", weight=500, leading=1.35)
 
     svg.text(cx, 475, "Grid column 8", size=17, weight=800, fill="#a46500")
-    svg.lines(cx, 523, ["The rightmost pad column.", "In drum and hybrid Keys mode it", "shows one of six column 8 views."],
+    svg.lines(cx, 523, ["The rightmost pad column.", "In drum and keys page Keys mode it", "shows one of six column 8 views."],
               size=13, fill=INK, anchor="start", weight=500, leading=1.35)
 
     svg.text(cx, 615, "Right button column", size=17, weight=800)
@@ -533,7 +533,7 @@ def diagram_performance():
 
 
 def diagram_keys_full():
-    svg = SVG(1320, 760, "Keys mode  ·  Full layout",
+    svg = SVG(1320, 760, "Keys mode  ·  Expanded view",
               "8 × 8 isomorphic note grid. The right button column selects track 1 to 8.")
     gx, gy, cell, gap = 80, 185, 48, 7
     # simple scale map: root bottom-left, mostly white notes with some dark for visual
@@ -545,11 +545,11 @@ def diagram_keys_full():
     for c, r in [(2, 7), (4, 7), (6, 7), (1, 6), (3, 6), (5, 6), (7, 6), (0, 5), (2, 5), (4, 5),
                  (6, 5), (1, 4), (3, 4), (5, 4), (7, 4), (0, 3), (2, 3), (4, 3), (6, 3)]:
         fills[(c, r)] = OFF
-    fills[(1, 7)] = RED
+    fills[(1, 7)] = GREEN
     labels = {(0, 7): "root", (1, 7): "playing"}
     draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=9)
     svg.text(gx + 2, gy + 8 * (cell + gap) + 28,
-             "Root = bottom-left, light blue. Scale notes = white. Playing note = red.",
+             "Root = bottom-left, light blue. Scale notes = white. Playing note = green (red while recording).",
              size=13, fill=INK, weight=600)
     svg.text(gx + 2, gy + 8 * (cell + gap) + 50,
              "Dark = outside the Brain scale in chromatic mode, or outside MIDI 0 to 127.",
@@ -572,8 +572,8 @@ def diagram_keys_full():
         "Press a pad to play its note.",
         "Release to release it.",
         "Up / Down arrows: shift the selected track's octave.",
-        "Press Keys again on an instrument track to toggle Hybrid layout.",
-        "Full Keys ignores Left / Right.",
+        "Press Keys again on an instrument track to toggle Keys page.",
+        "Expanded view ignores Left / Right.",
     ], size=12, width=265)
     ny = max(400, end + 20)
     svg.text(972, ny, "Notes stay clear", size=17, weight=800)
@@ -584,8 +584,8 @@ def diagram_keys_full():
 
 
 def diagram_keys_hybrid():
-    svg = SVG(1320, 770, "Keys mode  ·  Hybrid layout",
-              "Instrument track layout. Press Keys again in Keys mode to switch between Full and Hybrid.")
+    svg = SVG(1320, 770, "Keys mode  ·  Keys page",
+              "Default instrument track layout. Press Keys again in Keys mode to switch between Keys page and Expanded view.")
     gx, gy, cell, gap = 80, 185, 48, 7
     fills = {}
     labels = {}
@@ -640,10 +640,10 @@ def diagram_keys_hybrid():
     for i in range(8):
         y = 196 + i * 45
         button(svg, 614, y, 150, 35, f"Track {i + 1}", fill=GREEN if i == 0 else OFF, size=12)
-    svg.text(614, 610, "Same track buttons as Full Keys.", size=11.5, fill=MUTED)
+    svg.text(614, 610, "Same track buttons as Expanded view.", size=11.5, fill=MUTED)
     # notes panel
     panel(svg, 950, 130, 330, 520)
-    svg.text(972, 166, "Hybrid controls", size=17, weight=800)
+    svg.text(972, 166, "Keys page controls", size=17, weight=800)
     bullets(svg, 972, 206, [
         "Top-left 6×2: 12 melodic punch-in FX (amber).",
         "Bottom-left 6×6: note grid.",
@@ -652,7 +652,7 @@ def diagram_keys_hybrid():
         "Bottom two pads: pitch bend down and up (green).",
         "Grid column 8: selected column 8 view.",
         "Left / Right arrows cycle the column 8 views and show the current view colour.",
-        "Press Keys again to return to Full layout.",
+        "Press Keys again to switch to Expanded view.",
     ], size=12, width=265)
     svg.save("08-keys-hybrid.svg")
 
@@ -712,7 +712,7 @@ def diagram_keys_drum():
     for i in range(8):
         y = 196 + i * 45
         button(svg, 614, y, 150, 35, f"Track {i + 1}", fill=GREEN if i == 2 else OFF, size=12)
-    svg.text(614, 610, "Same track buttons as Full Keys.", size=11.5, fill=MUTED)
+    svg.text(614, 610, "Same track buttons as Expanded view.", size=11.5, fill=MUTED)
     # notes panel
     panel(svg, 950, 130, 330, 520)
     svg.text(972, 166, "Drum controls", size=17, weight=800)
@@ -811,7 +811,7 @@ def diagram_keys_loopview():
 
 def diagram_column8_views():
     svg = SVG(1400, 870, "Grid column 8 views",
-              "Drum and hybrid instrument Keys mode: Left / Right arrows cycle the six views.")
+              "Drum and keys page instrument Keys mode: Left / Right arrows cycle the six views.")
     views = [
         ("Pattern bars", "default", [
             (WHITE, "bar 1"), (WHITE, "bar 2"), (WHITE, "bar 3"), (WHITE, "bar 4"),
@@ -854,26 +854,26 @@ def diagram_column8_views():
         "The Left / Right arrows show the current view colour: white bars, light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16. The keys and drum pads keep their normal colours.",
     ], size=13, width=1280)
     svg.text(54, max(800, end + 18),
-             "Reset to Pattern bars when you change track, toggle Full/Hybrid Keys, or leave Keys mode. Full Keys mode ignores Left / Right.",
+             "Reset to Pattern bars when you change track, toggle Keys page/Expanded view, or leave Keys mode. Expanded view ignores Left / Right.",
              size=12, fill=MUTED)
     svg.save("11-column8-views.svg")
 
 
 def diagram_user_settings():
     svg = SVG(1320, 820, "User settings mode",
-              "Press User to open. Pads set root, scale, Brain, custom scale, quantization, length, order and default Keys layout.")
+              "Press User to open. Pads set root, scale, Brain, custom scale, quantization, length, order and Keys layout.")
     gx, gy, cell, gap = 70, 175, 48, 7
     fills = {}
     labels = {}
-    # row 0: black keys + brain (physical row 1 top)
-    labels[(1, 0)] = "C#"
-    labels[(2, 0)] = "D#"
-    labels[(4, 0)] = "F#"
-    labels[(5, 0)] = "G#"
-    labels[(6, 0)] = "A#"
+    # row 0: black keys above their naturals + brain (physical row 1 top)
+    labels[(0, 0)] = "C#"
+    labels[(1, 0)] = "D#"
+    labels[(3, 0)] = "F#"
+    labels[(4, 0)] = "G#"
+    labels[(5, 0)] = "A#"
     labels[(7, 0)] = "Brain"
-    for c in (1, 2, 4, 5, 6):
-        fills[(c, 0)] = PURPLE if c != 7 else AMBER
+    for c in (0, 1, 3, 4, 5):
+        fills[(c, 0)] = PURPLE
     fills[(7, 0)] = AMBER
     # row1: white keys cols0..6 + custom col7
     for c, name in enumerate(["C", "D", "E", "F", "G", "A", "B"]):
@@ -890,9 +890,9 @@ def diagram_user_settings():
     labels[(1, 5)] = "new pat\nlength"
     labels[(3, 5)] = "scene\nquant"
     labels[(4, 5)] = "scene\norder"
-    labels[(6, 5)] = "default\nKeys"
+    labels[(6, 5)] = "Keys\nlayout"
     for c in (0, 1, 3, 4, 6):
-        fills[(c, 5)] = DIM if c != 6 else BLUE
+        fills[(c, 5)] = DIM if c != 6 else GREEN
     # blank/dark rows
     draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=8.5)
     svg.text(gx + 4 * (cell + gap) - gap / 2, gy - 12, "8 × 8 settings grid · rows 1 to 8 top to bottom",
@@ -904,21 +904,21 @@ def diagram_user_settings():
     # notes panel
     panel(svg, 560, 120, 720, 650, "Settings")
     end = bullets(svg, 586, 178, [
-        "Rows 1–2: root keys (white and black) and Brain. Press a key to set root; Brain replaces both root and scale.",
+        "Rows 1–2: root keys (sharps above their naturals) and Brain. Keys outside the chosen key/scale are dimmed. Press a key to set root; Brain replaces both root and scale.",
         "Row 2, last pad: custom scale. Tap to select; hold to edit the 12-note keyboard (root stays on).",
         "Row 3: scales — chromatic, major, dorian, phrygian, lydian, mixolydian, minor, locrian.",
         "Row 6, pad 1: launch quantization. Cycles off, 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, pattern.",
         "Row 6, pad 2: new pattern length. Cycles 1 to 8 bars (default 1).",
         "Row 6, pad 4: scene launch quantization. Uses the same choices as launch quantization.",
         "Row 6, pad 5: scene order. Descending (default, purple) or ascending (light blue).",
-        "Row 6, pad 7: default Keys layout. Full (light blue) or Hybrid (green).",
+        "Row 6, pad 7: Keys layout. Keys page (green, default) or Expanded view (light blue).",
         "Other pads are dark. Settings save in the Launch XY settings on the OP-XY. A short popup on the OP-XY screen shows the new setting.",
     ], size=12.5, width=650)
     dy = max(520, end + 20)
     svg.text(586, dy, "Defaults", size=16, weight=800)
     svg.lines(602, dy + 30, [
         "Root C · scale chromatic · Brain off · launch quantization 1/32 · new pattern length 1 bar",
-        "Scene launch quantization 1/32 · scene order descending · default Keys layout full",
+        "Scene launch quantization 1/32 · scene order descending · Keys layout keys page",
         "Launch XY is on by default. The enable setting has no Launchpad pad now.",
     ], size=12, fill=INK, anchor="start", weight=500, leading=1.45)
     # mini legend chips

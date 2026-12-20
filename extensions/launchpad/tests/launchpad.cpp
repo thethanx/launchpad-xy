@@ -14,8 +14,9 @@ using namespace opxy::extensions::launchpad;
 
 // The pattern_notes capability's page, mode, Keys state and settings hooks,
 // stood in for by the host test.
-static u32 fake_page, fake_bank, fake_mode, fake_track;
+static u32 fake_page, fake_bank, fake_mode, fake_track, fake_keys_track;
 static bool fake_enabled = true;
+static bool fake_keys_recording;
 static u32 fake_key_state[8][8];
 static u32 fake_active_pattern, fake_playing_bar, fake_send_mode;
 static u32 fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None,
@@ -34,6 +35,8 @@ void set_track_bank(u32 value) { if (value < 2) fake_bank = value; }
 u32 mode() { return fake_mode; }
 void set_mode(u32 value) { if (value < 5) fake_mode = value; }
 u32 selected_track() { return fake_track; }
+u32 keys_track() { return fake_keys_track; }
+u32 keys_recording() { return fake_keys_recording ? 1u : 0u; }
 u32 active_pattern() { return fake_active_pattern; }
 u32 held_pattern() { return fake_active_pattern; }
 u32 pattern_delete_view() { return fake_delete_view; }
@@ -560,20 +563,21 @@ int main() {
     pump(12);
     sent_count = 0;
 
-    // Keys mode: root pads light blue, other pads white, chromatic notes
-    // outside the Brain scale off, drum pads light blue, punch-in FX pads amber
-    // (pulsing while held), others off; Keys button green, Session dim, arrows
-    // off.
+    // Keys mode: root pads light blue, other pads white, active instrument
+    // notes green (red while recording), chromatic notes outside the Brain
+    // scale off, drum pads light blue, punch-in FX pads amber (pulsing while
+    // held), others off; Keys button green, Session dim, arrows off.
     sent_count = 0;
     clear_key_states();
     fake_mode = opxy::pattern_notes::kModeKeys;
-    fake_track = 0;  // keys right column shows selected track 1 green
+    fake_track = 3;  // XY selected track 4: Pattern view only
+    fake_keys_track = 0;  // Keys right column shows Keys track 1 green
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
     fake_key_state[0][7] = 1 | opxy::pattern_notes::kLedOutOfScale;  // chromatic note outside Brain scale
-    fake_key_state[0][2] = 3 | 256;  // active root note: red
-    fake_key_state[1][2] = 1 | 256;  // active other note: red
+    fake_key_state[0][2] = 3 | 256;  // active root note: green normally
+    fake_key_state[1][2] = 1 | 256;  // active other note: green normally
     fake_key_state[1][1] = 9;  // drum pad: in range + drum
     fake_key_state[2][1] = 41;  // muted drum pad: in range + drum + muted
     fake_key_state[0][1] = 9 | 256;  // active drum pad: white
@@ -598,9 +602,11 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));  // out-of-scale note is off
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 1));
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 3));
-    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 5));   // active root note is red
+    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));  // active root note is green
+    CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 5));
     CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(5, 1), 5));   // active note is red
+    CHECK(has_message(0x09, 0x90, pad_note(5, 1), 21));  // active note is green
+    CHECK(!has_message(0x09, 0x90, pad_note(5, 1), 5));
     CHECK(!has_message(0x09, 0x90, pad_note(5, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(6, 1), 37));
     CHECK(has_message(0x09, 0x90, pad_note(6, 2), 5));   // muted drum pad is red
@@ -637,19 +643,33 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, 89, 21));
     CHECK(has_message(0x0b, 0xb0, 79, 1));
     CHECK(has_message(0x0b, 0xb0, 19, 1));
-    // Selecting track 3 (CC 69) moves the green right-column LED there.
+    // While recording, actively playing instrument notes turn red.
     sent_count = 0;
-    fake_track = 2;
+    fake_keys_recording = true;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 5));   // active root note red
+    CHECK(has_message(0x09, 0x90, pad_note(5, 1), 5));   // active note red
+    CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 21));
+    sent_count = 0;
+    fake_keys_recording = false;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));
+    CHECK(has_message(0x09, 0x90, pad_note(5, 1), 21));
+    // Selecting track 3 (CC 69) moves the green right-column LED there. The
+    // XY selected track (fake_track 3) is different and does not change it.
+    sent_count = 0;
+    fake_keys_track = 2;
     pump(12);
     CHECK(has_message(0x0b, 0xb0, 69, 21));
     CHECK(has_message(0x0b, 0xb0, 89, 1));
 
     // Keys column 8 views: volume, FX I and FX II faders use the same lit-range
     // look as the Pattern view faders; the volume bottom row is the mute pad.
-    // Pattern pages use the pattern pad colours for the selected track.
+    // Pattern pages use the pattern pad colours for the Keys track.
     fake_enabled = true;
     fake_mode = opxy::pattern_notes::kModeKeys;
-    fake_track = 0;
+    fake_track = 3;
+    fake_keys_track = 0;
     fake_page = 0;
     fake_bank = 0;
     fake_playing_bar = 0;
@@ -718,7 +738,7 @@ int main() {
     pump(12);
     sent_count = 0;
 
-    // Changing the column 8 view in Hybrid Keys turns both Left and Right
+    // Changing the column 8 view in Keys page turns both Left and Right
     // arrows to the new view colour. The keys keep their normal colours (no
     // pad flash), and the punch-in FX pads stay amber.
     clear_key_states();
@@ -811,13 +831,17 @@ int main() {
     fake_key_state[0][6] = 1 | 2 | opxy::pattern_notes::kLedWhiteKey;   // white C selected
     fake_key_state[1][6] = 1 | opxy::pattern_notes::kLedWhiteKey;       // white D
     fake_key_state[0][7] = 1 | opxy::pattern_notes::kLedBlackKey;      // black C#
+    fake_key_state[2][6] = 1 | opxy::pattern_notes::kLedWhiteKey |
+                           opxy::pattern_notes::kLedOutOfScale;        // dim white key
+    fake_key_state[1][7] = 1 | opxy::pattern_notes::kLedBlackKey |
+                           opxy::pattern_notes::kLedOutOfScale;        // dim purple key
     fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedBrain;         // Brain
     fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedScale;         // scale major
     fake_key_state[0][2] = 1 | 2 | opxy::pattern_notes::kLedQuant;     // launch quantization active
     fake_key_state[1][2] = 1 | opxy::pattern_notes::kLedNewPatternLength | (2u << 1); // new length 3 bars
     fake_key_state[1][1] = 1 | opxy::pattern_notes::kLedNewPatternLength | (7u << 1); // new length 8 bars
-    fake_key_state[6][2] = 1 | 2 | opxy::pattern_notes::kLedKeyMode;    // default key mode hybrid
-    fake_key_state[5][2] = 1 | opxy::pattern_notes::kLedKeyMode;        // default key mode full
+    fake_key_state[6][2] = 1 | 2 | opxy::pattern_notes::kLedKeyMode;    // default layout keys page
+    fake_key_state[5][2] = 1 | opxy::pattern_notes::kLedKeyMode;        // default layout expanded view
     fake_key_state[3][2] = 1 | 2 | opxy::pattern_notes::kLedSceneQuant; // scene launch quantization active
     fake_key_state[4][2] = 1 | opxy::pattern_notes::kLedSceneOrder;    // scenes descending
     sent_count = 0;
@@ -826,13 +850,17 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 21));   // selected white key
     CHECK(has_message(0x09, 0x90, pad_note(1, 1), 3));    // white key
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 49));   // black key purple
+    CHECK(has_message(0x09, 0x90, pad_note(1, 2), 1));    // out-of-scale white key dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 2), 3));
+    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 51));   // out-of-scale black key dim purple
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 49));
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 9));    // Brain amber
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));   // scale light blue
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // launch quantization active
     CHECK(has_message(0x09, 0x90, pad_note(5, 1), 49));   // new pattern length 3 bars purple
     CHECK(has_message(0x09, 0x90, pad_note(6, 1), 96));   // new pattern length 8 bars bright orange
-    CHECK(has_message(0x09, 0x90, pad_note(5, 6), 21));   // default key mode hybrid green
-    CHECK(has_message(0x09, 0x90, pad_note(5, 5), 37));   // default key mode full light blue
+    CHECK(has_message(0x09, 0x90, pad_note(5, 6), 21));   // keys page default green
+    CHECK(has_message(0x09, 0x90, pad_note(5, 5), 37));   // expanded view light blue
     CHECK(has_message(0x09, 0x90, pad_note(5, 3), 21));   // scene launch quantization active
     CHECK(has_message(0x09, 0x90, pad_note(5, 4), 49));   // scene order descending purple
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim

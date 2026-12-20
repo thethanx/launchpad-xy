@@ -102,7 +102,7 @@
 <text x="689.0" y="487.58" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 7</text>
 <rect x="614" y="511" width="150" height="35" fill="#232a35" rx="17.5" stroke="#35404e" stroke-width="1.5"/>
 <text x="689.0" y="532.58" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 8</text>
-<text x="614" y="610" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">Same track buttons as Full Keys.</text>
+<text x="614" y="610" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">Same track buttons as Expanded view.</text>
 <rect x="950" y="130" width="330" height="520" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="972" y="166" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Drum controls</text>
 <circle cx="976" cy="202" r="3" fill="#00a6ff"/>

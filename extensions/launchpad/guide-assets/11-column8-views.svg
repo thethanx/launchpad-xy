@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1400" height="870" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Grid column 8 views</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum and hybrid instrument Keys mode: Left / Right arrows cycle the six views.</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum and keys page instrument Keys mode: Left / Right arrows cycle the six views.</text>
 <rect x="54" y="120" width="200" height="520" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="154.0" y="160" font-size="16" fill="#1b2430" text-anchor="middle" font-weight="800">Pattern bars</text>
 <text x="154.0" y="182" font-size="11" fill="#586574" text-anchor="middle" font-weight="500">default</text>
@@ -123,5 +123,5 @@
 <circle cx="58" cy="812.6399999999999" r="3" fill="#00a6ff"/>
 <text x="70" y="816.6399999999999" font-size="13" fill="#1b2430" text-anchor="start" font-weight="500">The Left / Right arrows show the current view colour: white bars, light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16. The keys and drum pads keep their</text>
 <text x="70" y="833.7999999999998" font-size="13" fill="#1b2430" text-anchor="start" font-weight="500">normal colours.</text>
-<text x="54" y="876.9599999999998" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset to Pattern bars when you change track, toggle Full/Hybrid Keys, or leave Keys mode. Full Keys mode ignores Left / Right.</text>
+<text x="54" y="876.9599999999998" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset to Pattern bars when you change track, toggle Keys page/Expanded view, or leave Keys mode. Expanded view ignores Left / Right.</text>
 </svg>

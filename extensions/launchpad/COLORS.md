@@ -55,14 +55,14 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Scene mode | Unused scene | Off (0) |
 | Keys mode | Root pitch class | Light blue (37) |
 | Keys mode | Other note | White (3) |
-| Keys mode | Note playing now | Red (5) |
+| Keys mode | Note playing now / playing while recording | Green (21) / Red (5) |
 | Keys mode | Note outside Brain scale (chromatic) | Off (0) |
 | Keys mode | Drum pad / drum pad playing / muted drum pad | Light blue (37) / White (3) / Red (5) |
 | Keys mode | Drum pad without a sample | Off (0) |
-| Keys mode | Punch-in FX pad / held punch-in FX pad (drum or hybrid) | Amber (9); pulse while held |
-| Keys mode | Hybrid pitch bend up or down pad / held | Green (21); pulse while held |
-| Keys mode | Hybrid arpeggiator toggle, off / on | Dim white (1) / Green (21) |
-| Keys mode | Hybrid arpeggiator option, arp off / on | Dim white (1) / Light blue (37) |
+| Keys mode | Punch-in FX pad / held punch-in FX pad (drum or keys page) | Amber (9); pulse while held |
+| Keys mode | Keys page pitch bend up or down pad / held | Green (21); pulse while held |
+| Keys mode | Keys page arpeggiator toggle, off / on | Dim white (1) / Green (21) |
+| Keys mode | Keys page arpeggiator option, arp off / on | Dim white (1) / Light blue (37) |
 | Keys mode | Pattern bars 1 to 4 / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
 | Keys mode | Pattern bars 5 to 8 / playing bar / beyond length | Pink (82) / Pink (82), pulsing / Off (0) |
 | Keys mode | Column 8 volume / FX I / FX II fader current row | Light blue (37) / Green (21) / Light blue (37) |
@@ -80,9 +80,10 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Loopview Keys | Loop mute, muted / existing unmuted / no loop | Red (5) / Dim red (7) / Off (0) |
 | Loopview Keys | Unused left-side pads and cells | Off (0) |
 | User settings | White key / Black key | White (3) / Purple (49) |
+| User settings | White key / Black key outside chosen key/scale | Dim white (1) / Dim purple (51) |
 | User settings | Scale pad / Quantization buttons | Light blue (37) / Dim white (1) |
 | User settings | New pattern length, 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 bars | Green (21) / Light blue (37) / Purple (49) / Amber (9) / Pink (82) / Bright pink (95) / Bright magenta (53) / Bright orange (96) |
-| User settings | Default key mode, full / hybrid | Light blue (37) / Green (21) |
+| User settings | Keys layout, expanded view / keys page | Light blue (37) / Green (21) |
 | User settings | Selected root, scale or active quantization button | Green (21) |
 | User settings | Brain pad, off / on | Amber (9) / Green (21) |
 | User settings | Custom scale edit: root / included note / off note | Green (21) / White (3), pulsing / Dim red (7) |

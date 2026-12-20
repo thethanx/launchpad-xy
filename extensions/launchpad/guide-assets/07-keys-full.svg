@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1320" height="760" viewBox="0 0 1320 760" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1320" height="760" fill="#ffffff"/>
-<text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Keys mode  ·  Full layout</text>
+<text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Keys mode  ·  Expanded view</text>
 <text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">8 × 8 isomorphic note grid. The right button column selects track 1 to 8.</text>
 <rect x="80" y="185" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="135" y="185" width="48" height="48" fill="#f6f8fb" rx="9"/>
@@ -61,7 +61,7 @@
 <rect x="465" y="515" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="570" width="48" height="48" fill="#00a6ff" rx="9"/>
 <text x="104.0" y="597.06" font-size="9" fill="#ffffff" text-anchor="middle" font-weight="700">root</text>
-<rect x="135" y="570" width="48" height="48" fill="#ff3d3d" rx="9"/>
+<rect x="135" y="570" width="48" height="48" fill="#12c46b" rx="9"/>
 <text x="159.0" y="597.06" font-size="9" fill="#ffffff" text-anchor="middle" font-weight="700">playing</text>
 <rect x="190" y="570" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="245" y="570" width="48" height="48" fill="#f6f8fb" rx="9"/>
@@ -69,7 +69,7 @@
 <rect x="355" y="570" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="410" y="570" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="465" y="570" width="48" height="48" fill="#f6f8fb" rx="9"/>
-<text x="82" y="653" font-size="13" fill="#1b2430" text-anchor="start" font-weight="600">Root = bottom-left, light blue. Scale notes = white. Playing note = red.</text>
+<text x="82" y="653" font-size="13" fill="#1b2430" text-anchor="start" font-weight="600">Root = bottom-left, light blue. Scale notes = white. Playing note = green (red while recording).</text>
 <text x="82" y="675" font-size="12.5" fill="#586574" text-anchor="start" font-weight="500">Dark = outside the Brain scale in chromatic mode, or outside MIDI 0 to 127.</text>
 <rect x="590" y="130" width="330" height="530" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="612" y="164" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Right button column</text>
@@ -103,9 +103,9 @@
 <text x="988" y="267.52" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">track&#x27;s octave.</text>
 <circle cx="976" cy="287.35999999999996" r="3" fill="#00a6ff"/>
 <text x="988" y="291.35999999999996" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Press Keys again on an instrument track to</text>
-<text x="988" y="307.19999999999993" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">toggle Hybrid layout.</text>
+<text x="988" y="307.19999999999993" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">toggle Keys page.</text>
 <circle cx="976" cy="327.0399999999999" r="3" fill="#00a6ff"/>
-<text x="988" y="331.0399999999999" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Full Keys ignores Left / Right.</text>
+<text x="988" y="331.0399999999999" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Expanded view ignores Left / Right.</text>
 <text x="972" y="400" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Notes stay clear</text>
 <circle cx="976" cy="428" r="3" fill="#00a6ff"/>
 <text x="988" y="432" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Holding several pads with the same note</text>

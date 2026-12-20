@@ -14,10 +14,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   an empty scene to save the active scene there; hold Scene and tap Session to
   save it to the next empty scene. Releasing Scene after a save returns to
   Pattern view. In Scene mode, hold Scene 0.4 s for the scene delete view.
-- **Keys**: 8x8 note grid; on a `loopview` machine track, sends, filter and loop mute controls.
+- **Keys**: isomorphic note grid; starts on the keys page (default) and toggles to expanded view (just the 8x8 grid); on a `loopview` machine track, sends, filter and loop mute controls.
 - **User**: root, scale, Brain, custom scale, launch quantization, new pattern
-  length 1 to 8, scene launch quantization, scene order and default key mode.
-- **Arrows**: page and track bank in Pattern view; octave in Keys mode; Left/Right cycle column 8 views in drum and hybrid instrument Keys mode.
+  length 1 to 8, scene launch quantization, scene order and Keys layout.
+- **Arrows**: page and track bank in Pattern view; octave in Keys mode; Left/Right cycle column 8 views in drum and keys page instrument Keys mode.
 
 ## Pattern view
 
@@ -88,12 +88,16 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   is directly below Brain: tap it to select custom, or hold it to edit the
   12-note keyboard (root stays green and on, included notes pulse white, off
   notes are dim red; press a note pad to toggle it). Selecting custom from
-  Brain starts from the Brain's last known key.
-- Right column selects tracks 1 to 8. Up and Down shift the selected track's octave.
-- Column 8 views (drum and hybrid instrument Keys mode): Left and Right cycle
+  Brain starts from the Brain's last known key. On the normal settings
+  keyboard, keys outside the chosen key/scale are dimmed (dim white for white
+  keys, dim purple for black keys); chromatic dims nothing and an unresolved
+  Brain lights only the saved root. The black keys are above their naturals:
+  C# above C and D# above D, then F#, G# and A# above F, G and A.
+- Right column selects the Keys track 1 to 8. The Keys track is independent of the XY's selected track and is remembered across mode changes and XY track changes, so two instruments can play at once. Up and Down shift the Keys track's octave.
+- Column 8 views (drum and keys page instrument Keys mode): Left and Right cycle
   pattern bars (default), general volume, FX I send volume, FX II send volume,
   patterns 1 to 8 and patterns 9 to 16, wrapping. Patterns 9 to 16 is skipped
-  when the track has no notes in those patterns. Full Keys mode ignores
+  when the track has no notes in those patterns. Expanded view ignores
   Left/Right. Volume faders use light blue for the level, green for FX I and
   light blue for FX II; rows below the level are dim white, rows above dark,
   and the volume bottom pad toggles track mute. Pattern pages launch the
@@ -102,7 +106,7 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   these views the Left and Right arrows show the current view's colour: white
   bars, light blue volume, green FX I, purple FX II, amber patterns 1 to 8 and
   pink patterns 9 to 16. The keys and drum pads keep their normal colours.
-- Loopview machine track: when the selected track's machine is `loopview`,
+- Loopview machine track: when the Keys track's machine is `loopview`,
   Keys mode shows a control layout instead of notes. Columns 7 and 8 are the
   FX I and FX II send faders; columns 5 and 6 are the filter cutoff and
   resonance faders. All eight rows of each fader are active, with the current
@@ -111,10 +115,11 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   (SVF, ladder, z lowpass, z hipass, dynamic); the selected filter is light
   blue. The bottom row of columns 1 to 4 mutes or unmutes loops 1 to 4 (red
   muted, dim red existing/unmuted, dark absent). Other left-side pads are dark.
-  Changing track or leaving Keys mode returns the normal grid.
-- Light blue: root. White: notes. Red: sounding note. Dark: out of range, or
-  outside the Brain scale in chromatic mode. With Brain on but no resolved
-  scale, the saved root is kept and only root pitch-class pads are lit.
+  Changing Keys track or leaving Keys mode returns the normal grid.
+- Light blue: root. White: notes. Green: sounding note; red while recording
+  is active (armed or Record held). Dark: out of range, or outside the Brain
+  scale in chromatic mode. With Brain on but no resolved scale, the saved root
+  is kept and only root pitch-class pads are lit.
 - Drum track: bottom-left 6x4 plays 24 samples (keys without a sample are dark
   and silent); top-left 6x2 triggers 12 punch-in FX. The old right-column
   volume fader is gone. The bottom pad of column 7 is a red
@@ -124,9 +129,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   arpeggiator toggle and options in column 7 and the selected column 8 view
   (pattern bars by default, bars 5 to 8 pink; Left/Right cycle volume, sends
   and pattern pages).
-- Instrument track hybrid: User settings row 6 column 7 chooses whether
-  Keys mode starts full or hybrid; press Keys again while already in Keys mode
-  to toggle it. The isomorphic grid shrinks to 6x6 at the bottom-left; the top-left
+- Keys page (default) and expanded view: User settings row 6 column 7 chooses
+  whether Keys mode starts on the keys page or in expanded view; press Keys
+  again while already in Keys mode to toggle it. The keys page is the default
+  and uses a 6x6 grid at the bottom-left; the top-left
   6x2 holds the 12 melodic punch-in FX (MIDI 65 to 76); column 7 rows 0 and 1
   are pitch bend (bottom down, upper up; green, pulsing while held; ramps at
   600 cents/s to +/-200 cents and back); column 7 row 8 is the arpeggiator
@@ -136,9 +142,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   active pattern bars by default (white for bars 1 to 4, pink for bars 5 to 8,
   the playing bar pulses, dark beyond length; press to set length), or the
   volume, send or pattern view chosen with Left/Right. Press Keys again to
-  return to 8x8;
+  return to expanded view (just the 8x8 grid);
   leaving Keys mode clears the temporary toggle and the next Keys press uses
-  the saved default; a drum track keeps its drum layout.
+  the saved Keys layout (keys page by default); a drum track keeps its drum
+  layout.
 - Duplicate pad messages are ignored. A second pad on the same pitch is suppressed and does not keep the note alive; the pad that started the note always releases it.
 - Launchpad notes keep their mapped pitch through the stock Brain map, so the
   release always reaches the note that started.
@@ -165,21 +172,23 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 
 - Pads set root, scale, Brain, custom scale (row 2 column 8, directly below
   Brain), launch quantization, new pattern length, scene launch quantization,
-  scene order (purple descending, light blue ascending) and default key mode
-  (row 6 column 7: light blue full, green hybrid). Holding the custom pad lets you toggle the 12-note keyboard on and
-  off. Launch quantization (row 6 column
-  1), new pattern length (row 6 column 2), scene launch quantization (row 6
-  column 4), scene order (row 6 column 5) and default key mode (row 6 column
-  7) each cycle or toggle on press. New pattern length is 1 to 8 bars (default
-  1) and applies to new patterns.
+  scene order (purple descending, light blue ascending) and Keys layout
+  (row 6 column 7: green keys page by default, light blue expanded view).
+  Root key black pads are C# above C and D# above D, then F#, G# and A# above
+  F, G and A; keys outside the chosen key/scale are dimmed. Holding the custom
+  pad lets you toggle the 12-note keyboard on and off. Launch quantization
+  (row 6 column 1), new pattern length (row 6 column 2), scene launch
+  quantization (row 6 column 4), scene order (row 6 column 5) and Keys layout
+  (row 6 column 7) each cycle or toggle on press. New pattern length is 1 to 8
+  bars (default 1) and applies to new patterns.
   Saved in `user/launchpad.cfg` version 8. The first
   group holds launch quantization, scene launch quantization and scene order;
-  default key mode is at row 6 column 7, and the remaining pads are empty for
+  Keys layout is at row 6 column 7, and the remaining pads are empty for
   future settings. Launch XY is on by default. Its enable setting has no pad
   key now and is reserved for the COM menu.
 
 ## Limits
 
-- Keys mode uses tracks 1 to 8. Pattern view reaches tracks 9 to 16 with Right.
+- Keys mode uses instrument tracks 1 to 8. The Keys track is separate from the XY's selected track. Pattern view reaches tracks 9 to 16 with Right.
 - When on, Launch XY captures channel 1 grid notes and CC 19 to 98 from any
   source. When off in the saved settings, only User (CC 98) is captured.

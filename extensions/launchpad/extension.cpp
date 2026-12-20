@@ -110,7 +110,10 @@ void send_leds() {
                                 ? kGreen : kLightBlue;
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
+    // Pattern view highlights the XY's selected track; Keys mode lights and
+    // drives its own remembered track, independent of the XY track.
     const u32 track = opxy::pattern_notes::selected_track();
+    const u32 keys_track = opxy::pattern_notes::keys_track();
     const u32 keys_column8 = keys ? opxy::pattern_notes::keys_column8()
                                   : opxy::pattern_notes::kKeysColumn8None;
     const u32 keys_fader = keys &&
@@ -119,6 +122,8 @@ void send_leds() {
          keys_column8 == opxy::pattern_notes::kKeysColumn8Send2)
         ? opxy::pattern_notes::keys_column8_fader()
         : opxy::pattern_notes::kKeysColumn8None;
+    const bool keys_recording =
+        keys && opxy::pattern_notes::keys_recording() != 0;
     u32 key_states[kPads];
     if (keys || settings || scenes || performance)
         opxy::pattern_notes::key_states(key_states);
@@ -133,18 +138,18 @@ void send_leds() {
                     keys_column8 == opxy::pattern_notes::kKeysColumn8Patterns2) {
                     const u32 pattern =
                         (keys_column8 == opxy::pattern_notes::kKeysColumn8Patterns2 ? 8u : 0u) + row;
-                    led = pad_led(view.grid, track, pattern, playing);
+                    led = pad_led(view.grid, keys_track, pattern, playing);
                 } else {
                     const u32 level = 7u - row;
                     if (keys_column8 == opxy::pattern_notes::kKeysColumn8Volume && !level)
-                        led = mute_pad_led(view.grid.muted[track] != 0);
+                        led = mute_pad_led(view.grid.muted[keys_track] != 0);
                     else
                         led = send_fader_led(level, keys_fader,
                                              keys_column8 == opxy::pattern_notes::kKeysColumn8Send1
                                                  ? kGreen : kLightBlue);
                 }
             } else if (keys || settings || performance) {
-                led = key_led(key_states[(7 - row) * 8 + column]);
+                led = key_led(key_states[(7 - row) * 8 + column], keys_recording);
             } else if (scenes) {
                 led = scene_led(key_states[(7 - row) * 8 + column]);
             } else if (send_mode) {
@@ -181,7 +186,7 @@ void send_leds() {
     }
     const u32 length_hold = opxy::pattern_notes::pattern_length_hold();
     for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
-        const Led led = track_column_led(i, mode, track, active_bars, active_bar,
+        const Led led = track_column_led(i, mode, keys_track, active_bars, active_bar,
                                          length_hold);
         put_cc(sent_tracks[i], track_cc(i), led, length, messages);
     }

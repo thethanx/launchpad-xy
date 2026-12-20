@@ -84,7 +84,7 @@ inline Led send_fader_led(u32 level, u32 marker, u8 colour = kLightBlue) {
 inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false}; }
 
 // Colour of the column 8 view shown by the Left/Right arrows in drum or
-// hybrid Keys mode: bars white, volume light blue, FX I green, FX II purple,
+// keys page Keys mode: bars white, volume light blue, FX I green, FX II purple,
 // patterns 1-8 amber and patterns 9-16 pink. Outside a column 8 view the
 // arrows are off.
 inline u8 column8_view_colour(u32 view) {
@@ -101,18 +101,19 @@ inline u8 column8_view_colour(u32 view) {
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
 // green for the selected pad or an active cyclic setting, white keys white,
-// black keys purple, scale pads light blue, Brain amber,
-// default key mode green for hybrid or light blue for full,
-// and new pattern length pads green/light blue/purple/amber/pink/bright
-// pink/bright magenta/bright orange for 1 to 8 bars. Keys mode: light blue on a
-// root pitch class, white on other notes, off on chromatic notes outside the
-// stock Brain scale, red while a note is actively playing, light blue on the
-// 24 drum pads of a drum track (white while a drum note plays, red when muted,
-// dark without a sample), red on the drum page's bottom mute modifier in
-// column 7, amber (pulsing while held) on the 6x2 punch-in FX pads of a drum
-// track or hybrid instrument Keys mode, green (pulsing while held) on the two
-// hybrid pitch bend pads, green/dim white on the hybrid arp toggle, light
-// blue/dim white on the hybrid arp options, white/light blue on the lower
+// black keys purple (dim white or dim purple when outside the chosen key/scale),
+// scale pads light blue, Brain amber, default Keys layout green for keys page
+// or light blue for expanded view, and new pattern length pads light blue/
+// green/purple/amber/pink/bright pink/bright magenta/bright orange for 1 to 8
+// bars. Keys mode: light blue on a root pitch class, white on other notes, off
+// on chromatic notes outside the stock Brain scale, green while an instrument
+// note is actively playing (red while recording), light blue on the 24 drum
+// pads of a drum track (white while a drum note plays, red when muted, dark
+// without a sample), red on the drum page's bottom mute modifier in column 7,
+// amber (pulsing while held) on the 6x2 punch-in FX pads of a drum track or
+// keys page instrument Keys mode, green (pulsing while held) on the two keys
+// page pitch bend pads, green/dim white on the keys page arp toggle, light
+// blue/dim white on the keys page arp options, white/light blue on the lower
 // pattern bar pads (bars 1 to 4), and pink on the upper pattern bar pads
 // (bars 5 to 8, pulsing while playing). Loopview Keys mode: faders use their
 // colour at the current level (green FX I, light blue FX II, amber cutoff,
@@ -120,7 +121,7 @@ inline u8 column8_view_colour(u32 view) {
 // and dim white off; the selected filter is light blue and the others dim
 // white; loop mute buttons are red when muted and dim red when the loop
 // exists and is unmuted.
-inline Led key_led(u32 state) {
+inline Led key_led(u32 state, bool recording = false) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedLoopview) {
         const u32 role = (state & opxy::pattern_notes::kLoopviewRoleMask) >>
@@ -184,9 +185,13 @@ inline Led key_led(u32 state) {
     if (state & opxy::pattern_notes::kLedScale)
         return Led{(state & 2u) ? kGreen : kLightBlue, false};
     if (state & opxy::pattern_notes::kLedBlackKey)
-        return Led{(state & 2u) ? kGreen : kPurple, false};
+        return Led{(state & 2u) ? kGreen
+                  : (state & opxy::pattern_notes::kLedOutOfScale) ? kDimPurple
+                  : kPurple, false};
     if (state & opxy::pattern_notes::kLedWhiteKey)
-        return Led{(state & 2u) ? kGreen : kWhite, false};
+        return Led{(state & 2u) ? kGreen
+                  : (state & opxy::pattern_notes::kLedOutOfScale) ? kDimWhite
+                  : kWhite, false};
     if (state & opxy::pattern_notes::kLedPerformanceTape)
         return Led{(state & 256u) ? kWhite : kPurple, (state & 4u) != 0};
     if (state & opxy::pattern_notes::kLedPerformanceSendLow)
@@ -200,7 +205,7 @@ inline Led key_led(u32 state) {
     if (state & 16u) return Led{(state & 256u) ? kWhite : kAmber, (state & 4u) != 0};
     if (state & 32u) return Led{kRed, false};
     if (state & 8u) return Led{(state & 256u) ? kWhite : kLightBlue, false};
-    if (state & 256u) return Led{kRed, false};
+    if (state & 256u) return Led{recording ? kRed : kGreen, false};
     if (state & 2u) return Led{kLightBlue, false};
     if (state & opxy::pattern_notes::kLedOutOfScale) return Led{kOff, false};
     return Led{kWhite, false};
@@ -237,7 +242,7 @@ inline Led scene_led(u32 state) {
 // sixth are the FX I (green) and FX II (light blue) send buttons, the seventh
 // is the amber mixer button, and the bottom is the purple Shift pad.
 // Pressing Session while already in Pattern view opens Performance view.
-// In Keys mode with a column 8 view active (drum or hybrid), the Left and
+// In Keys mode with a column 8 view active (drum or keys page), the Left and
 // Right arrows show that view's colour instead of the Pattern view bank.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
@@ -245,10 +250,10 @@ const u8 session = 95, scene = 96, keys = 97, user = 98;
 const u8 track_top = 89, track_step = 10, tracks = 8;
 }
 
-inline Led track_column_led(u32 index, u32 mode, u32 track, u32 bars, u32 active_bar,
+inline Led track_column_led(u32 index, u32 mode, u32 keys_track, u32 bars, u32 active_bar,
                             u32 length_hold = 0) {
     if (mode == opxy::pattern_notes::kModeKeys)
-        return Led{index == track ? kGreen : kDimWhite, false};
+        return Led{index == keys_track ? kGreen : kDimWhite, false};
     if (mode != opxy::pattern_notes::kModePatterns) return Led{kOff, false};
     if (index < 4) {
         if (length_hold & 0x10u) {

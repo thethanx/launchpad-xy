@@ -2,19 +2,19 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1320" height="820" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">User settings mode</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Press User to open. Pads set root, scale, Brain, custom scale, quantization, length, order and default Keys layout.</text>
-<rect x="70" y="175" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Press User to open. Pads set root, scale, Brain, custom scale, quantization, length, order and Keys layout.</text>
+<rect x="70" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
+<text x="94.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">C#</text>
 <rect x="125" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="149.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">C#</text>
-<rect x="180" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="204.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">D#</text>
-<rect x="235" y="175" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<text x="149.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">D#</text>
+<rect x="180" y="175" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="235" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
+<text x="259.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">F#</text>
 <rect x="290" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="314.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">F#</text>
+<text x="314.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">G#</text>
 <rect x="345" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="369.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">G#</text>
-<rect x="400" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="424.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">A#</text>
+<text x="369.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">A#</text>
+<rect x="400" y="175" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="455" y="175" width="48" height="48" fill="#ff5a1f" rx="9"/>
 <text x="479.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">Brain</text>
 <rect x="70" y="230" width="48" height="48" fill="#f6f8fb" rx="9"/>
@@ -79,9 +79,9 @@
 <text x="314.0" y="472.0025" font-size="8.5" fill="#101820" text-anchor="middle" font-weight="700">scene</text>
 <text x="314.0" y="481.7775" font-size="8.5" fill="#101820" text-anchor="middle" font-weight="700">order</text>
 <rect x="345" y="450" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
-<rect x="400" y="450" width="48" height="48" fill="#00a6ff" rx="9"/>
-<text x="424.0" y="472.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">default</text>
-<text x="424.0" y="481.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">Keys</text>
+<rect x="400" y="450" width="48" height="48" fill="#12c46b" rx="9"/>
+<text x="424.0" y="472.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">Keys</text>
+<text x="424.0" y="481.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">layout</text>
 <rect x="455" y="450" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="70" y="505" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="125" y="505" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
@@ -107,8 +107,8 @@
 <rect x="560" y="120" width="720" height="650" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="582" y="154" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Settings</text>
 <circle cx="590" cy="174" r="3" fill="#00a6ff"/>
-<text x="602" y="178" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Rows 1–2: root keys (white and black) and Brain. Press a key to set root; Brain replaces both root</text>
-<text x="602" y="194.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">and scale.</text>
+<text x="602" y="178" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Rows 1–2: root keys (sharps above their naturals) and Brain. Keys outside the chosen key/scale are</text>
+<text x="602" y="194.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">dimmed. Press a key to set root; Brain replaces both root and scale.</text>
 <circle cx="590" cy="215.0" r="3" fill="#00a6ff"/>
 <text x="602" y="219.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Row 2, last pad: custom scale. Tap to select; hold to edit the 12-note keyboard (root stays on).</text>
 <circle cx="590" cy="239.5" r="3" fill="#00a6ff"/>
@@ -122,13 +122,13 @@
 <circle cx="590" cy="337.5" r="3" fill="#00a6ff"/>
 <text x="602" y="341.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Row 6, pad 5: scene order. Descending (default, purple) or ascending (light blue).</text>
 <circle cx="590" cy="362.0" r="3" fill="#00a6ff"/>
-<text x="602" y="366.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Row 6, pad 7: default Keys layout. Full (light blue) or Hybrid (green).</text>
+<text x="602" y="366.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Row 6, pad 7: Keys layout. Keys page (green, default) or Expanded view (light blue).</text>
 <circle cx="590" cy="386.5" r="3" fill="#00a6ff"/>
 <text x="602" y="390.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Other pads are dark. Settings save in the Launch XY settings on the OP-XY. A short popup on the OP-</text>
 <text x="602" y="407.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">XY screen shows the new setting.</text>
 <text x="586" y="520" font-size="16" fill="#1b2430" text-anchor="start" font-weight="800">Defaults</text>
 <text x="602" y="536.6800000000001" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Root C · scale chromatic · Brain off · launch quantization 1/32 · new pattern length 1 bar</text>
-<text x="602" y="554.08" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Scene launch quantization 1/32 · scene order descending · default Keys layout full</text>
+<text x="602" y="554.08" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Scene launch quantization 1/32 · scene order descending · Keys layout keys page</text>
 <text x="602" y="571.48" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Launch XY is on by default. The enable setting has no Launchpad pad now.</text>
 <rect x="586" y="680" width="75.52000000000001" height="24" fill="#ff5a1f" rx="12"/>
 <text x="623.76" y="696.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Brain on</text>
