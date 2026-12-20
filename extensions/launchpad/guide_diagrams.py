@@ -720,7 +720,7 @@ def diagram_keys_drum():
         "Top-left 6×2: 12 percussion punch-in FX (amber).",
         "Bottom-left 6×4: 24 drum pads (light blue; dark if no sample).",
         "Hold the red drum mute pad (col 7, bottom) and tap a drum pad to mute it.",
-        "Tap the muted pad while holding the red pad to restore its saved level.",
+        "Tap the muted pad while holding the red pad to restore its saved velocity.",
         "Col 7 top pad: Arpeggiator on/off; three pads below: speed, pattern, range.",
         "Col 8: selected column 8 view. Left / Right arrows cycle the views.",
         "Up / Down arrows transpose the selected track.",

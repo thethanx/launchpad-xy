@@ -355,12 +355,12 @@ the first 12 percussion punch-in FX (MIDI 53 to 64 on the punch-in FX track).
 Hold a pad to run its effect and release it to stop; the pad pulses amber while
 held.
 
-The old right-column volume slider is removed from the drum page. The
-bottom pad of column 7 (row 8, column 7) is a red mute modifier. Hold it and tap
-a drum pad to temporarily mute that pad: its current level is saved and its
-volume is set to off/muted (-30 dB). The pad turns red and its live hit sends
-no note. Hold the red pad and tap a muted drum pad again to restore the level
-it had before muting (0 dB if no level was saved).
+The old right-column volume slider is removed from the drum page. The bottom
+pad of column 7 (row 8, column 7) is a red mute modifier. Hold it and tap a
+drum pad to mute it: every pattern note of that pitch on the track gets
+velocity 0 and the old velocity is saved in the note's padding byte; live hits
+are blocked and the sample volume is not changed. The pad turns red. Hold the
+red pad and tap a muted drum pad again to restore the saved velocities.
 
 The drum page also has the keys page pattern and arpeggiator controls in the right
 two columns: column 7's top pad toggles the arpeggiator with its three option
@@ -493,28 +493,29 @@ uses the manual root and scale. If the Brain scale is not available, the saved
 root note is kept and only the root pitch-class pads are lit; other pads stay
 dark.
 
-Settings are saved in `user/launchpad.cfg` on the XY and load when the project
-loads. Version 8 files save the custom scale mask (default all 12 notes) and
-the Keys layout (default keys page; old full loads as expanded view); version 7
-files load with the custom mask all 12 notes and keys page default; version 6
-files load
-with keys page default and include the new pattern length; version 5 files
-load with new pattern length 1 bar. Version 5 includes scene launch
-quantization; version 4 and older files load with scene launch quantization
-`1/32`. Version 3 files load with scene order descending; version 2 files
-migrate old Brain root/scale values to the Brain setting. Version 1 files are
-read and migrated to launch quantization `1/32`.
+Settings are saved in `user/launchpad.cfg` on the XY. Version 9 keeps the
+chosen Keys layout; older version files load on the keys page. Key and scale
+also save per project in the project companion (`open-xy.launchpad`, version 1)
+when the build includes `pattern_cc`. A project without that section uses the
+saved config defaults, and changing key or scale in User settings updates those
+defaults. Other saved settings: launch quantization, new pattern length, scene
+launch quantization, scene order, Brain flag, custom scale mask and enable
+(default on). Old files migrate: version 8 and 7 custom mask all 12 notes and
+keys page default; version 6 adds new pattern length; version 5 adds scene
+launch quantization; version 4 and older use scene launch quantization `1/32`;
+version 3 and older use scene order descending; version 2 maps old Brain
+root/scale values to the Brain setting; version 1 uses launch quantization
+`1/32`.
 
 ## Limits
 
 - Keys mode selects instrument tracks 1 to 8 only. The Keys track is
   independent of the XY's selected track. Tracks 9 to 16 are available in
   Pattern view through the Right arrow track bank.
-- On the drum page, the bottom red mute pad of column 7 changes a tapped drum pad's
-  stock level byte: muting saves the previous level and sets -30 dB; tapping
-  the muted pad with the red pad held restores the saved level. For a muted
-  pad, live hits are silenced; sequenced hits use the stored -30 dB level.
-  Drum keys without a sample are dark and silent in Keys mode.
+- On the drum page, hold the bottom red mute pad of column 7 and tap a drum
+  pad to mute it: every pattern note of that pitch gets velocity zero and live
+  hits are blocked. Tap it again while holding the red pad to restore the saved
+  velocities. Drum keys without a sample are dark and silent in Keys mode.
 - While Launch XY is on, any MIDI input on channel 1 that sends a note in the
   grid range (11 to 88), or CC 91 to 98 with a nonzero value, is taken, not only
   the Launchpad. With Launch XY off, MIDI behaves as stock, except User (CC 98)
@@ -546,9 +547,9 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   loop mutes) on a loopview machine track, detects drum tracks for the 6x4
   drum pad box, 6x2 punch-in FX group, red mute modifier and
   keys page arp/bar controls, leaves drum keys without samples dark and silent,
-  saves and restores drum key level bytes for the red mute modifier, keeps drum
-  sample notes chromatic past stock's Brain map, and reads the Brain's root and
-  scale. On
+  mutes a drum pitch by zeroing its pattern note velocities and restoring them
+  on unmute, keeps drum sample notes chromatic past stock's Brain map, and
+  reads the Brain's root and scale. On
   instrument tracks it provides the saved Keys layout (keys page by default, or
   expanded view) with arpeggiator pads, eight pattern bar pads and ramped pitch
   bend. In User settings

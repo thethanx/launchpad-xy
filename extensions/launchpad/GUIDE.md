@@ -176,13 +176,13 @@ tracks start at the normal octave.
 
 On an instrument track, Keys mode has two layouts:
 
-- **Keys page** (default): a smaller note grid with extra controls.
+- **Keys page** (default): a 6 × 6 note grid with extra controls.
 - **Expanded view:** hides the other controls and shows just the 8 × 8 note grid.
 
-Press Keys again while already in Keys mode to switch between Keys page and
-Expanded view. Leaving Keys mode resets the temporary switch; the next Keys press
-uses the default Keys layout setting (Keys page by default). A drum track always
-uses **Drum Keys**. A track whose machine is loopview uses **Loopview Keys**.
+Press Keys again while already in Keys mode to switch layouts. Leaving Keys mode
+resets the temporary switch; the next Keys press uses the default Keys layout
+setting (Keys page by default). A drum track always uses **Drum Keys**; a
+loopview track uses **Loopview Keys**.
 
 ### Expanded view
 
@@ -226,8 +226,8 @@ Drum Keys is used when the Keys track is a drum track.
 - **Bottom-left 6 × 4 pads:** 24 drum pads, light blue. A pad without a sample
   stays dark and silent. A drum pad turns white while its note plays.
 - **Drum mute modifier:** the red pad at the bottom of grid column 7. Hold it
-  and tap a drum pad to mute that pad. Hold it and tap a muted pad to restore
-  the saved level.
+  and tap a drum pad to mute it (note velocity zero in every pattern and live
+  hits blocked). Hold it and tap a muted pad to restore the saved velocity.
 - **Grid column 7:** top pad is the Arpeggiator button, with Speed, Pattern and
   Range option pads below it. The middle pads are dark.
 - **Grid column 8:** the active column 8 view. Left / Right arrows cycle the
@@ -374,7 +374,7 @@ you change a term.
 | **Arpeggiator button** | Arp toggle, arpeggiator on/off, arp button | Grid column 7 top pad in Keys page and Drum Keys |
 | **Speed / Pattern / Range option pads** | Arp options, arp option pads | Three pads below the Arpeggiator button |
 | **Pitch bend pads** | Pitch bend up and down pads | Bottom two pads of grid column 7 in Keys page |
-| **Drum mute modifier** | Red mute pad, drum mute pad | Red pad at the bottom of grid column 7 in Drum Keys. Do not confuse with the **Mute pad** on fader pages |
+| **Drum mute modifier** | Red mute pad, drum mute pad | Red pad at the bottom of grid column 7 in Drum Keys. Not the same as the **Mute pad** on fader pages |
 | **Mute pad** | Bottom mute pad | Bottom row of a fader page or General volume view |
 | **User settings mode** | User mode, Settings mode, User settings | User button mode |
 | **Brain** | XY Brain, Brain setting | Follows the XY Brain track's root and scale |
