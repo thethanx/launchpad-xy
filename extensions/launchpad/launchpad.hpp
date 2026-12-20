@@ -21,12 +21,14 @@ inline u8 pad_note(u32 row, u32 column) {
 }
 
 // Palette values: 0 off, 1 dim white and 21 green were checked on the device;
-// 3 white, 5 red, 7 dim red, 9 amber, 37 light blue, 49 purple, 51 dim
-// purple, 53 bright magenta, 82 pink, 95 bright pink and 96 bright orange are
-// the Mini MK3 palette entries from its Programmer's Reference.
+// 3 white, 5 red, 7 dim red, 9 amber, 33 light blue-green, 35 dim light
+// blue-green, 37 light blue, 49 purple, 51 dim purple, 53 bright magenta,
+// 82 pink, 95 bright pink and 96 bright orange are the Mini MK3 palette entries
+// from its Programmer's Reference.
 // Channel 1 (status 0x90) is static; channel 3 (status 0x92) pulses.
 const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kDimRed = 7,
-         kAmber = 9, kGreen = 21, kLightBlue = 37, kPurple = 49,
+         kAmber = 9, kGreen = 21, kLightBlueGreen = 33,
+         kDimLightBlueGreen = 35, kLightBlue = 37, kPurple = 49,
          kDimPurple = 51, kBrightMagenta = 53, kPink = 82,
          kBrightPink = 95, kBrightOrange = 96;
 struct Led { u8 value; bool pulse; };
@@ -37,8 +39,12 @@ struct Led { u8 value; bool pulse; };
 // create and launch it; purple when it has notes on tracks 9 to 16, light blue
 // on tracks 1 to 8; pulsing in that colour while the pattern is queued or
 // playing. On a muted track the whole column is red (including empty, missing
-// and create pads), pulsing on the queued or playing pad.
-inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
+// and create pads), pulsing on the queued or playing pad. In Pattern view the
+// selected track column is highlighted: the playing pattern is light
+// blue-green (33, pulsing), other note patterns are dim light blue-green (35),
+// and empty, create and missing pads keep their normal states.
+inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing,
+                   bool highlight = false) {
     if (track >= 16 || pattern >= 16) return Led{kOff, false};
     const bool current = grid.current[track] == pattern;
     const bool muted = grid.muted[track] != 0;
@@ -51,10 +57,13 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     if (pattern == count && count > 0 && count < 16) return Led{kDimWhite, false};
     if (pattern >= count) return Led{kOff, false};
     if (!grid.notes[track][pattern]) {
-        if (playing && current) return Led{kDimWhite, true};
+        if (playing && current)
+            return Led{highlight ? kLightBlueGreen : kDimWhite, true};
         return Led{kOff, false};
     }
-    const u8 colour = track >= 8 ? kPurple : kLightBlue;
+    const u8 colour = highlight
+        ? ((playing && current) ? kLightBlueGreen : kDimLightBlueGreen)
+        : (track >= 8 ? kPurple : kLightBlue);
     if (grid.queued[track] == pattern + 1) return Led{colour, true};
     if (playing && current) return Led{colour, true};
     return Led{colour, false};
@@ -73,6 +82,28 @@ inline Led send_fader_led(u32 level, u32 marker, u8 colour = kLightBlue) {
 
 // One track's mixer mute pad: dim red when unmuted, bright red when muted.
 inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false}; }
+
+// Colour of the key-grid flash shown after the column 8 view changes in drum
+// or hybrid Keys mode: bars white, volume light blue, FX I green, FX II
+// purple, patterns 1-8 amber and patterns 9-16 pink. The flash lights the
+// playable keys or drum pads for a moment and then they return to normal.
+inline u8 column8_flash_colour(u32 view) {
+    switch (view) {
+        case opxy::pattern_notes::kKeysColumn8Volume: return kLightBlue;
+        case opxy::pattern_notes::kKeysColumn8Send1: return kGreen;
+        case opxy::pattern_notes::kKeysColumn8Send2: return kPurple;
+        case opxy::pattern_notes::kKeysColumn8Patterns1: return kAmber;
+        case opxy::pattern_notes::kKeysColumn8Patterns2: return kPink;
+        default: return kWhite;
+    }
+}
+
+// The flashed area: the 6x6 note keys in Hybrid Keys mode (row_up 0 to 5) or
+// the 6x4 drum pads in Drum Keys mode (row_up 0 to 3). Column 8, the punch-in
+// FX pads and the column 7 controls do not flash.
+inline bool column8_flash_cell(u32 column, u32 row_up, bool drum) {
+    return column < 6u && row_up < (drum ? 4u : 6u);
+}
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
 // green for the selected pad or an active cyclic setting, white keys white,

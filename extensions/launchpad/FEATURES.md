@@ -32,9 +32,12 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
 - The purple bottom track-column button (CC 19) is the generic Shift pad.
   Hold it while pressing another control for its alternate function. With
   the Shift pad held, Bar 1 to 4 set bars 5 to 8.
-- Light blue: notes on tracks 1 to 8. Purple: notes on tracks 9 to 16. Pulsing:
-  queued or playing (an empty playing pattern pulses dim white). Dark: empty
-  or missing. Muted track: red column; the mute stays on pattern change.
+- Light blue: notes on tracks 1 to 8. Purple: notes on tracks 9 to 16. On the
+  XY's selected track column, the playing pattern is light blue-green (33,
+  pulsing) and other pattern pads with notes are dim light blue-green (35).
+  Pulsing: queued or playing (an empty playing pattern off the selected column
+  pulses dim white; on the selected column it pulses light blue-green). Dark:
+  empty or missing. Muted track: red column; the mute stays on pattern change.
 - Pattern delete view: hold Session 0.4 s in Pattern view. Existing patterns
   with notes show bright red, existing empty patterns amber, and missing/create
   pads dark. Hold a pattern pad 0.4 s and release it to delete it; later
@@ -95,7 +98,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the step-by-step guide.
   light blue for FX II; rows below the level are dim white, rows above dark,
   and the volume bottom pad toggles track mute. Pattern pages launch the
   pressed pattern and create the next pattern on the create pad. Changing
-  track, toggling the Keys layout or leaving Keys mode returns to bars.
+  track, toggling the Keys layout or leaving Keys mode returns to bars. Each
+  view change flashes the 6x6 hybrid note keys or 6x4 drum pads in a colour
+  for the new view: white bars, light blue volume, green FX I, purple FX II,
+  amber patterns 1 to 8 and pink patterns 9 to 16.
 - Loopview machine track: when the selected track's machine is `loopview`,
   Keys mode shows a control layout instead of notes. Columns 7 and 8 are the
   FX I and FX II send faders; columns 5 and 6 are the filter cutoff and

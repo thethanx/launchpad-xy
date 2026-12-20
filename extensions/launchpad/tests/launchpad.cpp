@@ -20,6 +20,7 @@ static u32 fake_key_state[8][8];
 static u32 fake_active_pattern, fake_playing_bar, fake_send_mode;
 static u32 fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None,
            fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
+static bool fake_keys_drum;
 static u32 fake_length_hold;
 static u32 fake_send_fader[16];
 static u32 fake_bars[16][16];
@@ -46,6 +47,7 @@ u32 pattern_bars(u32 track, u32 pattern) {
 u32 pattern_playing_bar(u32 track) { (void)track; return fake_playing_bar; }
 u32 keys_column8() { return fake_keys_column8; }
 u32 keys_column8_fader() { return fake_keys_fader; }
+u32 keys_drum() { return fake_keys_drum ? 1u : 0u; }
 u32 key_state(u32 column, u32 row_up) { return fake_key_state[column][row_up]; }
 void key_states(u32* states) {
     for (u32 row_up = 0; row_up < 8; ++row_up)
@@ -165,6 +167,7 @@ int main() {
     fake_page = 1;
     fake_bank = 1;
     fake_mode = opxy::pattern_notes::kModeKeys;
+    fake_track = 7;  // no column in bank 1 (tracks 1 to 8) highlighted here
     // Two updates open the interface and send Programmer mode and brightness.
     pump();
     CHECK(fake_page == 0 && fake_bank == 0 && fake_mode == opxy::pattern_notes::kModePatterns);
@@ -208,6 +211,49 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, 39, 37));
     CHECK(has_message(0x0b, 0xb0, 29, 9));
     CHECK(has_message(0x0b, 0xb0, 19, 49));
+
+    // The selected track's column is highlighted in Pattern view: its playing
+    // pattern pulses light blue-green (33), other pattern pads with notes are
+    // dim light blue-green (35), and empty, create and other-track pads keep
+    // their normal colours.
+    sent_count = 0;
+    fake_track = 0;
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 33));  // track 1 pattern 1 playing
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 35));  // track 1 pattern 3 dim
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 37));
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 1));  // empty stays dark
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 1), 35)); // create stays dim white
+    CHECK(!has_message(0x09, 0x92, pad_note(1, 1), 33)); // track 2 unchanged
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 2), 33)); // track 3 empty playing unchanged
+    // Switching the selected track moves the highlight to that column.
+    sent_count = 0;
+    fake_track = 1;
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));  // track 1 normal again
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
+    CHECK(has_message(0x09, 0x92, pad_note(1, 1), 33));  // track 2 playing pattern
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 1), 37));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 35)); // track 2 empty pattern stays dark
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 1), 35)); // track 2 create stays dim white
+    // A selected track outside the displayed bank highlights nothing.
+    sent_count = 0;
+    fake_track = 8;
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(1, 1), 37));
+    CHECK(!has_message(0x09, 0x92, pad_note(1, 1), 33));
+    // An empty playing pattern on the selected track pulses light blue-green.
+    sent_count = 0;
+    fake_track = 2;
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(0, 2), 33));
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 2), 1));
+    sent_count = 0;
+    fake_track = 7;
+    pump(12);
+    CHECK(has_message(0x09, 0x92, pad_note(0, 2), 1));   // back to dim white
+    sent_count = 0;
 
     // The active pattern always shows its length without holding a pad: three
     // white bars, and bar 2 pulses light blue because it plays now.
@@ -523,6 +569,7 @@ int main() {
     sent_count = 0;
     clear_key_states();
     fake_mode = opxy::pattern_notes::kModeKeys;
+    fake_track = 0;  // keys right column shows selected track 1 green
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
@@ -656,6 +703,79 @@ int main() {
     clear_key_states();
     fake_key_state[0][0] = 3;  // bottom-left root for the re-enable check
     fake_key_state[1][0] = 1;  // neighbour pad lit so turning off sends its zero
+    pump(12);
+    sent_count = 0;
+
+    // Changing the column 8 view in Hybrid Keys flashes all 36 note keys in
+    // the new view's colour for 0.7 s, while the punch-in FX pads stay amber;
+    // after the flash the keys return to their normal colours.
+    clear_key_states();
+    fake_key_state[0][0] = 1;  // bottom-left note: normally white
+    fake_key_state[1][0] = 3;  // next note (root): normally light blue
+    fake_key_state[0][7] = 1 | 16;  // top-left hybrid punch-in FX pad
+    fake_keys_drum = false;
+    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Bars;
+    fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
+    sent_count = 0;
+    pump(4);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 3));
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 9));
+    const u32 flash_views[6] = {
+        opxy::pattern_notes::kKeysColumn8Volume,
+        opxy::pattern_notes::kKeysColumn8Send1,
+        opxy::pattern_notes::kKeysColumn8Send2,
+        opxy::pattern_notes::kKeysColumn8Patterns1,
+        opxy::pattern_notes::kKeysColumn8Patterns2,
+        opxy::pattern_notes::kKeysColumn8Bars,
+    };
+    const u8 flash_colours[6] = {37, 21, 49, 9, 82, 3};
+    for (u32 i = 0; i < 6; ++i) {
+        sent_count = 0;
+        fake_keys_column8 = flash_views[i];
+        pump(4);
+        const u8 noted = i == 5 ? pad_note(7, 1) : pad_note(7, 0);
+        CHECK(has_message(0x09, 0x90, noted, flash_colours[i]));
+        CHECK(has_message(0x09, 0x90, pad_note(2, 5), flash_colours[i]));  // top row of 6x6 keys
+        CHECK(!has_message(0x09, 0x90, pad_note(0, 0), flash_colours[i]));  // punch-in FX unchanged
+    }
+    fake_time_us += 800000;
+    sent_count = 0;
+    pump(2);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 1), 37));  // root normal again
+    CHECK(has_message(0x09, 0x90, pad_note(2, 3), 0));   // dark key normal again
+
+    // On a drum track only the 6x4 drum-pad box flashes, not the unused rows
+    // above it and not the top-left percussion punch-in FX pads.
+    clear_key_states();
+    fake_keys_drum = true;
+    fake_key_state[0][0] = 1 | 8;  // bottom-left drum pad
+    fake_key_state[0][3] = 1 | 8;  // top row of the 6x4 drum box
+    fake_key_state[0][7] = 1 | 16 | 4; // held top-left punch-in FX pad: pulsing amber
+    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Bars;
+    sent_count = 0;
+    pump(4);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(4, 0), 37));
+    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 9));   // held punch-in FX stays amber
+    sent_count = 0;
+    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Send1;
+    pump(4);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 21));  // flash green
+    CHECK(has_message(0x09, 0x90, pad_note(4, 0), 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(3, 0), 21));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
+    fake_time_us += 800000;
+    sent_count = 0;
+    pump(2);
+    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(4, 0), 37));
+    fake_keys_drum = false;
+    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None;
+    clear_key_states();
+    fake_key_state[0][0] = 3;  // bottom-left root for the re-enable check
+    fake_key_state[1][0] = 1;  // neighbour pad lit so turning off sends its zero
+    sent_count = 0;
     pump(12);
     sent_count = 0;
 

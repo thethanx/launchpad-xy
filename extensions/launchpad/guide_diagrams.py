@@ -27,6 +27,8 @@ OFF = "#232a35"
 OFF_LINE = "#35404e"
 OFF_TEXT = "#9aa5b5"
 BLUE = "#00a6ff"
+MINT = "#00ff96"
+DIMMINT = "#14735a"
 GREEN = "#12c46b"
 AMBER = "#ff5a1f"
 PURPLE = "#6c46f5"
@@ -260,6 +262,10 @@ def diagram_pattern_view():
     for c in range(8):
         fills[(c, 0)] = BLUE
         fills[(c, 1)] = BLUE
+    # selected track 1 column: playing pattern light blue-green, other note
+    # pattern dim light blue-green
+    fills[(0, 0)] = MINT
+    fills[(0, 1)] = DIMMINT
     # muted track column 3
     for r in range(8):
         fills[(2, r)] = RED
@@ -308,23 +314,25 @@ def diagram_pattern_view():
     svg.text(1012, 151, "Pad colors", size=17, weight=800)
     y = 178
     for color, label in [
-        (BLUE, "Pattern with notes (tracks 1–8)"),
+        (MINT, "Selected track: playing pattern"),
+        (DIMMINT, "Selected track: other note patterns"),
+        (BLUE, "Pattern with notes (other tracks 1–8)"),
         (PURPLE, "Pattern with notes (tracks 9–16)"),
         (DIM, "Create pad / empty playing pad"),
         (RED, "Muted track column"),
         (OFF, "Empty or missing pattern"),
     ]:
         chip(svg, 1012, y, color, label, size=11)
-        y += 34
-    svg.text(1012, 371, "Launch and copy", size=17, weight=800)
-    bullets(svg, 1012, 405, [
+        y += 30
+    svg.text(1012, 391, "Launch and copy", size=17, weight=800)
+    bullets(svg, 1012, 421, [
         "Press a pattern pad to launch it.",
         "Press the create pad to copy the last pattern, clear it and launch it.",
         "Hold a used pad, then press an empty pad or the create pad to copy it.",
         "Release the held pad to end the copy.",
     ], size=12, width=242)
     svg.text(1012, 585, "Active pattern", size=17, weight=800)
-    svg.lines(1028, 615, ["Last pattern triggered on the pad, or", "the current pattern of the selected track."],
+    svg.lines(1028, 615, ["Last pattern triggered on the pad, or", "the current pattern of the selected track.", "Selecting a track highlights its column."],
               size=12, fill=INK, anchor="start", weight=500, leading=1.35)
     svg.save("02-pattern-view.svg")
 
@@ -843,6 +851,7 @@ def diagram_column8_views():
         "General volume: rows 1–7 set track volume; bottom pad toggles track mute.",
         "Send 1 / Send 2: rows set the stored send level (bottom off, top 100%).",
         "Patterns 1–8 / 9–16: top pad is the first pattern of the page; press to launch or create the next pattern.",
+        "Changing view flashes the 6x6 hybrid keys or 6x4 drum pads for 0.7 s: white bars, light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16.",
     ], size=13, width=1280)
     svg.text(54, max(800, end + 18),
              "Reset to Pattern bars when you change track, toggle Full/Hybrid Keys, or leave Keys mode. Full Keys mode ignores Left / Right.",

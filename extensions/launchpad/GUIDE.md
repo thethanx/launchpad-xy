@@ -69,8 +69,13 @@ arrows and right button column do nothing there.
   while pressing another control to use its alternate function.
 - A muted track turns its whole grid column red. The mute stays when the
   pattern changes.
+- The XY's selected track column is highlighted: its playing pattern is light
+  blue-green (33, pulsing) and its other patterns with notes are dim light
+  blue-green (35). Empty, create and missing pads keep their normal colours.
 - The active pattern is the last pattern you launch on the pad, or the current
-  pattern of the selected track. The bar buttons show its length.
+  pattern of the selected track. Selecting another track on the XY switches the
+  active pattern to that track's current pattern. The bar buttons show its
+  length.
 
 ### Pattern view right button column
 
@@ -265,6 +270,13 @@ In **Drum Keys** and **Hybrid Keys**, Left / Right arrows cycle what grid column
    pattern.
 6. **Patterns 9–16** — top pad is pattern 9, bottom pad is pattern 16. Skipped
    when the track has no notes in patterns 9 to 16.
+
+When you change the view, the playable keys or drum pads flash for 0.7 s in a
+view colour so the change is easy to see: white for Pattern bars, light blue
+for General volume, green for Send 1, purple for Send 2, amber for Patterns
+1–8 and pink for Patterns 9–16. The flash covers the 6x6 note keys in Hybrid
+Keys or the 6x4 drum pads in Drum Keys, not column 8 or the FX and arpeggiator
+controls. The keys return to their normal colours after the flash.
 
 Pattern views use the Pattern view pad colors: light blue for a pattern with
 notes, pulsing while it plays, and dark for an empty pattern. The create pad is

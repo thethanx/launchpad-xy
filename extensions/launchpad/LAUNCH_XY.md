@@ -59,9 +59,11 @@ Pad colours:
 | --- | --- |
 | Dark | The track does not hold this pattern, or the pattern is empty. A press on a pattern the track does not hold does nothing. |
 | Pulsing dim white | An empty pattern is playing now. |
-| Light blue | The pattern on tracks 1 to 8 exists and has notes. |
-| Purple | The pattern on tracks 9 to 16 exists and has notes. |
+| Light blue | The pattern on tracks 1 to 8 exists and has notes (other track columns). |
+| Purple | The pattern on tracks 9 to 16 exists and has notes (other track columns). |
 | Pulsing light blue or purple | The pattern is queued or playing now and keeps its colour. |
+| Light blue-green | The playing pattern in the XY's selected track column. It pulses while it plays. |
+| Dim light blue-green | Another pattern with notes in the XY's selected track column. It pulses when queued. |
 | Red | The track is muted: its whole grid column is red, including empty, missing and create pads. |
 | Pulsing red | The pattern is queued or playing on a muted track. |
 | Dim white | Press to create and launch the track's next pattern (when not muted). |
@@ -89,8 +91,9 @@ transport does not stop, and a pattern the track does not hold is ignored. The
 launch writes the current scene, so it saves with the project.
 
 The active pattern is the last pattern you triggered on the pad for this
-project, or the pattern currently playing on the XY's selected track. Pressing a
-playing pad does not mute it.
+project, or the pattern currently playing on the XY's selected track. Selecting
+another track on the XY switches the active pattern to that track's current
+pattern. Pressing a playing pad does not mute it.
 
 In Pattern view the right column is the track column:
 
@@ -251,7 +254,11 @@ general volume, FX I send volume, FX II send volume, patterns 1 to 8, patterns
 9 to 16, then back to bars. Patterns 9 to 16 is skipped when the track has no
 notes in patterns 9 to 16. Full Keys mode ignores Left and Right. Changing
 track, toggling between full and hybrid Keys mode, or leaving Keys mode returns
-column 8 to the pattern bars.
+column 8 to the pattern bars. Each view change briefly lights the playable keys
+(6x6 in hybrid Keys) or drum pads (6x4 in drum Keys) in the new view's colour:
+white bars, light blue volume, green FX I, purple FX II, amber patterns 1 to 8
+and pink patterns 9 to 16. The flash lasts 0.7 s and leaves column 8, the
+punch-in FX pads and the column 7 controls unchanged.
 
 - Pattern bars: the active pattern's bars 1 to 8 (white for bars 1 to 4, pink
   for bars 5 to 8, the playing bar pulsing, dark beyond length). Press a pad

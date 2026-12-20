@@ -53,7 +53,9 @@ while Brain is on starts from the Brain's last known key and mask.
   on a pattern the track does not hold does nothing. An empty pattern that is
   playing pulses dim white.
 - Light blue is a pattern with notes on tracks 1 to 8; purple is a pattern
-  with notes on tracks 9 to 16. A queued or playing pattern keeps its colour
+  with notes on tracks 9 to 16. On the XY's selected track column, the playing
+  pattern is light blue-green (33, pulsing) and other pattern pads with notes
+  are dim light blue-green (35). A queued or playing pattern keeps its colour
   and pulses. A muted track turns its whole grid column red, including empty,
   missing and create pads; a queued or playing pad pulses red.
 - Just below the last pattern a track holds, a dim white pad creates the next
@@ -67,7 +69,8 @@ while Brain is on starts from the Brain's last known key and mask.
   The launch writes the current scene, so it saves with the project. A muted
   track stays muted when its pattern changes.
 - The active pattern is the last pattern triggered on the pad for this
-  project, or the current pattern of the XY's selected track.
+  project, or the current pattern of the XY's selected track. Selecting another
+  track on the XY switches the active pattern to that track's current pattern.
 - The purple bottom button (CC 19) is the Shift pad. Hold it while pressing
   another control to use its alternate function. With the Shift pad held, Bar 1 to 4
   set bars 5 to 8.
@@ -149,7 +152,10 @@ while Brain is on starts from the Brain's last known key and mask.
   FX II send volume, patterns 1 to 8, patterns 9 to 16, then back to bars.
   Patterns 9 to 16 is skipped when the track has no notes in those patterns.
   Full Keys mode ignores Left and Right; changing track, toggling the Keys
-  layout or leaving Keys mode returns column 8 to bars.
+  layout or leaving Keys mode returns column 8 to bars. Each view change
+  flashes the playable keys or drum pads for 0.7 s in a colour for the new
+  view (white bars, light blue volume, green FX I, purple FX II, amber
+  patterns 1 to 8, pink patterns 9 to 16).
 - Column 8 fader views: the current level row is light blue for volume and
   FX II (green for FX I), rows below are dim white and rows above dark; press
   a row to set the stored level. In the volume view the bottom pad toggles
