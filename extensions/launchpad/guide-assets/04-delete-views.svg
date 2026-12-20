@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="620" viewBox="0 0 1240 620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
+<rect width="1240" height="620" fill="#ffffff"/>
+<text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Delete views</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Hold the mode button 0.4 s to enter a delete view. Hold a pattern pad 0.4 s then release; tap a scene pad.</text>
+<rect x="36" y="100" width="580" height="470" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
+<text x="58" y="134" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Pattern delete view</text>
+<text x="58" y="158" font-size="12.5" fill="#586574" text-anchor="start" font-weight="500">Hold Session 0.4 s in Pattern view</text>
+<rect x="78" y="190" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="129" y="190" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="180" y="190" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="231" y="190" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="78" y="241" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="129" y="241" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="180" y="241" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="231" y="241" width="44" height="44" fill="#ff5a1f" rx="9"/>
+<rect x="78" y="292" width="44" height="44" fill="#ff5a1f" rx="9"/>
+<rect x="129" y="292" width="44" height="44" fill="#ff5a1f" rx="9"/>
+<rect x="180" y="292" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="231" y="292" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="78" y="343" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="129" y="343" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="180" y="343" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="231" y="343" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="78" y="405" width="81.46000000000001" height="24" fill="#ff3d3d" rx="12"/>
+<text x="118.73" y="421.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Has notes</text>
+<rect x="190" y="405" width="158.68" height="24" fill="#ff5a1f" rx="12"/>
+<text x="269.34000000000003" y="421.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Existing empty pattern</text>
+<rect x="420" y="405" width="146.8" height="24" fill="#232a35" rx="12" stroke="#35404e" stroke-width="1"/>
+<text x="493.4" y="421.5" font-size="11" fill="#9aa5b5" text-anchor="middle" font-weight="700">Missing / create pad</text>
+<text x="78" y="458" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold a pattern pad 0.4 s and release to delete it. Later patterns shift down.</text>
+<text x="78" y="482" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Press Session again, or another mode button, to leave.</text>
+<text x="78" y="530" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Right button column and grid controls are inactive here.</text>
+<rect x="640" y="100" width="580" height="470" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
+<text x="662" y="134" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Scene delete view</text>
+<text x="662" y="158" font-size="12.5" fill="#586574" text-anchor="start" font-weight="500">Hold Scene 0.4 s in Scene mode</text>
+<rect x="682" y="190" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="733" y="190" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="784" y="190" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="835" y="190" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="682" y="241" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="733" y="241" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="784" y="241" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="835" y="241" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="682" y="292" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="733" y="292" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="784" y="292" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="835" y="292" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="682" y="343" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="733" y="343" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="784" y="343" width="44" height="44" fill="#ff3d3d" rx="9"/>
+<rect x="835" y="343" width="44" height="44" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="682" y="405" width="194.32000000000002" height="24" fill="#ff3d3d" rx="12"/>
+<text x="779.16" y="421.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Written scene (red, pulsing)</text>
+<rect x="908" y="405" width="99.28" height="24" fill="#232a35" rx="12" stroke="#35404e" stroke-width="1"/>
+<text x="957.64" y="421.5" font-size="11" fill="#9aa5b5" text-anchor="middle" font-weight="700">Unused scene</text>
+<text x="682" y="458" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Tap a scene pad to delete that scene.</text>
+<text x="682" y="482" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Press Scene again, or another mode button, to leave.</text>
+<text x="682" y="530" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Deleting scenes does not change Pattern view.</text>
+</svg>

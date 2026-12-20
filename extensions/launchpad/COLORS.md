@@ -23,7 +23,6 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Pattern grid | Empty pattern playing now | Dim white (1), pulsing |
 | Pattern grid | Pattern with notes, tracks 1 to 8 | Light blue (37); pulses when queued or playing |
 | Pattern grid | Pattern with notes, tracks 9 to 16 | Purple (49); pulses when queued or playing |
-| Pattern grid | Pattern selected with pattern select | Purple (49); pulses when queued or playing |
 | Pattern grid | Muted track column | Red (5); pulses when queued or playing |
 | Pattern grid | Create pad for the next pattern | Dim white (1) |
 | Pattern delete view | Existing pattern with notes | Red (5) |
@@ -33,14 +32,15 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Pattern right column | Bar 1 to 4 playing now | Light blue (37), pulsing |
 | Pattern right column | Bars 5 to 8 while playing, not current | Pink (82) |
 | Pattern right column | Bars 5 to 8 playing now | Pink (82), pulsing |
+| Pattern right column | Shift pad bar target, held bar / other target bars | Pink (82), pulsing / Pink (82) |
 | Pattern right column | Send 1 button | Green (21) |
 | Pattern right column | Send 2 button | Light blue (37) |
 | Pattern right column | Mixer button | Amber (9) |
-| Pattern right column | Pattern select button | Purple (49) |
+| Pattern right column | Shift pad | Purple (49) |
 | Performance page | Percussion punch-in FX pads | Red (5); pulse while held; white while sounding |
 | Performance page | Melodic punch-in FX pads | Amber (9); pulse while held; white while sounding |
 | Performance page | Tape keys | Purple (49); pulse while held; white while sounding |
-| Performance page | Send rows, lower 30% / top 75% | Green (21) / Light blue (37) |
+| Performance page | Send preview rows, lower 40% / top 80% | Green (21) / Light blue (37) |
 | Mixer faders | Lit range below the level | Dim white (1) |
 | Mixer faders | Current volume level | Light blue (37) |
 | Mixer faders | Mute pad, unmuted / muted | Dim red (7) / Red (5) |
@@ -63,15 +63,26 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Hybrid arpeggiator option, arp off / on | Dim white (1) / Light blue (37) |
 | Keys mode | Pattern bars 1 to 4 / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
 | Keys mode | Pattern bars 5 to 8 / playing bar / beyond length | Pink (82) / Pink (82), pulsing / Off (0) |
+| Keys mode | Column 8 volume / FX I / FX II fader current row | Light blue (37) / Green (21) / Light blue (37) |
+| Keys mode | Column 8 fader rows below current level / rows above | Dim white (1) / Off (0) |
+| Keys mode | Column 8 volume mute pad, unmuted / muted | Dim red (7) / Red (5) |
+| Keys mode | Column 8 pattern pages 1 to 8 or 9 to 16, with notes / playing / empty | Light blue (37), pulsing while playing / Off (0) |
 | Keys mode | Drum page mute modifier pad (column 7 bottom) | Red (5) |
 | Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
+| Loopview Keys | Send fader FX I / FX II current level row | Green (21) / Light blue (37) |
+| Loopview Keys | Cutoff / resonance fader current level row | Amber (9) / Pink (82) |
+| Loopview Keys | Fader rows below current level / rows above | Dim white (1) / Off (0) |
+| Loopview Keys | Filter on/off pad, on / off | Green (21) / Dim white (1) |
+| Loopview Keys | Selected filter / other filter | Light blue (37) / Dim white (1) |
+| Loopview Keys | Loop mute, muted / existing unmuted / no loop | Red (5) / Dim red (7) / Off (0) |
+| Loopview Keys | Unused left-side pads and cells | Off (0) |
 | User settings | White key / Black key | White (3) / Purple (49) |
 | User settings | Scale pad / Quantization buttons | Light blue (37) / Dim white (1) |
 | User settings | New pattern length, 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 bars | Green (21) / Light blue (37) / Purple (49) / Amber (9) / Pink (82) / Bright pink (95) / Bright magenta (53) / Bright orange (96) |
 | User settings | Default key mode, full / hybrid | Light blue (37) / Green (21) |
 | User settings | Selected root, scale or active quantization button | Green (21) |
 | User settings | Brain pad, off / on | Amber (9) / Green (21) |
-| User settings | Launch XY enable, on / off | Green (21) / Red (5) |
+| User settings | Custom scale edit: root / included note / off note | Green (21) / White (3), pulsing / Dim red (7) |
 | User settings | Scene order, descending / ascending | Purple (49) / Light blue (37) |
 
 ## How to ask for a change
@@ -79,7 +90,7 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 Name the pad or function, the palette number, and whether it should pulse. For example:
 
 - "Make the create pad green (21)."
-- "Make the pattern select button light blue (37), pulsing when held."
+- "Make the Shift pad light blue (37), pulsing when held."
 - "Make the mute pad dim red (7)."
 
 ## Full palette

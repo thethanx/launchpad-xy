@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="760" viewBox="0 0 1320 760" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
+<rect width="1320" height="760" fill="#ffffff"/>
+<text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Performance page</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Open from Pattern view: press and release Session. Leave: Session or another mode.</text>
+<rect x="80" y="180" width="47" height="47" fill="#00a6ff" rx="9"/>
+<text x="103.5" y="206.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">80%</text>
+<rect x="134" y="180" width="47" height="47" fill="#00a6ff" rx="9"/>
+<text x="157.5" y="206.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">80%</text>
+<rect x="188" y="180" width="47" height="47" fill="#00a6ff" rx="9"/>
+<text x="211.5" y="206.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">80%</text>
+<rect x="242" y="180" width="47" height="47" fill="#00a6ff" rx="9"/>
+<text x="265.5" y="206.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">80%</text>
+<rect x="296" y="180" width="47" height="47" fill="#00a6ff" rx="9"/>
+<text x="319.5" y="206.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">80%</text>
+<rect x="350" y="180" width="47" height="47" fill="#00a6ff" rx="9"/>
+<text x="373.5" y="206.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">80%</text>
+<rect x="404" y="180" width="47" height="47" fill="#00a6ff" rx="9"/>
+<text x="427.5" y="206.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">80%</text>
+<rect x="458" y="180" width="47" height="47" fill="#00a6ff" rx="9"/>
+<text x="481.5" y="206.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">80%</text>
+<rect x="80" y="234" width="47" height="47" fill="#12c46b" rx="9"/>
+<text x="103.5" y="260.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">40%</text>
+<rect x="134" y="234" width="47" height="47" fill="#12c46b" rx="9"/>
+<text x="157.5" y="260.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">40%</text>
+<rect x="188" y="234" width="47" height="47" fill="#12c46b" rx="9"/>
+<text x="211.5" y="260.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">40%</text>
+<rect x="242" y="234" width="47" height="47" fill="#12c46b" rx="9"/>
+<text x="265.5" y="260.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">40%</text>
+<rect x="296" y="234" width="47" height="47" fill="#12c46b" rx="9"/>
+<text x="319.5" y="260.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">40%</text>
+<rect x="350" y="234" width="47" height="47" fill="#12c46b" rx="9"/>
+<text x="373.5" y="260.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">40%</text>
+<rect x="404" y="234" width="47" height="47" fill="#12c46b" rx="9"/>
+<text x="427.5" y="260.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">40%</text>
+<rect x="458" y="234" width="47" height="47" fill="#12c46b" rx="9"/>
+<text x="481.5" y="260.9" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">40%</text>
+<rect x="80" y="288" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="134" y="288" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="188" y="288" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="242" y="288" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="296" y="288" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="350" y="288" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="404" y="288" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="458" y="288" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="80" y="342" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="134" y="342" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="188" y="342" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="242" y="342" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="296" y="342" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="350" y="342" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="404" y="342" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="458" y="342" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="80" y="396" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="134" y="396" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="188" y="396" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="242" y="396" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="296" y="396" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="350" y="396" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="404" y="396" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="458" y="396" width="47" height="47" fill="#6c46f5" rx="9"/>
+<rect x="80" y="450" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="134" y="450" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="188" y="450" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="242" y="450" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="296" y="450" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="350" y="450" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="404" y="450" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="458" y="450" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="80" y="504" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="134" y="504" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="188" y="504" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="242" y="504" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="296" y="504" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="350" y="504" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="404" y="504" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="458" y="504" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="80" y="558" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="134" y="558" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="188" y="558" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="242" y="558" width="47" height="47" fill="#ff3d3d" rx="9"/>
+<rect x="296" y="558" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="350" y="558" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="404" y="558" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<rect x="458" y="558" width="47" height="47" fill="#ff5a1f" rx="9"/>
+<text x="68" y="202" font-size="11" fill="#586574" text-anchor="end" font-weight="700">Sends</text>
+<text x="68" y="256" font-size="11" fill="#586574" text-anchor="end" font-weight="700">Sends</text>
+<text x="68" y="352" font-size="11" fill="#586574" text-anchor="end" font-weight="700">Tape keys</text>
+<text x="68" y="514" font-size="11" fill="#586574" text-anchor="end" font-weight="700">FX</text>
+<text x="103.5" y="168" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">Track 1</text>
+<text x="157.5" y="168" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">Track 2</text>
+<text x="211.5" y="168" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">Track 3</text>
+<text x="265.5" y="168" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">Track 4</text>
+<text x="319.5" y="168" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">Track 5</text>
+<text x="373.5" y="168" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">Track 6</text>
+<text x="427.5" y="168" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">Track 7</text>
+<text x="481.5" y="168" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">Track 8</text>
+<rect x="650" y="120" width="630" height="610" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
+<text x="672" y="154" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">How the page works</text>
+<circle cx="680" cy="174" r="3" fill="#00a6ff"/>
+<text x="692" y="178" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Bottom three rows: 24 punch-in FX. Bottom-left 4×3 = 12 percussion effects (red);</text>
+<text x="692" y="194.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">bottom-right 4×3 = 12 melodic effects (amber). Hold a pad to run its effect;</text>
+<text x="692" y="211.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">combinations work.</text>
+<circle cx="680" cy="231.5" r="3" fill="#00a6ff"/>
+<text x="692" y="235.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Next three rows up: 24 tape keys (purple). Lowest note is bottom-left; pads rise left</text>
+<text x="692" y="252.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">to right, then up. Pads pulse while held and turn white while sounding.</text>
+<circle cx="680" cy="272.5" r="3" fill="#00a6ff"/>
+<text x="692" y="276.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Top two rows: FX I and FX II send preview for tracks 1 to 8. Each column is one track.</text>
+<text x="692" y="293.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Lower row = 40%; top row = 80%. Press to preview both sends; release restores previous</text>
+<text x="692" y="309.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">values.</text>
+<rect x="676" y="455" width="105.22" height="24" fill="#ff3d3d" rx="12"/>
+<text x="728.61" y="471.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Percussion FX</text>
+<rect x="676" y="488" width="87.4" height="24" fill="#ff5a1f" rx="12"/>
+<text x="719.7" y="504.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Melodic FX</text>
+<rect x="676" y="521" width="81.46000000000001" height="24" fill="#6c46f5" rx="12"/>
+<text x="716.73" y="537.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Tape keys</text>
+<rect x="676" y="554" width="123.04" height="24" fill="#12c46b" rx="12"/>
+<text x="737.52" y="570.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Send preview 40%</text>
+<rect x="676" y="587" width="123.04" height="24" fill="#00a6ff" rx="12"/>
+<text x="737.52" y="603.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Send preview 80%</text>
+</svg>

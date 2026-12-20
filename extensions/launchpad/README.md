@@ -10,10 +10,10 @@ Launch XY has five modes, selected by the top row buttons:
   punch-in effects in the bottom three rows. Mode switches happen on release.
 - **Scene mode** (the Drums button between Session and Keys, green when
   active): all 64 pads become scenes 1 to 64; press a pad to select that scene.
-- **Keys mode** (Keys button): play an isomorphic 8x8 note grid; press Keys again on an instrument track for the hybrid layout. User settings chooses whether Keys starts in the full or hybrid layout.
+- **Keys mode** (Keys button): play an isomorphic 8x8 note grid; press Keys again on an instrument track for the hybrid layout. On a track whose machine is `loopview`, Keys mode shows the loopview control layout (sends, filter faders and filter choices, loop mutes). User settings chooses whether Keys starts in the full or hybrid layout.
 - **User settings mode** (User button): set root note, scale, launch
-  quantization, new pattern length, scene launch quantization, scene order,
-  default key mode and Launch XY enable with the pads.
+  quantization, new pattern length, scene launch quantization, scene order
+  and default key mode with the pads.
 
 In User settings mode, the top two rows are root piano keys: the second row has
 white keys C to B, and the top row has black keys in one group of five, with
@@ -24,15 +24,20 @@ mode scales (`major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor`,
 1 to 8 bars (default 1); default key mode is at row 6 column 7 and toggles full
 or hybrid; scene launch quantization is at column 4 and cycles
 the same choices as launch quantization; scene order is at column 5 (`scenes
-descending`, the default, or `scenes ascending`); and the bottom-left pad
-toggles Launch XY on or off. A selection shows a short popup such as `root
+descending`, the default, or `scenes ascending`). A selection shows a short popup such as `root
 note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`,
 `new pattern length: 2 bars`, `default key mode: hybrid` or `scene launch quantize: 1/4`. Quick presses
-apply in order; leaving settings mode clears queued actions. The enable pad
-toggles Launch XY after settings load.
+apply in order; leaving settings mode clears queued actions. Launch XY is on
+by default. Its enable setting has no pad key now and is reserved for the COM
+menu.
 `Brain` is one setting that replaces both root and scale and follows the XY
 Brain track's current root and scale. Selecting a root key or scale pad turns
-Brain off.
+Brain off. The `custom` pad sits directly below `Brain` (row 2 column 8): tap
+it to use a custom scale, or hold it to edit the 12-note keyboard. While held,
+the root note stays green, included notes pulse white and notes turned off
+are dim red; press a note pad to turn it off or on, and the root cannot be
+turned off. Notes that are off are left out of the scale. Selecting `custom`
+while Brain is on starts from the Brain's last known key and mask.
 
 ## Pattern view
 
@@ -61,37 +66,38 @@ Brain off.
 - Press a pad to launch that track's pattern. The XY screen does not change.
   The launch writes the current scene, so it saves with the project. A muted
   track stays muted when its pattern changes.
-- The active pattern is the last pattern selected or triggered on the pad for
-  this project, or the current pattern of the XY's selected track.
-- Hold the purple bottom button (CC 19) and tap a pattern to select it without
-  launching it. The selected pattern's pad turns purple until a normal launch
-  clears the selection. The bars show its length and playing bar.
+- The active pattern is the last pattern triggered on the pad for this
+  project, or the current pattern of the XY's selected track.
+- The purple bottom button (CC 19) is the Shift pad. Hold it while pressing
+  another control to use its alternate function. With the Shift pad held, Bar 1 to 4
+  set bars 5 to 8.
 - In Pattern view the right column is the track column. The top four buttons
   always show the active pattern's length (bars 1 to 4, top is bar 1; bars 5 to
   8 show pink while playing). Release a bar button to set the length; a short
-  press sets bars 1 to 4 and a 0.5 s hold adds 4 for bars 5 to 8. The bar playing
-  now pulses, and bars beyond the length are dark. Holding a pattern pad and
-  pressing a bar button, or holding a bar button and pressing a pattern pad,
-  still sets that pattern's length, including the long-press offset. The
-  fifth and sixth buttons are the FX I (green) and FX II (light blue) send
-  buttons, and the seventh is the amber mixer button. Tap one to latch its
-  fader page on every track column; tap the same button again, tap another
-  send/mixer button or press the purple pattern select button to close or
-  switch it. Values sent on a latched page are saved and persist after it
-  closes. Hold one of those buttons for 0.5 s to turn every track column in
-  the current bank into a temporary fader; it changes each track live and
-  restores all previous values on release. Send faders use rows 0 to 7 (bottom
-  off, top 100%). The mixer page makes each track column a volume fader with
-  the XY mixer's linear Q31 levels (seven even steps to maximum; default on the
-  third row from the top) with dim/bright red mute pads on the bottom row. The
-  bottom button is purple; a press closes a latched
-  fader page. Pressing a playing pad does not mute it.
-- Pattern delete view: hold Session for 0.5 s in Pattern view. Existing patterns
+  press sets bars 1 to 4 and pressing with the Shift pad held adds 4 for bars 5 to 8;
+  while the Shift pad is held with a bar, the bar pads turn pink to show the target high
+  bars. The bar playing now pulses, and bars beyond the length are dark.
+  Holding a pattern pad and pressing a bar button, or holding a bar button and
+  pressing a pattern pad, still sets that pattern's length, including the
+  Shift pad offset. The fifth and sixth buttons are the FX I (green) and FX II
+  (light blue) send buttons, and the seventh is the amber mixer button.
+  Pressing one immediately shows its temporary fader page on every track
+  column. Release it without changing a value to latch the page; tap the same
+  button again or tap another send/mixer button to close or switch it. Values
+  sent on a latched page are saved and persist after it closes. If you change a
+  value while holding the send/mixer button, release restores all previous
+  values instead of latching. Send faders use rows 0 to 7 (bottom off, top
+  100%). The mixer page makes each track column a volume fader with the XY
+  mixer's linear Q31 levels (seven even steps to maximum; default on the third
+  row from the top) with dim/bright red mute pads on the bottom row. Pressing a
+  playing pad does not mute it.
+- Pattern delete view: hold Session for 0.4 s in Pattern view. Existing patterns
   with notes turn bright red, existing empty patterns turn amber, and missing
-  or create pads stay dark. Tap a pattern pad to delete that pattern; later
-  patterns on the track shift down and scene references are remapped. Deleting
-  the last remaining pattern empties it. Releasing Session keeps the delete
-  view; pressing Session again leaves it without switching mode.
+  or create pads stay dark. Hold a pattern pad for 0.4 s and release it to
+  delete that pattern; later patterns on the track shift down and scene
+  references are remapped. Deleting the last remaining pattern empties it.
+  Releasing Session keeps the delete view; pressing Session again leaves it
+  without switching mode.
 
 ## Scene mode
 
@@ -100,7 +106,7 @@ Brain off.
 - Hold the Scene button and tap an empty scene pad to save the active scene
   there. Hold Scene and tap Session to save it to the next empty scene slot.
   Releasing Scene after a save returns to Pattern view.
-- In Scene mode, hold Scene for 0.5 s to enter the delete view: every written
+- In Scene mode, hold Scene for 0.4 s to enter the delete view: every written
   scene pad turns red and pulses. Tap a scene pad to delete that scene. Press
   Scene again to return to the regular Scene view; pressing another mode
   button such as Keys also leaves the delete view.
@@ -108,8 +114,8 @@ Brain off.
   64 at the bottom-right. With scene order ascending, scene 1 is the
   bottom-left pad and scene 64 is the top-right pad.
 - The used current scene is green and other used scenes are purple. Unused
-  scenes stay dark until something is saved to them. A queued scene pad pulses:
-  green when current, purple otherwise.
+  scenes stay dark until something is saved to them. A queued scene pad pulses
+  like a queued pattern: green when current, purple otherwise.
 
 ## Performance page
 
@@ -123,8 +129,10 @@ Brain off.
 - The three rows above them are the 24 chromatic keys for the tape track (track
   14), MIDI 53 to 76, lowest at the bottom-left. Purple pads pulse while held
   and turn white while sounding.
-- The top two rows set the FX I and FX II sends of tracks 1 to 8. The lower row
-  sets 30% (green) and the top row sets 75% (light blue). The levels persist.
+- The top two rows preview the FX I and FX II sends of tracks 1 to 8. The
+  lower row sets 40% (green) and the top row sets 80% (light blue). Pressing
+  previews both sends of that track live and release restores the previous
+  values.
 
 ## Keys mode
 
@@ -136,11 +144,27 @@ Brain off.
 - Each track keeps its own Keys octave. Up and Down arrows transpose the
   selected track by one octave per press. Track 3 starts one octave down;
   tracks 1, 2 and 4 to 8 start at the normal octave.
+- In drum and hybrid instrument Keys mode, Left and Right arrows cycle what
+  column 8 does: pattern bars (default), general volume, FX I send volume,
+  FX II send volume, patterns 1 to 8, patterns 9 to 16, then back to bars.
+  Patterns 9 to 16 is skipped when the track has no notes in those patterns.
+  Full Keys mode ignores Left and Right; changing track, toggling the Keys
+  layout or leaving Keys mode returns column 8 to bars.
+- Column 8 fader views: the current level row is light blue for volume and
+  FX II (green for FX I), rows below are dim white and rows above dark; press
+  a row to set the stored level. In the volume view the bottom pad toggles
+  track mute (dim red unmuted, red muted). Pattern views use the Pattern view
+  pad colours: pressing a pad launches that pattern, and the create pad for
+  the next slot creates and selects it.
 - Root note: any pitch class `C` to `B`. Scale: `chromatic`, `major`, `minor`,
-  or the seven Brain mode names. `Brain` is one setting that replaces both root
-  and scale and follows the XY Brain track's current root and scale. Selecting
-  a root key or scale pad turns Brain off. If Brain has no resolved scale, the
-  saved root is kept and only root pitch-class pads light.
+  the seven Brain mode names or `custom`. `Brain` is one setting that replaces
+  both root and scale and follows the XY Brain track's current root and scale.
+  Selecting a root key or scale pad turns Brain off. `custom` is directly below
+  `Brain`: hold it to show the 12-note edit keyboard (root green, on notes
+  pulsing white, off notes dim red) and press note pads to toggle them; the
+  root stays on. Selecting `custom` from Brain starts from the Brain's last
+  known key. If Brain has no resolved scale, the saved root is kept and only
+  root pitch-class pads light.
 - The right column selects the track in Keys mode: the top button (CC 89) is
   track 1, and the bottom button (CC 19) is track 8. The selected button is
   green.
@@ -152,6 +176,20 @@ Brain off.
   the XY Brain's current scale are bright white and other notes are off, so you
   can see which notes are in the scale. Any note actively playing on the
   selected track, from the XY or from the pad, turns its pad red.
+- Loopview machine track: when the selected track's machine is `loopview`,
+  Keys mode replaces the note grid with a control layout. Columns 7 and 8 are
+  the FX I (green) and FX II (light blue) send faders, and columns 5 and 6 are
+  the filter cutoff (amber) and resonance (pink) faders. Each fader uses all
+  eight rows: the current level row is its colour, rows below are dim white and
+  rows above are dark; press a row to set that level. The top two rows of
+  columns 1 to 4 hold the filter on/off pad (top-left, green when on, dim white
+  off) and the five filter choices: SVF, ladder and z lowpass on the top row,
+  z hipass and dynamic on the row below. The selected filter is light blue and
+  the others dim white. Selecting a filter does not turn the filter on. The
+  bottom row of columns 1 to 4 mutes or unmutes loops 1 to 4: bright red when
+  muted, dim red when the loop exists and is unmuted, dark when there is no
+  loop. The other cells on the left are dark and do nothing. Changing to
+  another track or leaving Keys mode returns the normal Keys grid.
 - Hybrid instrument Keys mode: User settings row 6 column 7 chooses whether Keys mode starts full or hybrid; press Keys again while already in Keys mode on
   an instrument track to toggle it. The isomorphic grid shrinks to 6x6 in the bottom left;
   the top-left 6x2 holds the 12 melodic punch-in FX (MIDI 65 to 76) in amber;
@@ -159,9 +197,11 @@ Brain off.
   above bends up; pulsing while held; 600 cents/s ramp to +/-200 cents and
   back); column 7 row 8 toggles the arpeggiator (dim white off, green on) and
   rows 7/6/5 cycle encoder options 1/2/3 (speed, pattern, range; dim white off,
-  light blue on); column 8's eight pads are the active pattern's bars 1 to 8
-  (white for bars 1 to 4, pink for bars 5 to 8, the playing bar pulses, dark
-  beyond length; press to set length). Press Keys again to return to the other
+  light blue on); column 8's eight pads follow the selected column 8 view:
+  active pattern bars by default (white for bars 1 to 4, pink for bars 5 to 8,
+  the playing bar pulses, dark beyond length; press to set length), or the
+  volume, send or pattern view chosen with Left/Right. Press Keys again to
+  return to the other
   layout. Leaving Keys mode clears the temporary hybrid toggle so the next Keys
   press uses the saved default key mode; a drum track keeps its drum layout.
 - On a drum track, Keys mode shows a 6x4 box of light-blue pads in the bottom
@@ -177,9 +217,10 @@ Brain off.
   A muted pad is red, silent, and does not play until restored.
 - The drum page also carries the hybrid controls: column 7's top pad toggles
   the arpeggiator with its three option pads below, and column 8's eight pads
-  are the active pattern's bars 1 to 8 (white for bars 1 to 4, pink for bars 5
-  to 8; the playing bar pulses; dark beyond the pattern length). Tapping a bar
-  pad sets the active pattern's length.
+  follow the selected column 8 view: active pattern bars by default (white for
+  bars 1 to 4, pink for bars 5 to 8; the playing bar pulses; dark beyond the
+  pattern length; tapping a bar pad sets length), or the volume, send or
+  pattern view chosen with Left/Right.
 
 The pad is in Programmer mode, so each pad press arrives as a MIDI note (column
 c, row r is note `(7 - r) * 10 + c + 11`, channel 1). The SDK's
@@ -209,18 +250,20 @@ When a stuck note happens (for example on channel 5), stop playback and copy
 lines show which track still has a note in `mapTr`/`tblTr` and whether the
 release reached the same note/track that started it.
 
-**Temporary probe — remove before an upstream pull request.** Delete only:
-- the `#if defined(__bfin__)` `probe` block in `pattern_notes.cpp` (including its
+**Keep the stuck-note probe.** It is a permanent diagnostic in this build, not
+a temporary test. Keep these parts in place:
+- the `#if defined(__bfin__)` `probe` block in `pattern_notes.cpp`, including its
   `probe::` calls in `brain_note`, `note_on`/`note_off`, `settings_poll`,
-  `sdk_pattern_notes_midi_in` and `sdk_pattern_notes_usb_midi`);
-- the probe-only MIDI-in hook: `sdk_pattern_notes_midi_in_hook` and
+  `sdk_pattern_notes_midi_in` and `sdk_pattern_notes_usb_midi`;
+- the MIDI-in hook: `sdk_pattern_notes_midi_in_hook` and
   `sdk_pattern_notes_midi_in` in `pattern_notes_hooks.s`, plus its `8d579cfe`
   profile patch entry (`Probe only: log every incoming MIDI message...`);
-- `user/keys_probe.txt` on the device after collecting it.
+- the USB-MIDI hook `sdk_pattern_notes_usb_midi` and its `8c06a5a0` profile
+  entry, which also drops cable-1 USB-MIDI duplicates and keeps its
+  `filter_usb_midi_packets` call and cable-1 filter tests.
 
-Keep the USB-MIDI hook `sdk_pattern_notes_usb_midi` and its `8c06a5a0` profile
-entry: it also drops cable-1 USB-MIDI duplicates. After removing the probe log,
-keep only its `filter_usb_midi_packets` call. Also keep the cable-1 filter tests.
+Copy `user/keys_probe.txt` off the device after a stuck note. The next run
+overwrites it.
 
 ## Build and test
 

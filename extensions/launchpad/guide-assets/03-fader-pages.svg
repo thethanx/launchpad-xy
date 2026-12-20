@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="760" viewBox="0 0 1320 760" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
+<rect width="1320" height="760" fill="#ffffff"/>
+<text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Pattern view fader pages</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Send 1, Send 2 and Mixer show a temporary fader page on the grid.</text>
+<rect x="36" y="100" width="610" height="610" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
+<text x="58" y="134" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Send fader page  ·  button 5 or 6</text>
+<rect x="80" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="121" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="162" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="203" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="244" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="285" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="326" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="367" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="80" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="121" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="162" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="203" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="244" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="285" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="326" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="367" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="80" y="292" width="36" height="36" fill="#12c46b" rx="9"/>
+<rect x="121" y="292" width="36" height="36" fill="#12c46b" rx="9"/>
+<rect x="162" y="292" width="36" height="36" fill="#12c46b" rx="9"/>
+<rect x="203" y="292" width="36" height="36" fill="#12c46b" rx="9"/>
+<rect x="244" y="292" width="36" height="36" fill="#12c46b" rx="9"/>
+<rect x="285" y="292" width="36" height="36" fill="#12c46b" rx="9"/>
+<rect x="326" y="292" width="36" height="36" fill="#12c46b" rx="9"/>
+<rect x="367" y="292" width="36" height="36" fill="#12c46b" rx="9"/>
+<rect x="80" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="121" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="162" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="203" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="244" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="285" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="326" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="367" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="80" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="121" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="162" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="203" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="244" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="285" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="326" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="367" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="80" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="121" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="162" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="203" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="244" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="285" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="326" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="367" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="80" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="121" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="162" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="203" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="244" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="285" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="326" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="367" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="80" y="497" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="121" y="497" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="162" y="497" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="203" y="497" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="244" y="497" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="285" y="497" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="326" y="497" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="367" y="497" width="36" height="36" fill="#d9dee6" rx="9"/>
+<text x="98.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T1</text>
+<text x="139.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T2</text>
+<text x="180.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T3</text>
+<text x="221.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T4</text>
+<text x="262.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T5</text>
+<text x="303.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T6</text>
+<text x="344.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T7</text>
+<text x="385.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T8</text>
+<text x="66" y="220" font-size="11" fill="#586574" text-anchor="end" font-weight="500">100%</text>
+<text x="66" y="524" font-size="11" fill="#586574" text-anchor="end" font-weight="700">0%</text>
+<text x="430" y="220.0975" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Columns = tracks</text>
+<text x="430" y="235.6225" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">in the current bank</text>
+<text x="430" y="251.1475" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500"></text>
+<text x="430" y="266.6725" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Current level:</text>
+<text x="430" y="282.1975" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">green for Send 1,</text>
+<text x="430" y="297.72249999999997" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">light blue for Send 2</text>
+<circle cx="78" cy="591" r="3" fill="#00a6ff"/>
+<text x="90" y="595" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Press a row to set that track&#x27;s send level.</text>
+<circle cx="78" cy="614.18" r="3" fill="#00a6ff"/>
+<text x="90" y="618.18" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Bottom row = off. Top row = 100%.</text>
+<circle cx="78" cy="637.3599999999999" r="3" fill="#00a6ff"/>
+<text x="90" y="641.3599999999999" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Press the button to show the page; release without changing to latch it.</text>
+<circle cx="78" cy="660.5399999999998" r="3" fill="#00a6ff"/>
+<text x="90" y="664.5399999999998" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Change a value while holding: release restores all previous values.</text>
+<circle cx="78" cy="683.7199999999998" r="3" fill="#00a6ff"/>
+<text x="90" y="687.7199999999998" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Tap the same button or another Send/Mixer button to close.</text>
+<rect x="674" y="100" width="610" height="610" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
+<text x="696" y="134" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Mixer page  ·  button 7</text>
+<rect x="718" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="759" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="800" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="841" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="882" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="923" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="964" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="1005" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="718" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="759" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="800" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="841" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="882" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="923" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="964" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="1005" y="251" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="718" y="292" width="36" height="36" fill="#00a6ff" rx="9"/>
+<rect x="759" y="292" width="36" height="36" fill="#00a6ff" rx="9"/>
+<rect x="800" y="292" width="36" height="36" fill="#00a6ff" rx="9"/>
+<rect x="841" y="292" width="36" height="36" fill="#00a6ff" rx="9"/>
+<rect x="882" y="292" width="36" height="36" fill="#00a6ff" rx="9"/>
+<rect x="923" y="292" width="36" height="36" fill="#00a6ff" rx="9"/>
+<rect x="964" y="292" width="36" height="36" fill="#00a6ff" rx="9"/>
+<rect x="1005" y="292" width="36" height="36" fill="#00a6ff" rx="9"/>
+<rect x="718" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="759" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="800" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="841" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="882" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="923" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="964" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="1005" y="333" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="718" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="759" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="800" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="841" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="882" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="923" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="964" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="1005" y="374" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="718" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="759" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="800" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="841" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="882" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="923" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="964" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="1005" y="415" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="718" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="759" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="800" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="841" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="882" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="923" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="964" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="1005" y="456" width="36" height="36" fill="#d9dee6" rx="9"/>
+<rect x="718" y="497" width="36" height="36" fill="#6e2929" rx="9"/>
+<rect x="759" y="497" width="36" height="36" fill="#6e2929" rx="9"/>
+<rect x="800" y="497" width="36" height="36" fill="#ff3d3d" rx="9"/>
+<rect x="841" y="497" width="36" height="36" fill="#6e2929" rx="9"/>
+<rect x="882" y="497" width="36" height="36" fill="#6e2929" rx="9"/>
+<rect x="923" y="497" width="36" height="36" fill="#6e2929" rx="9"/>
+<rect x="964" y="497" width="36" height="36" fill="#6e2929" rx="9"/>
+<rect x="1005" y="497" width="36" height="36" fill="#6e2929" rx="9"/>
+<text x="736.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T1</text>
+<text x="777.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T2</text>
+<text x="818.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T3</text>
+<text x="859.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T4</text>
+<text x="900.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T5</text>
+<text x="941.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T6</text>
+<text x="982.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T7</text>
+<text x="1023.0" y="198" font-size="10" fill="#586574" text-anchor="middle" font-weight="700">T8</text>
+<text x="704" y="218" font-size="11" fill="#586574" text-anchor="end" font-weight="500">max</text>
+<text x="704" y="524" font-size="11" fill="#586574" text-anchor="end" font-weight="700">mute</text>
+<text x="1068" y="212.335" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Columns = tracks</text>
+<text x="1068" y="227.86" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">in the current bank</text>
+<text x="1068" y="243.38500000000002" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500"></text>
+<text x="1068" y="258.91" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Rows 1–7 =</text>
+<text x="1068" y="274.435" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">seven equal volume</text>
+<text x="1068" y="289.96000000000004" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">steps. Default =</text>
+<text x="1068" y="305.485" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">third row from top</text>
+<circle cx="716" cy="591" r="3" fill="#00a6ff"/>
+<text x="728" y="595" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Press a row to set that track&#x27;s volume. Light blue marks the current level.</text>
+<circle cx="716" cy="614.18" r="3" fill="#00a6ff"/>
+<text x="728" y="618.18" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Bottom row toggles track mute: dim red = unmuted, bright red = muted.</text>
+<circle cx="716" cy="637.3599999999999" r="3" fill="#00a6ff"/>
+<text x="728" y="641.3599999999999" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Muted track: whole grid column turns red and stays muted on pattern change.</text>
+<circle cx="716" cy="660.5399999999998" r="3" fill="#00a6ff"/>
+<text x="728" y="664.5399999999998" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">A tap on the Mixer button does not change any mute.</text>
+<circle cx="716" cy="683.7199999999998" r="3" fill="#00a6ff"/>
+<text x="728" y="687.7199999999998" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Same hold/latch rules as the send fader page.</text>
+</svg>

@@ -36,12 +36,9 @@ struct Led { u8 value; bool pulse; };
 // dim white just below the last pattern when the track can hold one more, to
 // create and launch it; purple when it has notes on tracks 9 to 16, light blue
 // on tracks 1 to 8; pulsing in that colour while the pattern is queued or
-// playing. The pattern selected with pattern select is
-// purple (pulsing while queued or playing), even when it is empty. On a muted
-// track the whole column is red (including empty, missing and create pads),
-// pulsing on the queued or playing pad.
-inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing,
-                   u32 selected_pattern = 0) {
+// playing. On a muted track the whole column is red (including empty, missing
+// and create pads), pulsing on the queued or playing pad.
+inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing) {
     if (track >= 16 || pattern >= 16) return Led{kOff, false};
     const bool current = grid.current[track] == pattern;
     const bool muted = grid.muted[track] != 0;
@@ -51,12 +48,6 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing,
         return Led{kRed, false};
     }
     const u32 count = grid.counts[track];
-    const bool selected = selected_pattern && pattern < count &&
-        selected_pattern == track * 16u + pattern + 1u;
-    if (selected) {
-        if (grid.queued[track] == pattern + 1 || (playing && current)) return Led{kPurple, true};
-        return Led{kPurple, false};
-    }
     if (pattern == count && count > 0 && count < 16) return Led{kDimWhite, false};
     if (pattern >= count) return Led{kOff, false};
     if (!grid.notes[track][pattern]) {
@@ -85,8 +76,8 @@ inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false};
 
 // A Keys or User settings mode pad: off out of range. User settings pads use
 // green for the selected pad or an active cyclic setting, white keys white,
-// black keys purple, scale pads light blue, Brain amber, enable green when on
-// or red when off, default key mode green for hybrid or light blue for full,
+// black keys purple, scale pads light blue, Brain amber,
+// default key mode green for hybrid or light blue for full,
 // and new pattern length pads green/light blue/purple/amber/pink/bright
 // pink/bright magenta/bright orange for 1 to 8 bars. Keys mode: light blue on a
 // root pitch class, white on other notes, off on chromatic notes outside the
@@ -98,9 +89,43 @@ inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false};
 // hybrid pitch bend pads, green/dim white on the hybrid arp toggle, light
 // blue/dim white on the hybrid arp options, white/light blue on the lower
 // pattern bar pads (bars 1 to 4), and pink on the upper pattern bar pads
-// (bars 5 to 8, pulsing while playing).
+// (bars 5 to 8, pulsing while playing). Loopview Keys mode: faders use their
+// colour at the current level (green FX I, light blue FX II, amber cutoff,
+// pink resonance) and dim white below it; the filter on/off pad is green on
+// and dim white off; the selected filter is light blue and the others dim
+// white; loop mute buttons are red when muted and dim red when the loop
+// exists and is unmuted.
 inline Led key_led(u32 state) {
     if (!(state & 1u)) return Led{kOff, false};
+    if (state & opxy::pattern_notes::kLedLoopview) {
+        const u32 role = (state & opxy::pattern_notes::kLoopviewRoleMask) >>
+                         opxy::pattern_notes::kLoopviewRoleShift;
+        const bool mark = (state & opxy::pattern_notes::kLoopviewMark) != 0;
+        switch (role) {
+            case opxy::pattern_notes::kLoopviewRoleSendFx1:
+                return Led{mark ? kGreen : kDimWhite, false};
+            case opxy::pattern_notes::kLoopviewRoleSendFx2:
+                return Led{mark ? kLightBlue : kDimWhite, false};
+            case opxy::pattern_notes::kLoopviewRoleCutoff:
+                return Led{mark ? kAmber : kDimWhite, false};
+            case opxy::pattern_notes::kLoopviewRoleResonance:
+                return Led{mark ? kPink : kDimWhite, false};
+            case opxy::pattern_notes::kLoopviewRoleFilterOn:
+                return Led{mark ? kGreen : kDimWhite, false};
+            case opxy::pattern_notes::kLoopviewRoleFilterChoice:
+                return Led{mark ? kLightBlue : kDimWhite, false};
+            case opxy::pattern_notes::kLoopviewRoleLoopMute:
+                return Led{mark ? kRed : kDimRed, false};
+            default:
+                return Led{kOff, false};
+        }
+    }
+    if ((state & opxy::pattern_notes::kLedCustomEdit) ==
+        opxy::pattern_notes::kLedCustomEdit) {
+        if (state & opxy::pattern_notes::kLedCustomOff) return Led{kDimRed, false};
+        if (state & 2u) return Led{kGreen, false};
+        return Led{kWhite, true};
+    }
     if (state & opxy::pattern_notes::kLedArpOption)
         return Led{(state & 2u) ? kLightBlue : kDimWhite, false};
     if (state & opxy::pattern_notes::kLedArpToggle)
@@ -123,8 +148,6 @@ inline Led key_led(u32 state) {
     }
     if (state & opxy::pattern_notes::kLedPerformancePercussion)
         return Led{(state & 256u) ? kWhite : kRed, (state & 4u) != 0};
-    if (state & opxy::pattern_notes::kLedEnable)
-        return Led{(state & 2u) ? kGreen : kRed, false};
     if (state & opxy::pattern_notes::kLedSceneOrder)
         return Led{(state & 2u) ? kLightBlue : kPurple, false};
     if (state & opxy::pattern_notes::kLedSceneQuant)
@@ -187,20 +210,25 @@ inline Led scene_led(u32 state) {
 // length bars 1 to 4 (white, the active bar pulses light blue), or bars 5 to 8
 // in pink while a bar from 5 to 8 plays (the active bar pulses); the fifth and
 // sixth are the FX I (green) and FX II (light blue) send buttons, the seventh
-// is the amber mixer button, and the bottom is the purple pattern select button.
+// is the amber mixer button, and the bottom is the purple Shift pad.
 // Pressing Session while already in Pattern view opens Performance view.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, scene = 96, keys = 97, user = 98;
 const u8 track_top = 89, track_step = 10, tracks = 8;
-const u8 send1 = 49, send2 = 39, mute = 29, select = 19;
 }
 
-inline Led track_column_led(u32 index, u32 mode, u32 track, u32 bars, u32 active_bar) {
+inline Led track_column_led(u32 index, u32 mode, u32 track, u32 bars, u32 active_bar,
+                            u32 length_hold = 0) {
     if (mode == opxy::pattern_notes::kModeKeys)
         return Led{index == track ? kGreen : kDimWhite, false};
     if (mode != opxy::pattern_notes::kModePatterns) return Led{kOff, false};
     if (index < 4) {
+        if (length_hold & 0x10u) {
+            const u32 high_count = length_hold & 0x0fu;
+            if (!high_count || index >= high_count) return Led{kOff, false};
+            return Led{kPink, index == high_count - 1};
+        }
         const bool high = active_bar > 4;
         const u32 offset = high ? 4u : 0u;
         const u32 visible = bars > offset ? bars - offset : 0u;
