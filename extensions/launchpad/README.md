@@ -142,9 +142,9 @@ updates those defaults.
   Clear parameters zeroes the step locks and masks and keeps notes. Columns 6
   and 7 hold the arpeggiator controls: toggle at col 6 row 1, hold at col 7 row
   1, rate down/up at col 6/7 row 2, type up/down at col 7 rows 3/4, and octave
-  up/down at col 7 rows 5/6 (green when the arp or hold is on, light blue for
-  options while the arp is on, dim white when off; presses do nothing while the
-  arp is off except the toggle). Column 7 rows 7 and 8 are pitch bend up/down
+  up/down at col 7 rows 5/6 (toggle green when on, Hold green when on with the
+  arp on, option pads light blue while the arp is on, dim white when off;
+  presses do nothing while the arp is off except the toggle). Column 7 rows 7 and 8 are pitch bend up/down
   (green, pulsing while held; 600 cents/s ramp to +/-200 cents). Column 8 is the
   active column 8 view, track volume by default. Press Keys again for expanded
   view.
