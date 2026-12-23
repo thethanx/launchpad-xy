@@ -33,18 +33,19 @@ const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kDimRed = 7,
          kBrightPink = 95, kBrightOrange = 96;
 struct Led { u8 value; bool pulse; };
 
-// The pad for one track's pattern: dark when the track does not hold it or
-// when it is empty, except an empty playing pattern which pulses dim white;
-// dim white just below the last pattern when the track can hold one more, to
-// create and launch it; purple when it has notes on tracks 9 to 16, light blue
-// on tracks 1 to 8; pulsing in that colour while the pattern is queued or
+// The pad for one track's pattern: dim white when the pattern exists and is
+// empty (pulsing when it plays), otherwise dark for missing slots; with
+// create_shift set (the Shift pad held, or a keys patterns view where Shift is
+// always on), the pads below the track's last pattern are red, and tapping one
+// creates the next pattern; purple when it has notes on tracks 9 to 16, light
+// blue on tracks 1 to 8; pulsing in that colour while the pattern is queued or
 // playing. On a muted track the whole column is red (including empty, missing
 // and create pads), pulsing on the queued or playing pad. In Pattern view the
 // selected track column is highlighted: the playing pattern is light
 // blue-green (33, pulsing), other note patterns are dim light blue-green (35),
 // and empty, create and missing pads keep their normal states.
 inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing,
-                   bool highlight = false) {
+                   bool highlight = false, bool create_shift = false) {
     if (track >= 16 || pattern >= 16) return Led{kOff, false};
     const bool current = grid.current[track] == pattern;
     const bool muted = grid.muted[track] != 0;
@@ -54,12 +55,14 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing,
         return Led{kRed, false};
     }
     const u32 count = grid.counts[track];
-    if (pattern == count && count > 0 && count < 16) return Led{kDimWhite, false};
-    if (pattern >= count) return Led{kOff, false};
+    if (pattern >= count) {
+        if (!create_shift || count >= 16) return Led{kOff, false};
+        return Led{kRed, false};
+    }
     if (!grid.notes[track][pattern]) {
         if (playing && current)
             return Led{highlight ? kLightBlueGreen : kDimWhite, true};
-        return Led{kOff, false};
+        return Led{kDimWhite, false};
     }
     const u8 colour = highlight
         ? ((playing && current) ? kLightBlueGreen : kDimLightBlueGreen)
@@ -84,12 +87,11 @@ inline Led send_fader_led(u32 level, u32 marker, u8 colour = kLightBlue) {
 inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false}; }
 
 // Colour of the column 8 view shown by the Left/Right arrows in drum or
-// keys page Keys mode: bars white, volume light blue, FX I green, FX II purple,
+// keys page Keys mode: volume light blue, FX I green, FX II purple,
 // patterns 1-8 amber and patterns 9-16 pink. Outside a column 8 view the
 // arrows are off.
 inline u8 column8_view_colour(u32 view) {
     switch (view) {
-        case opxy::pattern_notes::kKeysColumn8Bars: return kWhite;
         case opxy::pattern_notes::kKeysColumn8Volume: return kLightBlue;
         case opxy::pattern_notes::kKeysColumn8Send1: return kGreen;
         case opxy::pattern_notes::kKeysColumn8Send2: return kPurple;
@@ -110,12 +112,12 @@ inline u8 column8_view_colour(u32 view) {
 // note is actively playing (red while recording), light blue on the 24 drum
 // pads of a drum track (white while a drum note plays, red when muted, dark
 // without a sample), red on the drum page's bottom mute modifier in column 7,
-// amber (pulsing while held) on the 6x2 punch-in FX pads of a drum track or
-// keys page instrument Keys mode, green (pulsing while held) on the two keys
-// page pitch bend pads, green/dim white on the keys page arp toggle, light
-// blue/dim white on the keys page arp options, white/light blue on the lower
-// pattern bar pads (bars 1 to 4), and pink on the upper pattern bar pads
-// (bars 5 to 8, pulsing while playing). Loopview Keys mode: faders use their
+// red on the Clear notes and Clear parameters pads (pulsing while the 0.4 s
+// hold is armed), green (pulsing while held) on the two keys page pitch bend
+// pads, green/dim white on the arpeggiator toggle and hold pads, light blue/dim
+// white on the arpeggiator rate, type and octave pads, white/light blue on the
+// top-left pattern bar pads (bars 1 to 4), and pink on the second row of bar
+// pads (bars 5 to 8, pulsing while playing). Loopview Keys mode: faders use their
 // colour at the current level (green FX I, light blue FX II, amber cutoff,
 // pink resonance) and dim white below it; the filter on/off pad is green on
 // and dim white off; the selected filter is light blue and the others dim
@@ -201,7 +203,8 @@ inline Led key_led(u32 state, bool recording = false) {
     if (state & (opxy::pattern_notes::kLedPitchBendUp |
                  opxy::pattern_notes::kLedPitchBendDown))
         return Led{kGreen, (state & 4u) != 0};
-    if (state & opxy::pattern_notes::kLedDrumMute) return Led{kRed, false};
+    if (state & opxy::pattern_notes::kLedDrumMute)
+        return Led{kRed, (state & 4u) != 0};
     if (state & 16u) return Led{(state & 256u) ? kWhite : kAmber, (state & 4u) != 0};
     if (state & 32u) return Led{kRed, false};
     if (state & 8u) return Led{(state & 256u) ? kWhite : kLightBlue, false};

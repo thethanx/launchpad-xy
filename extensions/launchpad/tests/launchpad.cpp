@@ -21,6 +21,7 @@ static u32 fake_key_state[8][8];
 static u32 fake_active_pattern, fake_playing_bar, fake_send_mode;
 static u32 fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None,
            fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
+static bool fake_create_shift;
 static u32 fake_length_hold;
 static u32 fake_send_fader[16];
 static u32 fake_bars[16][16];
@@ -49,6 +50,7 @@ u32 pattern_bars(u32 track, u32 pattern) {
 u32 pattern_playing_bar(u32 track) { (void)track; return fake_playing_bar; }
 u32 keys_column8() { return fake_keys_column8; }
 u32 keys_column8_fader() { return fake_keys_fader; }
+u32 pattern_create_shift() { return fake_create_shift ? 1u : 0u; }
 u32 key_state(u32 column, u32 row_up) { return fake_key_state[column][row_up]; }
 void key_states(u32* states) {
     for (u32 row_up = 0; row_up < 8; ++row_up)
@@ -177,16 +179,28 @@ int main() {
     CHECK(mode_bytes[12] == 0x04 && mode_bytes[20] == 0x07 && mode_bytes[22] == 0x28 &&
           mode_bytes[23] == 0xf7);
     // Page 0 pad colours: the playing track 0 pattern 0 keeps its light blue
-    // and pulses; empty patterns are dark; patterns with notes are light blue;
-    // the create pad is dim white; track 1's playing pattern 2 pulses blue.
+    // and pulses; empty existing patterns are dim white; patterns with notes
+    // are light blue; missing pads are dark without Shift; track 1's playing
+    // pattern 2 pulses blue.
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 1)); // dim white create pad below track 1's 2 patterns
-    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 0));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 0)); // missing pad off without Shift
+    CHECK(has_message(0x09, 0x90, pad_note(0, 1), 1));
     CHECK(has_message(0x09, 0x92, pad_note(1, 1), 37));
     CHECK(!has_message(0x09, 0x90, pad_note(1, 1), 37));
+    // With Shift held the pads below the last existing pattern are red, while
+    // existing empty patterns stay dim white.
+    fake_create_shift = true;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 5));  // track 2 pattern 3 create pad red
+    CHECK(has_message(0x09, 0x90, pad_note(3, 1), 5));  // track 2 pattern 4 create pad red
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 5)); // empty existing stays dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 5));
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 5)); // existing pattern not red
+    fake_create_shift = false;
+    pump(12);
     // Track 2 plays a blank pattern: its pad pulses dim white.
     CHECK(has_message(0x09, 0x92, pad_note(0, 2), 1));
     CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 1));
@@ -224,8 +238,9 @@ int main() {
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 35));  // track 1 pattern 3 dim
     CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 37));
-    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 1));  // empty stays dark
-    CHECK(!has_message(0x09, 0x90, pad_note(2, 1), 35)); // create stays dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 35)); // empty stays dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 0));
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 1), 35)); // missing pad stays off
     CHECK(!has_message(0x09, 0x92, pad_note(1, 1), 33)); // track 2 unchanged
     CHECK(!has_message(0x09, 0x92, pad_note(0, 2), 33)); // track 3 empty playing unchanged
     // Switching the selected track moves the highlight to that column.
@@ -236,8 +251,9 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
     CHECK(has_message(0x09, 0x92, pad_note(1, 1), 33));  // track 2 playing pattern
     CHECK(!has_message(0x09, 0x90, pad_note(1, 1), 37));
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 35)); // track 2 empty pattern stays dark
-    CHECK(!has_message(0x09, 0x90, pad_note(2, 1), 35)); // track 2 create stays dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 35)); // track 2 empty pattern stays dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 0));
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 1), 35)); // track 2 missing pad stays off
     // A selected track outside the displayed bank highlights nothing.
     sent_count = 0;
     fake_track = 8;
@@ -346,7 +362,7 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 5));  // empty pad red
     CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 9)); // not amber
     // Unmuting returns the current pad to pulsing blue, note patterns to solid
-    // blue and empty patterns to dark; the create pad is dim white again.
+    // blue, empty patterns to dim white and missing pads to off.
     sent_count = 0;
     c.grid.muted[0] = 0;
     c.grid.muted[1] = 0;
@@ -355,8 +371,8 @@ int main() {
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 37));
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 0));
-    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 1));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 0));
     CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 5));
 
     // Pattern delete view: existing patterns with notes are red, existing empty
@@ -369,7 +385,8 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 9));   // track 1 pattern 2 empty
     CHECK(has_message(0x09, 0x90, pad_note(1, 1), 5));   // track 2 pattern 2 has notes
     CHECK(has_message(0x09, 0x90, pad_note(0, 1), 9));   // track 2 pattern 1 empty
-    CHECK(has_message(0x09, 0x90, pad_note(2, 1), 0));   // track 2 create pad dark
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 1), 5));  // track 2 missing pad stays dark
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 1), 9));
     fake_delete_view = 0;
     sent_count = 0;
     pump(12);
@@ -385,8 +402,8 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));   // row 7 above marker 4
     CHECK(has_message(0x09, 0x90, pad_note(2, 0), 0));   // row 5 above marker 4
     CHECK(has_message(0x09, 0x90, pad_note(3, 0), 21));  // row 4 marker: send 1 green
-    CHECK(has_message(0x09, 0x90, pad_note(4, 0), 1));   // row 3 below marker
-    CHECK(has_message(0x09, 0x90, pad_note(7, 0), 1));   // row 0 below marker
+    CHECK(!has_message(0x09, 0x90, pad_note(4, 0), 0));  // row 3 below marker stays dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 0));  // row 0 below marker stays dim white
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 21));  // track 2 at 0: bottom marker
     // Send 2 marks the top row at full level in its own light blue colour.
     sent_count = 0;
@@ -394,7 +411,7 @@ int main() {
     fake_send_fader[0] = 7;
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 1));
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 0));  // row 1 below marker stays dim white
     // Holding the amber mixer button turns every track column into a volume
     // fader: the bottom row is dim red when unmuted and bright red when muted.
     // Row 5 is the third row from the top (0 dB) and row 1 is -60 dB.
@@ -506,7 +523,7 @@ int main() {
     pump(8);
     CHECK(has_message(0x09, 0x90, pad_note(0, 0), 37));   // pattern 9 has notes
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 37));   // pattern 10 has notes
-    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 0));    // pattern 11 is empty
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 1));    // pattern 11 is empty: dim white
     CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 21));
     CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 37));  // track 1 lacks pattern 9: stays dark
     CHECK(has_message(0x09, 0x90, pad_note(1, 1), 0));    // nor pattern 10
@@ -522,7 +539,7 @@ int main() {
     pump(12);
     CHECK(has_message(0x09, 0x92, pad_note(0, 0), 1));    // track 8 blank playing
     CHECK(has_message(0x09, 0x90, pad_note(1, 0), 49));   // track 8 pattern 2 has notes: purple
-    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 1));    // dim white create pad
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 0));    // missing pad off without Shift
     CHECK(!has_message(0x09, 0x90, pad_note(1, 0), 37));  // not light blue on bank 1
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 49));   // track 16 pattern 1 has notes: purple
     CHECK(has_message(0x0b, 0xb0, cc::left, 1));
@@ -575,33 +592,34 @@ int main() {
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
-    fake_key_state[0][7] = 1 | opxy::pattern_notes::kLedOutOfScale;  // chromatic note outside Brain scale
+    fake_key_state[0][5] = 1 | opxy::pattern_notes::kLedOutOfScale;  // chromatic note outside Brain scale
     fake_key_state[0][2] = 3 | 256;  // active root note: green normally
     fake_key_state[1][2] = 1 | 256;  // active other note: green normally
     fake_key_state[1][1] = 9;  // drum pad: in range + drum
     fake_key_state[2][1] = 41;  // muted drum pad: in range + drum + muted
     fake_key_state[0][1] = 9 | 256;  // active drum pad: white
     fake_key_state[3][1] = 41 | 256;  // muted active drum pad stays red
-    fake_key_state[3][7] = 17;  // punch-in FX pad: in range + punch, top-left
-    fake_key_state[2][7] = 21;  // held punch-in FX pad: in range + punch + held
-    fake_key_state[6][7] = 1 | 2 | opxy::pattern_notes::kLedArpToggle;  // arp on green
-    fake_key_state[6][6] = 1 | 2 | opxy::pattern_notes::kLedArpOption;  // option active light blue
-    fake_key_state[6][5] = 1 | opxy::pattern_notes::kLedArpOption;       // option off dim white
+    fake_key_state[5][7] = 1 | 2 | opxy::pattern_notes::kLedArpToggle;  // arp on green
+    fake_key_state[6][7] = 1 | 2 | opxy::pattern_notes::kLedArpToggle;  // hold active green
+    fake_key_state[5][6] = 1 | 2 | opxy::pattern_notes::kLedArpOption;  // rate down active light blue
+    fake_key_state[6][6] = 1 | 2 | opxy::pattern_notes::kLedArpOption;  // rate up active light blue
+    fake_key_state[6][5] = 1 | opxy::pattern_notes::kLedArpOption;       // type up off dim white
+    fake_key_state[4][7] = 1 | opxy::pattern_notes::kLedClear;  // Clear notes red
+    fake_key_state[4][6] = 1 | opxy::pattern_notes::kLedClear | 4;  // armed Clear parameters pulses red
     fake_key_state[6][0] = 1 | opxy::pattern_notes::kLedPitchBendDown | 4;  // held bend down
     fake_key_state[6][1] = 1 | opxy::pattern_notes::kLedPitchBendUp;  // bend up
-    fake_key_state[7][7] = 1 | opxy::pattern_notes::kLedPatternBar;  // bar 1 white
-    fake_key_state[7][6] = 1 | opxy::pattern_notes::kLedPatternBar | 4;  // playing bar pulses light blue
-    fake_key_state[7][3] = 1 | opxy::pattern_notes::kLedPatternBar | 2;  // bar 5 pink
-    fake_key_state[7][2] = 1 | opxy::pattern_notes::kLedPatternBar | 2 | 4;  // playing bar 6 pulses pink
-    fake_key_state[7][0] = 1 | opxy::pattern_notes::kLedDrumMute;  // drum mute modifier red
+    fake_key_state[0][7] = 1 | opxy::pattern_notes::kLedPatternBar;  // bar 1 white
+    fake_key_state[1][7] = 1 | opxy::pattern_notes::kLedPatternBar | 4;  // playing bar pulses light blue
+    fake_key_state[0][6] = 1 | opxy::pattern_notes::kLedPatternBar | 2;  // bar 5 pink
+    fake_key_state[1][6] = 1 | opxy::pattern_notes::kLedPatternBar | 2 | 4;  // playing bar 6 pulses pink
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));  // root is light blue
     CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 3));
     CHECK(has_message(0x09, 0x90, pad_note(7, 2), 3));
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));  // out-of-scale note is off
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 1));
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 0), 3));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 0), 0));  // out-of-scale note is off
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 1));
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 0), 3));
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));  // active root note is green
     CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 5));
     CHECK(!has_message(0x09, 0x90, pad_note(5, 0), 37));
@@ -614,21 +632,19 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(6, 0), 3));   // active drum pad flashes white
     CHECK(!has_message(0x09, 0x90, pad_note(6, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(6, 3), 5));   // muted active drum pad stays red
-    CHECK(has_message(0x09, 0x90, pad_note(7, 7), 5));   // drum mute modifier role is red
-    CHECK(has_message(0x09, 0x90, pad_note(0, 7), 3));   // hybrid bar: white
-    CHECK(has_message(0x09, 0x92, pad_note(1, 7), 37)); // playing bar pulses light blue
-    CHECK(!has_message(0x09, 0x90, pad_note(1, 7), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(4, 7), 82));  // bar 5 pink
-    CHECK(has_message(0x09, 0x92, pad_note(5, 7), 82));  // playing bar 6 pulses pink
-    CHECK(!has_message(0x09, 0x90, pad_note(5, 7), 82));
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 0));
-    CHECK(has_message(0x09, 0x90, pad_note(0, 3), 9));   // amber punch pad
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 3), 37));
-    CHECK(has_message(0x09, 0x92, pad_note(0, 2), 9));   // pulse amber while held
-    CHECK(!has_message(0x09, 0x90, pad_note(0, 2), 9));
-    CHECK(has_message(0x09, 0x90, pad_note(0, 6), 21));  // arp toggle on green
-    CHECK(has_message(0x09, 0x90, pad_note(1, 6), 37));  // active arp option light blue
-    CHECK(has_message(0x09, 0x90, pad_note(2, 6), 1));   // inactive arp option dim white
+    CHECK(has_message(0x09, 0x90, pad_note(0, 4), 5));   // Clear notes is red
+    CHECK(has_message(0x09, 0x92, pad_note(1, 4), 5));   // armed Clear parameters pulses red
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 3));   // top-left bar 1: white
+    CHECK(has_message(0x09, 0x92, pad_note(0, 1), 37));  // playing bar 2 pulses light blue
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 1), 37));
+    CHECK(has_message(0x09, 0x90, pad_note(1, 0), 82));  // bar 5 pink
+    CHECK(has_message(0x09, 0x92, pad_note(1, 1), 82));  // playing bar 6 pulses pink
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 1), 82));
+    CHECK(has_message(0x09, 0x90, pad_note(0, 5), 21));  // arp toggle on green
+    CHECK(has_message(0x09, 0x90, pad_note(0, 6), 21));  // hold active green
+    CHECK(has_message(0x09, 0x90, pad_note(1, 5), 37));  // active rate down light blue
+    CHECK(has_message(0x09, 0x90, pad_note(1, 6), 37));  // active rate up light blue
+    CHECK(has_message(0x09, 0x90, pad_note(2, 6), 1));   // inactive type up dim white
     CHECK(has_message(0x09, 0x92, pad_note(7, 6), 21)); // held bend down pulses green
     CHECK(!has_message(0x09, 0x90, pad_note(7, 6), 21));
     CHECK(has_message(0x09, 0x90, pad_note(6, 6), 21)); // bend up green
@@ -682,7 +698,7 @@ int main() {
     c.grid.muted[0] = 0;
     hooks.context(c);
     pump(12);
-    CHECK(has_message(0x09, 0x90, pad_note(0, 7), 0));   // row_up 7 above marker
+    CHECK(!has_message(0x09, 0x90, pad_note(0, 7), 3));  // row_up 7 above marker: off, not white
     CHECK(has_message(0x09, 0x90, pad_note(2, 7), 37));  // volume marker light blue
     CHECK(has_message(0x09, 0x90, pad_note(6, 7), 1));   // below marker dim white
     CHECK(has_message(0x09, 0x90, pad_note(7, 7), 7));   // mute pad dim red
@@ -713,7 +729,7 @@ int main() {
     pump(12);
     CHECK(has_message(0x09, 0x92, pad_note(0, 7), 37));  // pattern 1 current playing
     CHECK(has_message(0x09, 0x90, pad_note(2, 7), 37));  // pattern 3 has notes
-    CHECK(!has_message(0x09, 0x90, pad_note(1, 7), 37)); // empty pattern is dark
+    CHECK(!has_message(0x09, 0x90, pad_note(1, 7), 37)); // empty pattern stays dim white, not blue
     CHECK(has_message(0x0b, 0xb0, cc::left, 9));        // patterns 1-8 arrows amber
     CHECK(has_message(0x0b, 0xb0, cc::right, 9));
     sent_count = 0;
@@ -721,10 +737,22 @@ int main() {
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 37));  // pattern 9 has notes
     CHECK(has_message(0x09, 0x90, pad_note(1, 7), 37));  // pattern 10 has notes
-    CHECK(!has_message(0x09, 0x90, pad_note(2, 7), 37)); // pattern 11 empty
+    CHECK(has_message(0x09, 0x90, pad_note(2, 7), 1));   // pattern 11 empty dim white
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 7), 37));
     CHECK(has_message(0x0b, 0xb0, cc::left, 82));       // patterns 9-16 arrows pink
     CHECK(has_message(0x0b, 0xb0, cc::right, 82));
+    // Keys patterns views treat Shift as always on: on a 2-pattern Keys track
+    // the pads below the last pattern are red create pads.
     sent_count = 0;
+    fake_keys_track = 1;
+    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Patterns1;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(0, 7), 1));   // empty pattern 1 dim white
+    CHECK(has_message(0x09, 0x92, pad_note(1, 7), 37));  // pattern 2 playing
+    CHECK(has_message(0x09, 0x90, pad_note(2, 7), 5));   // pattern 3 create pad red
+    CHECK(has_message(0x09, 0x90, pad_note(3, 7), 5));   // pattern 4 create pad red
+    sent_count = 0;
+    fake_keys_track = 0;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None;
     fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
     pump(12);
@@ -740,53 +768,55 @@ int main() {
 
     // Changing the column 8 view in Keys page turns both Left and Right
     // arrows to the new view colour. The keys keep their normal colours (no
-    // pad flash), and the punch-in FX pads stay amber.
+    // pad flash), and the top-left bars keep their bar colours.
     clear_key_states();
     fake_key_state[0][0] = 1;  // bottom-left note: normally white
     fake_key_state[1][0] = 3;  // next note (root): normally light blue
-    fake_key_state[0][7] = 1 | 16;  // top-left hybrid punch-in FX pad
-    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Bars;
+    fake_key_state[0][7] = 1 | opxy::pattern_notes::kLedPatternBar;  // bar 1 white
+    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Volume;
     fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
     sent_count = 0;
     pump(4);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 3));
     CHECK(has_message(0x09, 0x90, pad_note(7, 1), 37));
-    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 9));
-    CHECK(has_message(0x0b, 0xb0, cc::left, 3));        // bars arrows white
-    CHECK(has_message(0x0b, 0xb0, cc::right, 3));
-    const u32 arrow_views[6] = {
+    CHECK(has_message(0x09, 0x90, pad_note(0, 0), 3));
+    CHECK(has_message(0x0b, 0xb0, cc::left, 37));       // volume arrows light blue
+    CHECK(has_message(0x0b, 0xb0, cc::right, 37));
+    const u32 arrow_views[5] = {
         opxy::pattern_notes::kKeysColumn8Volume,
         opxy::pattern_notes::kKeysColumn8Send1,
         opxy::pattern_notes::kKeysColumn8Send2,
         opxy::pattern_notes::kKeysColumn8Patterns1,
         opxy::pattern_notes::kKeysColumn8Patterns2,
-        opxy::pattern_notes::kKeysColumn8Bars,
     };
-    const u8 arrow_colours[6] = {37, 21, 49, 9, 82, 3};
-    for (u32 i = 0; i < 6; ++i) {
+    const u8 arrow_colours[5] = {37, 21, 49, 9, 82};
+    sent_count = 0;
+    fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None;
+    pump(4);
+    for (u32 i = 0; i < 5; ++i) {
         sent_count = 0;
         fake_keys_column8 = arrow_views[i];
         pump(4);
         CHECK(has_message(0x0b, 0xb0, cc::left, arrow_colours[i]));
         CHECK(has_message(0x0b, 0xb0, cc::right, arrow_colours[i]));
-        // No note key or punch-in FX pad gets the view colour.
+        // No note key or bar pad gets the view colour.
         CHECK(!has_message(0x09, 0x90, pad_note(7, 1), arrow_colours[i]));
         CHECK(!has_message(0x09, 0x90, pad_note(2, 5), arrow_colours[i]));
         CHECK(!has_message(0x09, 0x90, pad_note(0, 0), arrow_colours[i]));
     }
 
     // On a drum track the Left/Right arrows also follow the column 8 view
-    // colour; the drum pads and punch-in FX pads keep their normal colours.
+    // colour; the drum pads, top-left bars and Clear pads keep their colours.
     clear_key_states();
     fake_key_state[0][0] = 1 | 8;  // bottom-left drum pad
     fake_key_state[0][3] = 1 | 8;  // top row of the 6x4 drum box
-    fake_key_state[0][7] = 1 | 16 | 4; // held top-left punch-in FX pad: pulsing amber
+    fake_key_state[4][7] = 1 | opxy::pattern_notes::kLedClear | 4;  // armed Clear notes: pulsing red
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Volume;
     sent_count = 0;
     pump(4);
     CHECK(has_message(0x09, 0x90, pad_note(7, 0), 37));
     CHECK(has_message(0x09, 0x90, pad_note(4, 0), 37));
-    CHECK(has_message(0x09, 0x92, pad_note(0, 0), 9));   // held punch-in FX stays amber
+    CHECK(has_message(0x09, 0x92, pad_note(0, 4), 5));   // armed Clear notes pulses red
     CHECK(has_message(0x0b, 0xb0, cc::left, 37));       // volume arrows light blue
     CHECK(has_message(0x0b, 0xb0, cc::right, 37));
     sent_count = 0;
@@ -795,7 +825,7 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::left, 21));       // FX I arrows green
     CHECK(has_message(0x0b, 0xb0, cc::right, 21));
     CHECK(!has_message(0x09, 0x90, pad_note(7, 0), 21));
-    CHECK(!has_message(0x09, 0x92, pad_note(0, 0), 21));
+    CHECK(!has_message(0x09, 0x92, pad_note(0, 4), 21));
     CHECK(!has_message(0x09, 0x90, pad_note(4, 0), 21));
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None;
     clear_key_states();

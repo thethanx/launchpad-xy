@@ -124,6 +124,7 @@ void send_leds() {
         : opxy::pattern_notes::kKeysColumn8None;
     const bool keys_recording =
         keys && opxy::pattern_notes::keys_recording() != 0;
+    const bool create_shift = opxy::pattern_notes::pattern_create_shift() != 0;
     u32 key_states[kPads];
     if (keys || settings || scenes || performance)
         opxy::pattern_notes::key_states(key_states);
@@ -132,13 +133,12 @@ void send_leds() {
             const u32 index = row * 8 + column;
             Led led;
             if (keys && column == 7 &&
-                keys_column8 != opxy::pattern_notes::kKeysColumn8None &&
-                keys_column8 != opxy::pattern_notes::kKeysColumn8Bars) {
+                keys_column8 != opxy::pattern_notes::kKeysColumn8None) {
                 if (keys_column8 == opxy::pattern_notes::kKeysColumn8Patterns1 ||
                     keys_column8 == opxy::pattern_notes::kKeysColumn8Patterns2) {
                     const u32 pattern =
                         (keys_column8 == opxy::pattern_notes::kKeysColumn8Patterns2 ? 8u : 0u) + row;
-                    led = pad_led(view.grid, keys_track, pattern, playing);
+                    led = pad_led(view.grid, keys_track, pattern, playing, false, true);
                 } else {
                     const u32 level = 7u - row;
                     if (keys_column8 == opxy::pattern_notes::kKeysColumn8Volume && !level)
@@ -162,7 +162,7 @@ void send_leds() {
             } else {
                 const u32 grid_track = bank * 8 + column;
                 led = pad_led(view.grid, grid_track, page * 8 + row, playing,
-                              track == grid_track);
+                              track == grid_track, create_shift);
             }
             put_pad(index, led, length, messages);
         }
