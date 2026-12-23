@@ -86,7 +86,7 @@ updates those defaults.
 - In Pattern view the right column is the track column. The top four buttons
   show the active pattern's length (bars 1 to 4, top is bar 1; bars 5 to 8 are
   pink while playing) and set it in two taps: tap once to arm the target (bars
-  up to it light white, or pink for bars 5 to 8, and the target pad pulses),
+  up to it turn white, or pink for bars 5 to 8, and the target pad pulses),
   then tap the same pulsing pad again to confirm. Tap another bar pad to arm a
   different target; release changes no length, and pressing a pattern pad
   while a target is armed launches it normally without changing its length.

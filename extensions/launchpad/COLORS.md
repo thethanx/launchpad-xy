@@ -34,7 +34,7 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Pattern and Keys right column | Bar 1 to 4 playing now | Light blue (37), pulsing |
 | Pattern and Keys right column | Bars 5 to 8 while playing, not current | Pink (82) |
 | Pattern and Keys right column | Bars 5 to 8 playing now | Pink (82), pulsing |
-| Pattern and Keys right column | Armed length target bars 1 to 4 / pulsing target pad | Dim white (1) / White (3), pulsing |
+| Pattern and Keys right column | Armed length target bars 1 to 4 / pulsing target pad | White (3) / White (3), pulsing |
 | Pattern and Keys right column | Armed length target bars 5 to 8 / pulsing target pad | Pink (82) / Pink (82), pulsing |
 | Pattern and Keys right column | Send 1 button (Keys Expanded view and loopview: Off) | Green (21); pulses while its fader view is active |
 | Pattern and Keys right column | Send 2 button (Keys Expanded view and loopview: Off) | Light blue (37); pulses while its fader view is active |

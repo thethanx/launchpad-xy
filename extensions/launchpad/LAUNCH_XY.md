@@ -122,7 +122,7 @@ button is lit and it pulses while the pattern plays. If it is four bars long,
 the bar playing now pulses and the other bars stay white.
 
 A bar button sets the active pattern's length in two taps. The first tap arms
-the target: bars up to it light dim white for targets 1 to 4, or pink for
+the target: bars up to it turn white for targets 1 to 4, or pink for
 targets 5 to 8 when the Shift pad is held at that first tap, and only the target
 pad pulses (white for 1 to 4 bars, pink for 5 to 8 bars). Tap the same pulsing
 pad again to confirm and set the length. Tap another bar button to replace the

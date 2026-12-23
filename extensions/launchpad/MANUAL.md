@@ -62,7 +62,7 @@ Long press Session in Pattern view to open the Pattern delete view. Existing pat
 
 ### Changing pattern length
 
-The top four buttons of the right column set the active pattern's length in two taps, so an accidental press does not change it. Tap Bar 1 to 4 once to arm the target: bars 1 to 4 light white and that bar pad pulses white. Hold the Shift pad while you tap Bar 1 to 4 to arm 5 to 8 bars instead: bars 5 to 8 turn pink and the target bar pad pulses pink. Tap the same pulsing pad again to confirm the length. Tap another bar pad to arm a different target, or release the pad without a second tap to keep the old length. Pressing a pattern pad while a target is armed launches that pattern normally and changes no length. The four buttons show the active pattern's length at all times: the playing bar pulses, and bars 5 to 8 show pink.
+The top four buttons of the right column set the active pattern's length in two taps, so an accidental press does not change it. Tap Bar 1 to 4 once to arm the target: bars 1 to 4 turn white and that bar pad pulses white. Hold the Shift pad while you tap Bar 1 to 4 to arm 5 to 8 bars instead: bars 5 to 8 turn pink and the target bar pad pulses pink. Tap the same pulsing pad again to confirm the length. Tap another bar pad to arm a different target, or release the pad without a second tap to keep the old length. Pressing a pattern pad while a target is armed launches that pattern normally and changes no length. The four buttons show the active pattern's length at all times: the playing bar pulses, and bars 5 to 8 show pink.
 
 ### Shift pad
 
