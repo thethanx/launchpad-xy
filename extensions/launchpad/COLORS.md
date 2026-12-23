@@ -61,8 +61,12 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Drum pad without a sample | Off (0) |
 | Keys mode | Keys page pitch bend up or down pad / held | Green (21); pulse while held |
 | Keys mode | Keys page and Drum Keys Clear notes / Clear parameters pad, idle / 0.4 s hold armed | Red (5) / Red (5), pulsing |
-| Keys mode | Arpeggiator toggle and hold pad, off / on | Dim white (1) / Purple (49) |
-| Keys mode | Arpeggiator rate, type and octave option pads, arp off / on | Dim white (1) / Purple (49) |
+| Keys mode | Arpeggiator page toggle and hold pad, off / on | Dim white (1) / Purple (49) |
+| Keys mode | Arpeggiator page rate, type and range option pads, arp off / on | Dim white (1) / Purple (49) |
+| Keys mode | Filter page on/off pad, on / off | Green (21) / Dim white (1) |
+| Keys mode | Filter page type left and right pads, filter on / off | Light blue (37) / Dim white (1) |
+| Keys mode | Filter page selected target Frequency / Resonance / Envelope / Key | Amber (9) / Pink (82) / Green (21) / Light blue (37) |
+| Keys mode | Filter page fader pads left of current level / right of current level | Dim white (1) / Off (0) |
 | Keys mode | Top-left pattern bars 1 to 4 / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
 | Keys mode | Top-left pattern bars 5 to 8 / playing bar / beyond length | Pink (82) / Pink (82), pulsing / Off (0) |
 | Keys mode | Column 8 velocity / volume / FX I / FX II fader current row | Light blue-green (33) / Light blue (37) / Green (21) / Light blue (37) |
@@ -70,14 +74,15 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Column 8 volume mute pad, unmuted / muted | Dim red (7) / Red (5) |
 | Keys mode | Column 8 pattern pages 1 to 8 or 9 to 16, with notes / playing or queued / existing empty / next pattern pad while Shift is held / missing | Light blue (37), pulsing while queued or playing / Light blue (37), pulsing / Dim white (1), pulsing while playing / Red (5) / Off (0) |
 | Keys mode | Column 8 pattern pages on a muted track | Red (5); pulses while queued or playing |
-| Keys mode | Left / Right arrows in a column 8 view, patterns 1–8 / patterns 9–16 / velocity / volume / FX I / FX II | Amber (9) / Pink (82) / Light blue-green (33) / Light blue (37) / Green (21) / Purple (49) |
-| Keys mode | Left / Right arrows outside a column 8 view | Off (0) |
+| Keys mode | Left / Right arrows for the top-corner page, bars / arpeggiator / filter | Amber (9) / Purple (49) / Light blue (37) |
+| Keys mode | Left / Right arrows outside a top-corner page | Off (0) |
 | Keys mode | Drum page mute modifier pad (column 7 bottom) | Red (5) |
 | Loopview Keys | Send fader FX I / FX II current level row | Green (21) / Light blue (37) |
 | Loopview Keys | Cutoff / resonance fader current level row | Amber (9) / Pink (82) |
 | Loopview Keys | Fader rows below current level / rows above | Dim white (1) / Off (0) |
 | Loopview Keys | Filter on/off pad, on / off | Green (21) / Dim white (1) |
 | Loopview Keys | Selected filter / other filter | Light blue (37) / Dim white (1) |
+| Loopview Keys | Filter envelope / key marker | Green (21) / Light blue (37) |
 | Loopview Keys | Loop mute, muted / existing unmuted / no loop | Red (5) / Dim red (7) / Off (0) |
 | Loopview Keys | Unused left-side pads and cells | Off (0) |
 | User settings | White key / Black key | White (3) / Purple (49) |

@@ -606,16 +606,12 @@ def diagram_keys_hybrid():
     # column 5 rows 1-2: Clear notes and Clear parameters
     fills[(4, 0)] = RED
     fills[(4, 1)] = RED
-    # column 6 row 1 arp toggle, row 2 rate down (purple while on)
-    fills[(5, 0)] = PURPLE
-    fills[(5, 1)] = PURPLE
-    # column 7: hold, rate up, type up/down, octave up/down, bend up/down
-    fills[(6, 0)] = PURPLE
-    fills[(6, 1)] = PURPLE
-    fills[(6, 2)] = PURPLE
-    fills[(6, 3)] = PURPLE
-    fills[(6, 4)] = PURPLE
-    fills[(6, 5)] = PURPLE
+    # columns 6 and 7: dark on the default Bars page except pitch bend in
+    # column 7 rows 7-8
+    fills[(5, 0)] = OFF
+    fills[(5, 1)] = OFF
+    for row in range(6):
+        fills[(6, row)] = OFF
     fills[(6, 6)] = GREEN
     fills[(6, 7)] = GREEN
     # column 8: default Pattern launch view with Shift released (pattern 1 has
@@ -636,14 +632,6 @@ def diagram_keys_hybrid():
     labels[(3, 1)] = "8"
     labels[(4, 0)] = "clr\nnotes"
     labels[(4, 1)] = "clr\nparams"
-    labels[(5, 0)] = "arp"
-    labels[(5, 1)] = "rate-"
-    labels[(6, 0)] = "hold"
-    labels[(6, 1)] = "rate+"
-    labels[(6, 2)] = "type+"
-    labels[(6, 3)] = "type-"
-    labels[(6, 4)] = "oct+"
-    labels[(6, 5)] = "oct-"
     labels[(6, 6)] = "bend\nup"
     labels[(6, 7)] = "bend\ndown"
     labels[(7, 0)] = "1"
@@ -674,13 +662,12 @@ def diagram_keys_hybrid():
     panel(svg, 950, 130, 330, 520)
     svg.text(972, 166, "Keys page controls", size=17, weight=800)
     bullets(svg, 972, 206, [
-        "Top-left 2×4: active track pattern bars 1–8 (white 1–4, pink 5–8).",
-        "Column 5 rows 1–2: red Clear notes / Clear parameters (hold 0.4 s, then tap again to clear or the other pad to cancel).",
-        "Columns 6–7: purple arp toggle, hold, rate, type and octave controls. They follow the active XY track.",
-        "Bottom-left 6×6: note grid.",
-        "Column 7 rows 7–8: pitch bend up and down (green).",
-        "Column 8: active column 8 view (pattern launch by default). Hold Shift and press the red next-pattern pad to create and launch the next pattern.",
-        "Left / Right arrows cycle column 8 and show the current view colour.",
+        "Top corner rows 1–2: Left / Right cycle Bars (default, amber arrows), Arpeggiator (purple arrows) and Filter (light blue arrows).",
+        "Bars page: top-left 2×4 pattern bars 1–8 (white 1–4, pink 5–8), and column 5 red Clear notes / Clear parameters.",
+        "Arpeggiator page: 2×4 grid in columns 1–4 — col 1 toggle/hold, col 2 rate up/down, col 3 type up/down, col 4 range up/down.",
+        "Filter page: row 1 cols 1–7 On/off, type left, type right, Frequency, Resonance, Envelope, Key; row 2 cols 1–7 seven-pad fader for the selected target.",
+        "Bottom-left 6×6: note grid. Column 7 rows 7–8: pitch bend up and down (green).",
+        "Column 8: active column 8 view (pattern launch by default). Shift + Left / Right changes the view. Hold Shift and press the red next-pattern pad to create and launch the next pattern.",
         "Press Keys again to switch to Expanded view.",
     ], size=10.5, width=265)
     svg.save("08-keys-hybrid.svg")
@@ -688,7 +675,7 @@ def diagram_keys_hybrid():
 
 def diagram_keys_drum():
     svg = SVG(1320, 770, "Keys mode  ·  Drum layout",
-              "Drum track layout: drum pads, pattern bars, Clear pads, arpeggiator, drum mute modifier and column 8.")
+              "Drum track layout: drum pads, top-corner bars, arpeggiator and filter pages, Clear pads, drum mute modifier and column 8.")
     gx, gy, cell, gap = 80, 185, 48, 7
     fills = {}
     labels = {}
@@ -699,17 +686,12 @@ def diagram_keys_drum():
     # column 5 rows 1-2: Clear notes and Clear parameters
     fills[(4, 0)] = RED
     fills[(4, 1)] = RED
-    # column 6 row 1 arp toggle, row 2 rate down (purple while on)
-    fills[(5, 0)] = PURPLE
-    fills[(5, 1)] = PURPLE
-    # column 7: hold, rate up, type up/down, octave up/down, dark, mute
-    fills[(6, 0)] = PURPLE
-    fills[(6, 1)] = PURPLE
-    fills[(6, 2)] = PURPLE
-    fills[(6, 3)] = PURPLE
-    fills[(6, 4)] = PURPLE
-    fills[(6, 5)] = PURPLE
-    fills[(6, 6)] = OFF
+    # columns 6 and 7: dark on the default Bars page; column 7 bottom is the
+    # red drum mute modifier
+    fills[(5, 0)] = OFF
+    fills[(5, 1)] = OFF
+    for row in range(7):
+        fills[(6, row)] = OFF
     fills[(6, 7)] = RED
     # bottom-left 6x4 drum pads light blue
     for col in range(6):
@@ -730,14 +712,6 @@ def diagram_keys_drum():
     labels[(3, 1)] = "8"
     labels[(4, 0)] = "clr\nnotes"
     labels[(4, 1)] = "clr\nparams"
-    labels[(5, 0)] = "arp"
-    labels[(5, 1)] = "rate-"
-    labels[(6, 0)] = "hold"
-    labels[(6, 1)] = "rate+"
-    labels[(6, 2)] = "type+"
-    labels[(6, 3)] = "type-"
-    labels[(6, 4)] = "oct+"
-    labels[(6, 5)] = "oct-"
     labels[(6, 7)] = "drum\nmute"
     labels[(7, 0)] = "1"
     labels[(7, 1)] = "2"
@@ -766,13 +740,13 @@ def diagram_keys_drum():
     panel(svg, 950, 130, 330, 520)
     svg.text(972, 166, "Drum controls", size=17, weight=800)
     bullets(svg, 972, 206, [
-        "Top-left 2×4: active track pattern bars 1–8 (white 1–4, pink 5–8).",
-        "Column 5 rows 1–2: red Clear notes / Clear parameters (hold 0.4 s, then tap again to clear or the other pad to cancel).",
-        "Columns 6–7: purple arp toggle, hold, rate, type and octave controls. They follow the active XY track.",
+        "Top corner rows 1–2: Left / Right cycle Bars (default, amber arrows), Arpeggiator (purple arrows) and Filter (light blue arrows).",
+        "Bars page: top-left 2×4 pattern bars 1–8 (white 1–4, pink 5–8), and column 5 red Clear notes / Clear parameters.",
+        "Arpeggiator page: 2×4 grid in columns 1–4 — col 1 toggle/hold, col 2 rate up/down, col 3 type up/down, col 4 range up/down.",
+        "Filter page: row 1 cols 1–7 On/off, type left, type right, Frequency, Resonance, Envelope, Key; row 2 cols 1–7 seven-pad fader for the selected target.",
         "Bottom-left 6×4: 24 drum pads (light blue; dark if no sample).",
-        "Hold the red drum mute pad (col 7, bottom) and tap a drum pad to mute it.",
-        "Tap the muted pad while holding the red pad to restore its saved level.",
-        "Col 8: active column 8 view (pattern launch by default). Left / Right cycle views. Hold Shift for the red next-pattern create pad.",
+        "Hold the red drum mute pad (col 7, bottom) and tap a drum pad to mute it; tap the muted pad again to restore its saved level.",
+        "Col 8: active column 8 view (pattern launch by default). Shift + Left / Right cycles views. Hold Shift for the red next-pattern create pad.",
         "Up / Down arrows transpose the active track.",
     ], size=10.5, width=265)
     svg.save("09-keys-drum.svg")
@@ -866,8 +840,8 @@ def diagram_keys_loopview():
 
 
 def diagram_column8_views():
-    svg = SVG(1400, 900, "Grid column 8 views",
-              "Drum and keys page instrument Keys mode: Left / Right arrows or Send 1/Send 2/Mixer cycle the views. Pattern launch is the default.")
+    svg = SVG(1400, 1080, "Grid column 8 views and top-corner pages",
+              "Drum and keys page instrument Keys mode: Shift + Left / Right arrows or Send 1/Send 2/Mixer cycle column 8 views. Plain Left / Right cycle the top-corner pages.")
     views = [
         ("Patterns 1–8", "pattern launch · default", [
             (BLUE, "1"), (BLUE, "2"), (DIM, "3 empty"), (RED, "4 next"),
@@ -908,10 +882,16 @@ def diagram_column8_views():
         "Velocity: rows 0–7 set the velocity sent for notes on the active XY track from 16 to 127; top row 127 is the default. The current row is light blue-green.",
         "General volume: rows 1–7 set active track volume; bottom pad toggles active track mute.",
         "Send 1 / Send 2: rows set the active track's stored send level (bottom off, top 100%).",
-        "The Left / Right arrows show the current view colour: amber patterns 1–8, pink patterns 9–16, light blue-green velocity, light blue volume, green FX I, purple FX II. The keys and drum pads keep their normal colours.",
+        "Plain Left / Right cycle the top-corner pages: Bars (default), Arpeggiator (2×4 grid: toggle/hold, rate, type, range) and Filter (row 1 selectors, row 2 seven-pad fader). The arrows show the page colour: amber bars, purple arpeggiator, light blue filter.",
+        "On the Filter page, row 1 cols 1–7 are On/off, type left, type right, Frequency, Resonance, Envelope and Key; row 2 cols 1–7 write stored cutoff, resonance, envelope or key values. Column 8 keeps the active column 8 view.",
+        "The keys and drum pads keep their normal colours.",
     ], size=12.5, width=1280)
-    svg.text(54, max(830, end + 18),
-             "Reset to Pattern launch when the XY active track changes, when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.",
+    footer_y = max(930, end + 18)
+    svg.text(54, footer_y,
+             "Reset column 8 to Pattern launch, the top corner to Bars and the filter target to Frequency when the XY active track changes,",
+             size=12, fill=MUTED)
+    svg.text(54, footer_y + 20,
+             "when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.",
              size=12, fill=MUTED)
     svg.save("11-column8-views.svg")
 

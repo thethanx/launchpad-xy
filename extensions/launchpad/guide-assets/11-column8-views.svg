@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1080" viewBox="0 0 1400 1080" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
-<rect width="1400" height="900" fill="#ffffff"/>
-<text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Grid column 8 views</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum and keys page instrument Keys mode: Left / Right arrows or Send 1/Send 2/Mixer cycle the views. Pattern launch is the default.</text>
+<rect width="1400" height="1080" fill="#ffffff"/>
+<text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Grid column 8 views and top-corner pages</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum and keys page instrument Keys mode: Shift + Left / Right arrows or Send 1/Send 2/Mixer cycle column 8 views. Plain Left / Right cycle the top-corner pages.</text>
 <rect x="40" y="120" width="190" height="520" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="135.0" y="160" font-size="13.5" fill="#1b2430" text-anchor="middle" font-weight="800">Patterns 1–8</text>
 <text x="135.0" y="182" font-size="9.5" fill="#586574" text-anchor="middle" font-weight="500">pattern launch · default</text>
@@ -126,7 +126,13 @@
 <circle cx="58" cy="859.5" r="3" fill="#00a6ff"/>
 <text x="70" y="863.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Send 1 / Send 2: rows set the active track&#x27;s stored send level (bottom off, top 100%).</text>
 <circle cx="58" cy="884.0" r="3" fill="#00a6ff"/>
-<text x="70" y="888.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">The Left / Right arrows show the current view colour: amber patterns 1–8, pink patterns 9–16, light blue-green velocity, light blue volume, green FX I, purple FX II. The keys and drum pads keep</text>
-<text x="70" y="904.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">their normal colours.</text>
-<text x="54" y="947.0" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset to Pattern launch when the XY active track changes, when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.</text>
+<text x="70" y="888.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Plain Left / Right cycle the top-corner pages: Bars (default), Arpeggiator (2×4 grid: toggle/hold, rate, type, range) and Filter (row 1 selectors, row 2 seven-pad fader). The arrows show the page</text>
+<text x="70" y="904.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">colour: amber bars, purple arpeggiator, light blue filter.</text>
+<circle cx="58" cy="925.0" r="3" fill="#00a6ff"/>
+<text x="70" y="929.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">On the Filter page, row 1 cols 1–7 are On/off, type left, type right, Frequency, Resonance, Envelope and Key; row 2 cols 1–7 write stored cutoff, resonance, envelope or key values. Column 8 keeps</text>
+<text x="70" y="945.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">the active column 8 view.</text>
+<circle cx="58" cy="966.0" r="3" fill="#00a6ff"/>
+<text x="70" y="970.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">The keys and drum pads keep their normal colours.</text>
+<text x="54" y="1012.5" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset column 8 to Pattern launch, the top corner to Bars and the filter target to Frequency when the XY active track changes,</text>
+<text x="54" y="1032.5" font-size="12" fill="#586574" text-anchor="start" font-weight="500">when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.</text>
 </svg>

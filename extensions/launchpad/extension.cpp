@@ -116,6 +116,8 @@ void send_leds() {
     const u32 keys_track = opxy::pattern_notes::keys_track();
     const u32 keys_column8 = keys ? opxy::pattern_notes::keys_column8()
                                   : opxy::pattern_notes::kKeysColumn8None;
+    const u32 keys_corner = keys ? opxy::pattern_notes::keys_corner()
+                                 : opxy::pattern_notes::kKeysCornerNone;
     const u32 keys_fader = keys &&
         (keys_column8 == opxy::pattern_notes::kKeysColumn8Velocity ||
          keys_column8 == opxy::pattern_notes::kKeysColumn8Volume ||
@@ -175,7 +177,7 @@ void send_leds() {
     }
     for (u32 i = 0; i < 8 && messages < 16; ++i) {
         const u8 number = static_cast<u8>(91 + i);
-        const u8 value = top_button_led(number, mode, page, bank, keys_column8);
+        const u8 value = top_button_led(number, mode, page, bank, keys_corner);
         put_cc(sent_buttons[i], number, Led{value, false}, length, messages);
     }
     u32 active_bars = 0, active_bar = 0;

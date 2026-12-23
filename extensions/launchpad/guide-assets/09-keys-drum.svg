@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1320" height="770" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Keys mode  ·  Drum layout</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum track layout: drum pads, pattern bars, Clear pads, arpeggiator, drum mute modifier and column 8.</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum track layout: drum pads, top-corner bars, arpeggiator and filter pages, Clear pads, drum mute modifier and column 8.</text>
 <rect x="80" y="185" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <text x="104.0" y="211.89" font-size="8.5" fill="#1b2430" text-anchor="middle" font-weight="700">1</text>
 <rect x="135" y="185" width="48" height="48" fill="#f6f8fb" rx="9"/>
@@ -14,10 +14,8 @@
 <rect x="300" y="185" width="48" height="48" fill="#ff3d3d" rx="9"/>
 <text x="324.0" y="207.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">clr</text>
 <text x="324.0" y="216.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">notes</text>
-<rect x="355" y="185" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="379.0" y="211.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">arp</text>
-<rect x="410" y="185" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="434.0" y="211.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">hold</text>
+<rect x="355" y="185" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="410" y="185" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="465" y="185" width="48" height="48" fill="#00a6ff" rx="9"/>
 <text x="489.0" y="211.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
 <rect x="80" y="240" width="48" height="48" fill="#c12686" rx="9"/>
@@ -31,10 +29,8 @@
 <rect x="300" y="240" width="48" height="48" fill="#ff3d3d" rx="9"/>
 <text x="324.0" y="262.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">clr</text>
 <text x="324.0" y="271.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">params</text>
-<rect x="355" y="240" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="379.0" y="266.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">rate-</text>
-<rect x="410" y="240" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="434.0" y="266.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">rate+</text>
+<rect x="355" y="240" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="410" y="240" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="465" y="240" width="48" height="48" fill="#8a94a3" rx="9"/>
 <text x="489.0" y="266.89" font-size="8.5" fill="#101820" text-anchor="middle" font-weight="700">2</text>
 <rect x="80" y="295" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
@@ -43,8 +39,7 @@
 <rect x="245" y="295" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="300" y="295" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="355" y="295" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
-<rect x="410" y="295" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="434.0" y="321.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">type+</text>
+<rect x="410" y="295" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="465" y="295" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <text x="489.0" y="321.89" font-size="8.5" fill="#9aa5b5" text-anchor="middle" font-weight="700">3</text>
 <rect x="80" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
@@ -53,8 +48,7 @@
 <rect x="245" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="300" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="355" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
-<rect x="410" y="350" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="434.0" y="376.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">type-</text>
+<rect x="410" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="465" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="405" width="48" height="48" fill="#00a6ff" rx="9"/>
 <rect x="135" y="405" width="48" height="48" fill="#00a6ff" rx="9"/>
@@ -62,8 +56,7 @@
 <rect x="245" y="405" width="48" height="48" fill="#00a6ff" rx="9"/>
 <rect x="300" y="405" width="48" height="48" fill="#00a6ff" rx="9"/>
 <rect x="355" y="405" width="48" height="48" fill="#00a6ff" rx="9"/>
-<rect x="410" y="405" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="434.0" y="431.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">oct+</text>
+<rect x="410" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="465" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="460" width="48" height="48" fill="#00a6ff" rx="9"/>
 <rect x="135" y="460" width="48" height="48" fill="#00a6ff" rx="9"/>
@@ -71,8 +64,7 @@
 <rect x="245" y="460" width="48" height="48" fill="#00a6ff" rx="9"/>
 <rect x="300" y="460" width="48" height="48" fill="#00a6ff" rx="9"/>
 <rect x="355" y="460" width="48" height="48" fill="#00a6ff" rx="9"/>
-<rect x="410" y="460" width="48" height="48" fill="#6c46f5" rx="9"/>
-<text x="434.0" y="486.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">oct-</text>
+<rect x="410" y="460" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="465" y="460" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="515" width="48" height="48" fill="#00a6ff" rx="9"/>
 <rect x="135" y="515" width="48" height="48" fill="#00a6ff" rx="9"/>
@@ -116,29 +108,33 @@
 <rect x="950" y="130" width="330" height="520" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="972" y="166" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Drum controls</text>
 <circle cx="976" cy="202" r="3" fill="#00a6ff"/>
-<text x="988" y="206" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Top-left 2×4: active track pattern bars 1–8</text>
-<text x="988" y="219.86" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">(white 1–4, pink 5–8).</text>
-<circle cx="976" cy="237.72000000000003" r="3" fill="#00a6ff"/>
-<text x="988" y="241.72000000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Column 5 rows 1–2: red Clear notes / Clear</text>
-<text x="988" y="255.58000000000004" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">parameters (hold 0.4 s, then tap again to clear</text>
-<text x="988" y="269.44000000000005" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">or the other pad to cancel).</text>
-<circle cx="976" cy="287.30000000000007" r="3" fill="#00a6ff"/>
-<text x="988" y="291.30000000000007" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Columns 6–7: purple arp toggle, hold, rate, type</text>
-<text x="988" y="305.1600000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">and octave controls. They follow the active XY</text>
-<text x="988" y="319.0200000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">track.</text>
-<circle cx="976" cy="336.8800000000001" r="3" fill="#00a6ff"/>
-<text x="988" y="340.8800000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Bottom-left 6×4: 24 drum pads (light blue; dark</text>
-<text x="988" y="354.7400000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">if no sample).</text>
-<circle cx="976" cy="372.60000000000014" r="3" fill="#00a6ff"/>
-<text x="988" y="376.60000000000014" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold the red drum mute pad (col 7, bottom) and</text>
-<text x="988" y="390.46000000000015" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">tap a drum pad to mute it.</text>
-<circle cx="976" cy="408.32000000000016" r="3" fill="#00a6ff"/>
-<text x="988" y="412.32000000000016" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Tap the muted pad while holding the red pad to</text>
-<text x="988" y="426.1800000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">restore its saved level.</text>
-<circle cx="976" cy="444.0400000000002" r="3" fill="#00a6ff"/>
-<text x="988" y="448.0400000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Col 8: active column 8 view (pattern launch by</text>
-<text x="988" y="461.9000000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">default). Left / Right cycle views. Hold Shift</text>
-<text x="988" y="475.7600000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">for the red next-pattern create pad.</text>
-<circle cx="976" cy="493.62000000000023" r="3" fill="#00a6ff"/>
-<text x="988" y="497.62000000000023" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Up / Down arrows transpose the active track.</text>
+<text x="988" y="206" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Top corner rows 1–2: Left / Right cycle Bars</text>
+<text x="988" y="219.86" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">(default, amber arrows), Arpeggiator (purple</text>
+<text x="988" y="233.72000000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">arrows) and Filter (light blue arrows).</text>
+<circle cx="976" cy="251.58000000000004" r="3" fill="#00a6ff"/>
+<text x="988" y="255.58000000000004" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Bars page: top-left 2×4 pattern bars 1–8 (white</text>
+<text x="988" y="269.44000000000005" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">1–4, pink 5–8), and column 5 red Clear notes /</text>
+<text x="988" y="283.30000000000007" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Clear parameters.</text>
+<circle cx="976" cy="301.1600000000001" r="3" fill="#00a6ff"/>
+<text x="988" y="305.1600000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Arpeggiator page: 2×4 grid in columns 1–4 — col</text>
+<text x="988" y="319.0200000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">1 toggle/hold, col 2 rate up/down, col 3 type</text>
+<text x="988" y="332.8800000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">up/down, col 4 range up/down.</text>
+<circle cx="976" cy="350.7400000000001" r="3" fill="#00a6ff"/>
+<text x="988" y="354.7400000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Filter page: row 1 cols 1–7 On/off, type left,</text>
+<text x="988" y="368.60000000000014" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">type right, Frequency, Resonance, Envelope, Key;</text>
+<text x="988" y="382.46000000000015" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">row 2 cols 1–7 seven-pad fader for the selected</text>
+<text x="988" y="396.32000000000016" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">target.</text>
+<circle cx="976" cy="414.1800000000002" r="3" fill="#00a6ff"/>
+<text x="988" y="418.1800000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Bottom-left 6×4: 24 drum pads (light blue; dark</text>
+<text x="988" y="432.0400000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">if no sample).</text>
+<circle cx="976" cy="449.9000000000002" r="3" fill="#00a6ff"/>
+<text x="988" y="453.9000000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold the red drum mute pad (col 7, bottom) and</text>
+<text x="988" y="467.7600000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">tap a drum pad to mute it; tap the muted pad</text>
+<text x="988" y="481.62000000000023" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">again to restore its saved level.</text>
+<circle cx="976" cy="499.48000000000025" r="3" fill="#00a6ff"/>
+<text x="988" y="503.48000000000025" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Col 8: active column 8 view (pattern launch by</text>
+<text x="988" y="517.3400000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">default). Shift + Left / Right cycles views.</text>
+<text x="988" y="531.2000000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold Shift for the red next-pattern create pad.</text>
+<circle cx="976" cy="549.0600000000003" r="3" fill="#00a6ff"/>
+<text x="988" y="553.0600000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Up / Down arrows transpose the active track.</text>
 </svg>

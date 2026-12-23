@@ -87,18 +87,14 @@ inline Led send_fader_led(u32 level, u32 marker, u8 colour = kLightBlue) {
 // One track's mixer mute pad: dim red when unmuted, bright red when muted.
 inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false}; }
 
-// Colour of the column 8 view shown by the Left/Right arrows in drum or
-// keys page Keys mode: patterns 1-8 amber, patterns 9-16 pink, velocity light
-// blue-green, volume light blue, FX I green and FX II purple. Outside a column
-// 8 view the arrows are off.
-inline u8 column8_view_colour(u32 view) {
-    switch (view) {
-        case opxy::pattern_notes::kKeysColumn8Patterns1: return kAmber;
-        case opxy::pattern_notes::kKeysColumn8Patterns2: return kPink;
-        case opxy::pattern_notes::kKeysColumn8Velocity: return kLightBlueGreen;
-        case opxy::pattern_notes::kKeysColumn8Volume: return kLightBlue;
-        case opxy::pattern_notes::kKeysColumn8Send1: return kGreen;
-        case opxy::pattern_notes::kKeysColumn8Send2: return kPurple;
+// Colour of the Keys top-corner page shown by the Left/Right arrows in drum or
+// keys page Keys mode: bars amber, arpeggiator purple, filter light blue.
+// Outside a top-corner page the arrows are off.
+inline u8 keys_corner_colour(u32 corner) {
+    switch (corner) {
+        case opxy::pattern_notes::kKeysCornerBars: return kAmber;
+        case opxy::pattern_notes::kKeysCornerArp: return kPurple;
+        case opxy::pattern_notes::kKeysCornerFilter: return kLightBlue;
         default: return kOff;
     }
 }
@@ -117,9 +113,12 @@ inline u8 column8_view_colour(u32 view) {
 // red on the Clear notes and Clear parameters pads (pulsing while the 0.4 s
 // hold is armed), green (pulsing while held) on the two keys page pitch bend
 // pads, purple/dim white on the arpeggiator toggle and hold pads, purple/dim
-// white on the arpeggiator rate, type and octave pads, white/light blue on the
-// top-left pattern bar pads (bars 1 to 4), and pink on the second row of bar
-// pads (bars 5 to 8, pulsing while playing). Loopview Keys mode: faders use their
+// white on the arpeggiator rate, type and range option pads, white/light blue on
+// the top-left pattern bar pads (bars 1 to 4), pink on the second row of bar
+// pads (bars 5 to 8, pulsing while playing), and on the Keys filter page green
+// on/off, light blue type pads, and the selected target and fader step in the
+// target colour (amber cutoff, pink resonance, green envelope, light blue key).
+// Loopview Keys mode: faders use their
 // colour at the current level (green FX I, light blue FX II, amber cutoff,
 // pink resonance) and dim white below it; the filter on/off pad is green on
 // and dim white off; the selected filter is light blue and the others dim
@@ -146,6 +145,10 @@ inline Led key_led(u32 state, bool recording = false) {
                 return Led{mark ? kLightBlue : kDimWhite, false};
             case opxy::pattern_notes::kLoopviewRoleLoopMute:
                 return Led{mark ? kRed : kDimRed, false};
+            case opxy::pattern_notes::kLoopviewRoleFilterEnvelope:
+                return Led{mark ? kGreen : kDimWhite, false};
+            case opxy::pattern_notes::kLoopviewRoleFilterKey:
+                return Led{mark ? kLightBlue : kDimWhite, false};
             default:
                 return Led{kOff, false};
         }
@@ -251,8 +254,8 @@ inline Led scene_led(u32 state) {
 // In Keys view those controls act on the XY's active track. Send 1, Send 2 and
 // Mixer are dark in Keys expanded view and loopview, where column 8 has no
 // fader view. Pressing Session while already in Pattern view opens Performance
-// view. In Keys mode with a column 8 view active (drum or keys page), the Left
-// and Right arrows show that view's colour instead of the Pattern view bank.
+// view. In Keys mode with a top corner (drum or keys page), the Left and Right
+// arrows show the current top-corner page colour.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, scene = 96, keys = 97, user = 98;
@@ -287,7 +290,7 @@ inline Led track_column_led(u32 index, u32 mode, u32 bars, u32 active_bar,
 }
 
 inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank,
-                         u32 column8 = opxy::pattern_notes::kKeysColumn8None) {
+                         u32 keys_corner = opxy::pattern_notes::kKeysCornerNone) {
     const auto patterns = opxy::pattern_notes::kModePatterns;
     if (number == cc::session)
         return mode == patterns ? kGreen
@@ -296,9 +299,9 @@ inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank,
     if (number == cc::keys) return mode == opxy::pattern_notes::kModeKeys ? kGreen : kDimWhite;
     if (number == cc::user) return mode == opxy::pattern_notes::kModeSettings ? kGreen : kDimWhite;
     if (mode == opxy::pattern_notes::kModeKeys) {
-        if (column8 != opxy::pattern_notes::kKeysColumn8None &&
+        if (keys_corner != opxy::pattern_notes::kKeysCornerNone &&
             (number == cc::left || number == cc::right))
-            return column8_view_colour(column8);
+            return keys_corner_colour(keys_corner);
         return kOff;
     }
     if (mode != patterns) return kOff;
