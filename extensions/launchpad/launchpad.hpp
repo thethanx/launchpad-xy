@@ -1,6 +1,6 @@
 #pragma once
-#include <opxy/extension.hpp>
-#include <opxy/pattern_notes.hpp>
+#include <opxy/extension/Extension.hpp>
+#include <opxy/extension/PatternNotes.hpp>
 
 // The Launchpad Mini MK3 in Programmer mode: pad notes, LED colours and the
 // grid page arithmetic. This file has no device calls, so host tests exercise it.

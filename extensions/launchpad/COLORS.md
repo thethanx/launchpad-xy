@@ -19,14 +19,14 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Top buttons | Other mode buttons | Dim white (1) |
 | Top buttons | Active arrow | Green (21) |
 | Top buttons | Other arrow | Dim white (1) |
-| Pattern grid | Empty, missing or unused pad | Off (0) |
-| Pattern grid | Empty pattern playing now, other track columns | Dim white (1), pulsing |
+| Pattern grid | Existing empty pattern | Dim white (1); pulses when playing (light blue-green (33) on the selected track) |
+| Pattern grid | Missing pattern, or slot below the last pattern without Shift | Off (0) |
+| Pattern grid | Create pads below the last existing pattern, Shift held | Red (5) |
 | Pattern grid | Pattern with notes, tracks 1 to 8 on other track columns | Light blue (37); pulses when queued or playing |
 | Pattern grid | Pattern with notes, tracks 9 to 16 on other track columns | Purple (49); pulses when queued or playing |
 | Pattern grid | Selected track column, playing pattern | Light blue-green (33), pulsing |
 | Pattern grid | Selected track column, other pattern pads with notes | Dim light blue-green (35); pulses when queued |
 | Pattern grid | Muted track column | Red (5); pulses when queued or playing |
-| Pattern grid | Create pad for the next pattern | Dim white (1) |
 | Pattern delete view | Existing pattern with notes | Red (5) |
 | Pattern delete view | Existing empty pattern | Amber (9) |
 | Pattern delete view | Missing or create pad | Off (0) |
@@ -59,17 +59,19 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Note outside Brain scale (chromatic) | Off (0) |
 | Keys mode | Drum pad / drum pad playing / muted drum pad | Light blue (37) / White (3) / Red (5) |
 | Keys mode | Drum pad without a sample | Off (0) |
-| Keys mode | Punch-in FX pad / held punch-in FX pad (drum or keys page) | Amber (9); pulse while held |
 | Keys mode | Keys page pitch bend up or down pad / held | Green (21); pulse while held |
-| Keys mode | Keys page arpeggiator toggle, off / on | Dim white (1) / Green (21) |
-| Keys mode | Keys page arpeggiator option, arp off / on | Dim white (1) / Light blue (37) |
-| Keys mode | Pattern bars 1 to 4 / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
-| Keys mode | Pattern bars 5 to 8 / playing bar / beyond length | Pink (82) / Pink (82), pulsing / Off (0) |
+| Keys mode | Keys page and Drum Keys Clear notes / Clear parameters pad, idle / 0.4 s hold armed | Red (5) / Red (5), pulsing |
+| Keys mode | Arpeggiator toggle and hold pad, off / on | Dim white (1) / Green (21) |
+| Keys mode | Arpeggiator rate, type and octave option pads, arp off / on | Dim white (1) / Light blue (37) |
+| Keys mode | Top-left pattern bars 1 to 4 / playing bar / beyond length | White (3) / Light blue (37), pulsing / Off (0) |
+| Keys mode | Top-left pattern bars 5 to 8 / playing bar / beyond length | Pink (82) / Pink (82), pulsing / Off (0) |
 | Keys mode | Column 8 volume / FX I / FX II fader current row | Light blue (37) / Green (21) / Light blue (37) |
 | Keys mode | Column 8 fader rows below current level / rows above | Dim white (1) / Off (0) |
 | Keys mode | Column 8 volume mute pad, unmuted / muted | Dim red (7) / Red (5) |
-| Keys mode | Column 8 pattern pages 1 to 8 or 9 to 16, with notes / playing / empty | Light blue (37), pulsing while playing / Off (0) |
-| Keys mode | Left / Right arrows in a column 8 view, bars / volume / FX I / FX II / patterns 1–8 / patterns 9–16 | White (3) / Light blue (37) / Green (21) / Purple (49) / Amber (9) / Pink (82) |
+| Keys mode | Column 8 pattern pages 1 to 8 or 9 to 16, with notes / playing or queued / existing empty / create pads below the last pattern / missing | Light blue (37), pulsing while queued or playing / Light blue (37), pulsing / Dim white (1), pulsing while playing / Red (5) / Off (0) |
+| Keys mode | Column 8 pattern pages on a muted track | Red (5); pulses while queued or playing |
+| Keys mode | Left / Right arrows in a column 8 view, volume / FX I / FX II / patterns 1–8 / patterns 9–16 | Light blue (37) / Green (21) / Purple (49) / Amber (9) / Pink (82) |
+| Keys mode | Left / Right arrows outside a column 8 view | Off (0) |
 | Keys mode | Drum page mute modifier pad (column 7 bottom) | Red (5) |
 | Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
 | Loopview Keys | Send fader FX I / FX II current level row | Green (21) / Light blue (37) |
@@ -93,7 +95,7 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 
 Name the pad or function, the palette number, and whether it should pulse. For example:
 
-- "Make the create pad green (21)."
+- "Make the Shift create pad green (21)."
 - "Make the Shift pad light blue (37), pulsing when held."
 - "Make the mute pad dim red (7)."
 

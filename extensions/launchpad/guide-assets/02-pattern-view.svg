@@ -23,7 +23,7 @@
 <rect x="402" y="244" width="47" height="47" fill="#00a6ff" rx="9"/>
 <rect x="456" y="244" width="47" height="47" fill="#00a6ff" rx="9"/>
 <rect x="78" y="298" width="47" height="47" fill="#8a94a3" rx="9"/>
-<text x="101.5" y="324.9" font-size="10" fill="#101820" text-anchor="middle" font-weight="700">create</text>
+<text x="101.5" y="324.9" font-size="10" fill="#101820" text-anchor="middle" font-weight="700">empty</text>
 <rect x="132" y="298" width="47" height="47" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="186" y="298" width="47" height="47" fill="#ff3d3d" rx="9"/>
 <rect x="240" y="298" width="47" height="47" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
@@ -127,33 +127,36 @@
 <text x="674" y="679" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">hold + Bar 1–4: bars 5–8</text>
 <rect x="990" y="115" width="290" height="610" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="1012" y="151" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Pad colors</text>
-<rect x="1012" y="178" width="212.14000000000001" height="24" fill="#00ff96" rx="12"/>
-<text x="1118.07" y="194.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Selected track: playing pattern</text>
-<rect x="1012" y="208" width="235.9" height="24" fill="#14735a" rx="12"/>
-<text x="1129.95" y="224.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Selected track: other note patterns</text>
-<rect x="1012" y="238" width="247.78" height="24" fill="#00a6ff" rx="12"/>
-<text x="1135.89" y="254.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Pattern with notes (other tracks 1–8)</text>
-<rect x="1012" y="268" width="218.08" height="24" fill="#6c46f5" rx="12"/>
-<text x="1121.04" y="284.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Pattern with notes (tracks 9–16)</text>
-<rect x="1012" y="298" width="206.20000000000002" height="24" fill="#8a94a3" rx="12"/>
-<text x="1115.1" y="314.5" font-size="11" fill="#101820" text-anchor="middle" font-weight="700">Create pad / empty playing pad</text>
-<rect x="1012" y="328" width="134.92000000000002" height="24" fill="#ff3d3d" rx="12"/>
-<text x="1079.46" y="344.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Muted track column</text>
-<rect x="1012" y="358" width="170.56" height="24" fill="#232a35" rx="12" stroke="#35404e" stroke-width="1"/>
-<text x="1097.28" y="374.5" font-size="11" fill="#9aa5b5" text-anchor="middle" font-weight="700">Empty or missing pattern</text>
-<text x="1012" y="391" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Launch and copy</text>
-<circle cx="1016" cy="417" r="3" fill="#00a6ff"/>
-<text x="1028" y="421" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Press a pattern pad to launch it.</text>
-<circle cx="1016" cy="440.84" r="3" fill="#00a6ff"/>
-<text x="1028" y="444.84" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Press the create pad to copy the last</text>
-<text x="1028" y="460.67999999999995" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">pattern, clear it and launch it.</text>
-<circle cx="1016" cy="480.5199999999999" r="3" fill="#00a6ff"/>
-<text x="1028" y="484.5199999999999" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Hold a used pad, then press an empty</text>
-<text x="1028" y="500.3599999999999" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">pad or the create pad to copy it.</text>
-<circle cx="1016" cy="520.1999999999999" r="3" fill="#00a6ff"/>
-<text x="1028" y="524.1999999999999" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Release the held pad to end the copy.</text>
-<text x="1012" y="585" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Active pattern</text>
-<text x="1028" y="602.88" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Last pattern triggered on the pad, or</text>
-<text x="1028" y="619.08" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">the current pattern of the selected track.</text>
-<text x="1028" y="635.28" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Selecting a track highlights its column.</text>
+<rect x="1012" y="178" width="203.77" height="24" fill="#00ff96" rx="12"/>
+<text x="1113.885" y="194.5" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">Selected track: playing pattern</text>
+<rect x="1012" y="204" width="226.45000000000002" height="24" fill="#14735a" rx="12"/>
+<text x="1125.225" y="220.5" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">Selected track: other note patterns</text>
+<rect x="1012" y="230" width="203.77" height="24" fill="#00a6ff" rx="12"/>
+<text x="1113.885" y="246.5" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">Pattern with notes (tracks 1–8)</text>
+<rect x="1012" y="256" width="209.44" height="24" fill="#6c46f5" rx="12"/>
+<text x="1116.72" y="272.5" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">Pattern with notes (tracks 9–16)</text>
+<rect x="1012" y="282" width="152.74" height="24" fill="#8a94a3" rx="12"/>
+<text x="1088.37" y="298.5" font-size="10.5" fill="#101820" text-anchor="middle" font-weight="700">Existing empty pattern</text>
+<rect x="1012" y="308" width="169.75" height="24" fill="#d9dee6" rx="12"/>
+<text x="1096.875" y="324.5" font-size="10.5" fill="#1b2430" text-anchor="middle" font-weight="700">Empty pattern playing now</text>
+<rect x="1012" y="334" width="203.77" height="24" fill="#ff3d3d" rx="12"/>
+<text x="1113.885" y="350.5" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">Muted track / Shift create pads</text>
+<rect x="1012" y="360" width="113.05000000000001" height="24" fill="#232a35" rx="12" stroke="#35404e" stroke-width="1"/>
+<text x="1068.525" y="376.5" font-size="10.5" fill="#9aa5b5" text-anchor="middle" font-weight="700">Missing pattern</text>
+<text x="1012" y="410" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Launch and create</text>
+<circle cx="1016" cy="435" r="3" fill="#00a6ff"/>
+<text x="1028" y="439" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Press a pattern pad to launch it.</text>
+<circle cx="1016" cy="458.18" r="3" fill="#00a6ff"/>
+<text x="1028" y="462.18" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold Shift: red pads below the last</text>
+<text x="1028" y="477.36" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">existing pattern create and launch the</text>
+<text x="1028" y="492.54" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">next pattern.</text>
+<circle cx="1016" cy="511.72" r="3" fill="#00a6ff"/>
+<text x="1028" y="515.72" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold a used pad, then press an empty pad</text>
+<text x="1028" y="530.9" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">or a red Shift create pad to copy it.</text>
+<circle cx="1016" cy="550.0799999999999" r="3" fill="#00a6ff"/>
+<text x="1028" y="554.0799999999999" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Release the held pad to end the copy.</text>
+<text x="1012" y="600" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Active pattern</text>
+<text x="1028" y="617.88" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Last pattern triggered on the pad, or</text>
+<text x="1028" y="634.08" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">the current pattern of the selected track.</text>
+<text x="1028" y="650.28" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Selecting a track highlights its column.</text>
 </svg>

@@ -1,6 +1,6 @@
-#include <opxy/extension.hpp>
-#include <opxy/pattern_notes.hpp>
-#include <opxy/usb_host.hpp>
+#include <opxy/extension/Extension.hpp>
+#include <opxy/extension/PatternNotes.hpp>
+#include <opxy/extension/UsbHost.hpp>
 #include "launchpad.hpp"
 
 // Launchpad session mode for the OP-XY: the XY hosts the pad and lights it in

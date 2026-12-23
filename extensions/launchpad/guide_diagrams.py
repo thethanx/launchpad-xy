@@ -245,7 +245,7 @@ def diagram_overview():
               size=13, fill=INK, anchor="start", weight=500, leading=1.35)
 
     svg.text(cx, 475, "Grid column 8", size=17, weight=800, fill="#a46500")
-    svg.lines(cx, 523, ["The rightmost pad column.", "In drum and keys page Keys mode it", "shows one of six column 8 views."],
+    svg.lines(cx, 523, ["The rightmost pad column.", "In drum and keys page Keys mode it", "shows one of five column 8 views."],
               size=13, fill=INK, anchor="start", weight=500, leading=1.35)
 
     svg.text(cx, 615, "Right button column", size=17, weight=800)
@@ -269,11 +269,11 @@ def diagram_pattern_view():
     # muted track column 3
     for r in range(8):
         fills[(2, r)] = RED
-    # create pad on track 1 below the last used pattern
+    # existing empty pattern on track 1
     fills[(0, 2)] = DIM
     # empty playing example
     fills[(3, 1)] = LIT
-    labels = {(0, 0): "playing", (0, 2): "create", (3, 1): "empty\nnow"}
+    labels = {(0, 0): "playing", (0, 2): "empty", (3, 1): "empty\nnow"}
     outline = {(3, 1): PINK, (0, 0): YELLOW}
     draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, outline=outline, font=10)
     # column headers
@@ -316,23 +316,24 @@ def diagram_pattern_view():
     for color, label in [
         (MINT, "Selected track: playing pattern"),
         (DIMMINT, "Selected track: other note patterns"),
-        (BLUE, "Pattern with notes (other tracks 1–8)"),
+        (BLUE, "Pattern with notes (tracks 1–8)"),
         (PURPLE, "Pattern with notes (tracks 9–16)"),
-        (DIM, "Create pad / empty playing pad"),
-        (RED, "Muted track column"),
-        (OFF, "Empty or missing pattern"),
+        (DIM, "Existing empty pattern"),
+        (LIT, "Empty pattern playing now"),
+        (RED, "Muted track / Shift create pads"),
+        (OFF, "Missing pattern"),
     ]:
-        chip(svg, 1012, y, color, label, size=11)
-        y += 30
-    svg.text(1012, 391, "Launch and copy", size=17, weight=800)
-    bullets(svg, 1012, 421, [
+        chip(svg, 1012, y, color, label, size=10.5)
+        y += 26
+    svg.text(1012, 410, "Launch and create", size=17, weight=800)
+    bullets(svg, 1012, 439, [
         "Press a pattern pad to launch it.",
-        "Press the create pad to copy the last pattern, clear it and launch it.",
-        "Hold a used pad, then press an empty pad or the create pad to copy it.",
+        "Hold Shift: red pads below the last existing pattern create and launch the next pattern.",
+        "Hold a used pad, then press an empty pad or a red Shift create pad to copy it.",
         "Release the held pad to end the copy.",
-    ], size=12, width=242)
-    svg.text(1012, 585, "Active pattern", size=17, weight=800)
-    svg.lines(1028, 615, ["Last pattern triggered on the pad, or", "the current pattern of the selected track.", "Selecting a track highlights its column."],
+    ], size=11.5, width=242)
+    svg.text(1012, 600, "Active pattern", size=17, weight=800)
+    svg.lines(1028, 630, ["Last pattern triggered on the pad, or", "the current pattern of the selected track.", "Selecting a track highlights its column."],
               size=12, fill=INK, anchor="start", weight=500, leading=1.35)
     svg.save("02-pattern-view.svg")
 
@@ -589,45 +590,64 @@ def diagram_keys_hybrid():
     gx, gy, cell, gap = 80, 185, 48, 7
     fills = {}
     labels = {}
-    for col in range(6):
-        for row in range(2):
-            fills[(col, row)] = AMBER
+    # bottom-left 6x6 note grid (cols 1-6, rows 3-8)
     for col in range(6):
         for row in range(2, 8):
             fills[(col, row)] = WHITE
-    # make notes look like a grid: mark some off, root blue
     fills[(0, 7)] = BLUE
     for c, r in [(2, 7), (4, 7), (1, 6), (3, 6), (5, 6), (0, 5), (2, 5), (4, 5), (1, 4), (3, 4), (5, 4),
                  (0, 3), (2, 3), (4, 3)]:
         fills[(c, r)] = OFF
-    # col 7 (index 6): arp toggle, speed, pattern, range, dark, dark, bend up, bend down
+    # top-left 2x4 bars: top row bars 1-4, second row bars 5-8 (example: 6 bars)
+    for col in range(4):
+        fills[(col, 0)] = WHITE
+        fills[(col, 1)] = PINK if col < 2 else OFF
+    # column 5 rows 1-2: Clear notes and Clear parameters
+    fills[(4, 0)] = RED
+    fills[(4, 1)] = RED
+    # column 6 row 1 arp toggle, row 2 rate down
+    fills[(5, 0)] = GREEN
+    fills[(5, 1)] = BLUE
+    # column 7: hold, rate up, type up/down, octave up/down, bend up/down
     fills[(6, 0)] = GREEN
     fills[(6, 1)] = BLUE
     fills[(6, 2)] = BLUE
     fills[(6, 3)] = BLUE
-    fills[(6, 4)] = OFF
-    fills[(6, 5)] = OFF
+    fills[(6, 4)] = BLUE
+    fills[(6, 5)] = BLUE
     fills[(6, 6)] = GREEN
     fills[(6, 7)] = GREEN
-    # col 8 (index 7): pattern bars example
-    for row in range(8):
-        fills[(7, row)] = WHITE if row < 4 else (PINK if row < 8 else OFF)
-    labels[(6, 0)] = "arp"
-    labels[(6, 1)] = "speed"
-    labels[(6, 2)] = "pattern"
-    labels[(6, 3)] = "range"
+    # column 8: default General volume view (current level, lower range, mute)
+    fills[(7, 0)] = OFF
+    fills[(7, 1)] = OFF
+    fills[(7, 2)] = BLUE
+    for row in range(3, 7):
+        fills[(7, row)] = LIT
+    fills[(7, 7)] = DIMRED
+    labels[(0, 7)] = "root"
+    labels[(0, 0)] = "1"
+    labels[(1, 0)] = "2"
+    labels[(2, 0)] = "3"
+    labels[(3, 0)] = "4"
+    labels[(0, 1)] = "5"
+    labels[(1, 1)] = "6"
+    labels[(2, 1)] = "7"
+    labels[(3, 1)] = "8"
+    labels[(4, 0)] = "clr\nnotes"
+    labels[(4, 1)] = "clr\nparams"
+    labels[(5, 0)] = "arp"
+    labels[(5, 1)] = "rate-"
+    labels[(6, 0)] = "hold"
+    labels[(6, 1)] = "rate+"
+    labels[(6, 2)] = "type+"
+    labels[(6, 3)] = "type-"
+    labels[(6, 4)] = "oct+"
+    labels[(6, 5)] = "oct-"
     labels[(6, 6)] = "bend\nup"
     labels[(6, 7)] = "bend\ndown"
-    labels[(7, 0)] = "bar 1"
-    labels[(7, 1)] = "bar 2"
-    labels[(7, 2)] = "bar 3"
-    labels[(7, 3)] = "bar 4"
-    labels[(7, 4)] = "bar 5"
-    labels[(7, 5)] = "bar 6"
-    labels[(7, 6)] = "bar 7"
-    labels[(7, 7)] = "bar 8"
-    labels[(0, 7)] = "root"
-    draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=9)
+    labels[(7, 2)] = "vol"
+    labels[(7, 7)] = "mute"
+    draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=8.5)
     # short column headers; the side panel explains each zone
     svg.text(gx + 3 * (cell + gap) - gap / 2, gy - 14, "Cols 1–6", size=10.5, fill=MUTED,
              anchor="middle", weight=700)
@@ -645,62 +665,76 @@ def diagram_keys_hybrid():
     panel(svg, 950, 130, 330, 520)
     svg.text(972, 166, "Keys page controls", size=17, weight=800)
     bullets(svg, 972, 206, [
-        "Top-left 6×2: 12 melodic punch-in FX (amber).",
+        "Top-left 2×4: Keys track pattern bars 1–8 (white 1–4, pink 5–8).",
+        "Column 5 rows 1–2: red Clear notes and Clear parameters (hold 0.4 s).",
+        "Columns 6–7: arp toggle, hold, rate, type and octave controls.",
         "Bottom-left 6×6: note grid.",
-        "Grid column 7 top pad: Arpeggiator on/off.",
-        "Three pads below: speed, pattern and range options.",
-        "Bottom two pads: pitch bend down and up (green).",
-        "Grid column 8: selected column 8 view.",
-        "Left / Right arrows cycle the column 8 views and show the current view colour.",
+        "Column 7 rows 7–8: pitch bend up and down (green).",
+        "Column 8: active column 8 view (volume by default).",
+        "Left / Right arrows cycle column 8 and show the current view colour.",
         "Press Keys again to switch to Expanded view.",
-    ], size=12, width=265)
+    ], size=11, width=265)
     svg.save("08-keys-hybrid.svg")
 
 
 def diagram_keys_drum():
     svg = SVG(1320, 770, "Keys mode  ·  Drum layout",
-              "Drum track layout: drum pads, percussion FX, arpeggiator, drum mute modifier and column 8.")
+              "Drum track layout: drum pads, pattern bars, Clear pads, arpeggiator, drum mute modifier and column 8.")
     gx, gy, cell, gap = 80, 185, 48, 7
     fills = {}
     labels = {}
-    # top-left 6x2 percussion FX amber
-    for col in range(6):
-        for row in range(2):
-            fills[(col, row)] = AMBER
-    # bottom-left 6x4 drum pads light blue
-    for col in range(6):
-        for row in range(4, 8):
-            fills[(col, row)] = BLUE
-    # col 7 index6: arp toggle top, 3 options, dark, dark, dark, red mute modifier bottom
+    # top-left 2x4 bars: top row bars 1-4, second row bars 5-8 (example: 6 bars)
+    for col in range(4):
+        fills[(col, 0)] = WHITE
+        fills[(col, 1)] = PINK if col < 2 else OFF
+    # column 5 rows 1-2: Clear notes and Clear parameters
+    fills[(4, 0)] = RED
+    fills[(4, 1)] = RED
+    # column 6 row 1 arp toggle, row 2 rate down
+    fills[(5, 0)] = GREEN
+    fills[(5, 1)] = BLUE
+    # column 7: hold, rate up, type up/down, octave up/down, dark, mute
     fills[(6, 0)] = GREEN
     fills[(6, 1)] = BLUE
     fills[(6, 2)] = BLUE
     fills[(6, 3)] = BLUE
-    fills[(6, 4)] = OFF
-    fills[(6, 5)] = OFF
+    fills[(6, 4)] = BLUE
+    fills[(6, 5)] = BLUE
     fills[(6, 6)] = OFF
     fills[(6, 7)] = RED
-    labels[(6, 0)] = "arp"
-    labels[(6, 1)] = "speed"
-    labels[(6, 2)] = "pattern"
-    labels[(6, 3)] = "range"
+    # bottom-left 6x4 drum pads light blue
+    for col in range(6):
+        for row in range(4, 8):
+            fills[(col, row)] = BLUE
+    # column 8: default General volume view
+    fills[(7, 0)] = OFF
+    fills[(7, 1)] = OFF
+    fills[(7, 2)] = BLUE
+    for row in range(3, 7):
+        fills[(7, row)] = LIT
+    fills[(7, 7)] = DIMRED
+    labels[(0, 0)] = "1"
+    labels[(1, 0)] = "2"
+    labels[(2, 0)] = "3"
+    labels[(3, 0)] = "4"
+    labels[(0, 1)] = "5"
+    labels[(1, 1)] = "6"
+    labels[(2, 1)] = "7"
+    labels[(3, 1)] = "8"
+    labels[(4, 0)] = "clr\nnotes"
+    labels[(4, 1)] = "clr\nparams"
+    labels[(5, 0)] = "arp"
+    labels[(5, 1)] = "rate-"
+    labels[(6, 0)] = "hold"
+    labels[(6, 1)] = "rate+"
+    labels[(6, 2)] = "type+"
+    labels[(6, 3)] = "type-"
+    labels[(6, 4)] = "oct+"
+    labels[(6, 5)] = "oct-"
     labels[(6, 7)] = "drum\nmute"
-    # col 8 index7 pattern bars default
-    fills[(7, 0)] = WHITE
-    fills[(7, 1)] = WHITE
-    fills[(7, 2)] = WHITE
-    fills[(7, 3)] = WHITE
-    for row in range(4, 8):
-        fills[(7, row)] = PINK if row < 6 else OFF
-    labels[(7, 0)] = "bar 1"
-    labels[(7, 1)] = "bar 2"
-    labels[(7, 2)] = "bar 3"
-    labels[(7, 3)] = "bar 4"
-    labels[(7, 4)] = "bar 5"
-    labels[(7, 5)] = "bar 6"
-    labels[(7, 6)] = "bar 7"
-    labels[(7, 7)] = "bar 8"
-    draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=9)
+    labels[(7, 2)] = "vol"
+    labels[(7, 7)] = "mute"
+    draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=8.5)
     svg.text(gx + 3 * (cell + gap) - gap / 2, gy - 14, "Cols 1–6", size=10.5, fill=MUTED,
              anchor="middle", weight=700)
     svg.text(gx + 6 * (cell + gap) + cell / 2, gy - 14, "Col 7", size=10.5, fill=MUTED,
@@ -717,14 +751,15 @@ def diagram_keys_drum():
     panel(svg, 950, 130, 330, 520)
     svg.text(972, 166, "Drum controls", size=17, weight=800)
     bullets(svg, 972, 206, [
-        "Top-left 6×2: 12 percussion punch-in FX (amber).",
+        "Top-left 2×4: Keys track pattern bars 1–8 (white 1–4, pink 5–8).",
+        "Column 5 rows 1–2: red Clear notes and Clear parameters (hold 0.4 s).",
+        "Columns 6–7: arp toggle, hold, rate, type and octave controls.",
         "Bottom-left 6×4: 24 drum pads (light blue; dark if no sample).",
         "Hold the red drum mute pad (col 7, bottom) and tap a drum pad to mute it.",
-        "Tap the muted pad while holding the red pad to restore its saved velocity.",
-        "Col 7 top pad: Arpeggiator on/off; three pads below: speed, pattern, range.",
-        "Col 8: selected column 8 view. Left / Right arrows cycle the views.",
+        "Tap the muted pad while holding the red pad to restore its saved level.",
+        "Col 8: active column 8 view (volume by default). Left / Right cycle views.",
         "Up / Down arrows transpose the selected track.",
-    ], size=11.5, width=265)
+    ], size=10.5, width=265)
     svg.save("09-keys-drum.svg")
 
 
@@ -811,12 +846,9 @@ def diagram_keys_loopview():
 
 def diagram_column8_views():
     svg = SVG(1400, 870, "Grid column 8 views",
-              "Drum and keys page instrument Keys mode: Left / Right arrows cycle the six views.")
+              "Drum and keys page instrument Keys mode: Left / Right arrows cycle the five views.")
     views = [
-        ("Pattern bars", "default", [
-            (WHITE, "bar 1"), (WHITE, "bar 2"), (WHITE, "bar 3"), (WHITE, "bar 4"),
-            (PINK, "bar 5"), (PINK, "bar 6"), (OFF, "bar 7"), (OFF, "bar 8")]),
-        ("General volume", "press row = level", [
+        ("General volume", "default · press row = level", [
             (OFF, "top"), (OFF, ""), (BLUE, "current"), (LIT, "below"),
             (LIT, "below"), (LIT, "below"), (LIT, "below"), (DIMRED, "mute")]),
         ("Send 1 volume", "FX I", [
@@ -826,35 +858,34 @@ def diagram_column8_views():
             (OFF, "100%"), (OFF, ""), (BLUE, "level"), (LIT, ""),
             (LIT, ""), (LIT, ""), (LIT, ""), (LIT, "off")]),
         ("Patterns 1–8", "page 1", [
-            (BLUE, "1"), (BLUE, "2"), (OFF, "3"), (OFF, "4"),
-            (DIM, "5 create"), (OFF, "6"), (OFF, "7"), (OFF, "8")]),
+            (BLUE, "1"), (BLUE, "2"), (DIM, "3 empty"), (RED, "4 create"),
+            (RED, "5 create"), (RED, "6 create"), (RED, "7 create"), (RED, "8 create")]),
         ("Patterns 9–16", "page 2 · skipped if empty", [
-            (BLUE, "9"), (BLUE, "10"), (OFF, "11"), (OFF, "12"),
-            (OFF, "13"), (OFF, "14"), (OFF, "15"), (OFF, "16")]),
+            (BLUE, "9"), (BLUE, "10"), (DIM, "11 empty"), (RED, "12 create"),
+            (RED, "13 create"), (RED, "14 create"), (RED, "15 create"), (RED, "16 create")]),
     ]
-    width = 200
-    gap = 28
-    x0 = 54
+    width = 220
+    gap = 32
+    x0 = 60
     for i, (title, sub, pads) in enumerate(views):
         x = x0 + i * (width + gap)
         panel(svg, x, 120, width, 520)
         svg.text(x + width / 2, 160, title, size=16, weight=800, anchor="middle")
-        svg.text(x + width / 2, 182, sub, size=11, fill=MUTED, anchor="middle")
+        svg.text(x + width / 2, 182, sub, size=10.5, fill=MUTED, anchor="middle")
         for row, (color, label) in enumerate(pads):
             y = 210 + row * 46
-            button(svg, x + 35, y, 130, 38, label, fill=color, size=10.5)
+            button(svg, x + 45, y, 130, 38, label, fill=color, size=10)
         if i < len(views) - 1:
             svg.arrow(x + width + 4, 350, x + width + gap - 4, 350, color=INK, sw=2)
     svg.text(54, 680, "Press behavior", size=17, weight=800)
     end = bullets(svg, 54, 716, [
-        "Pattern bars: press a pad to set the active pattern's length (bars 1–8).",
-        "General volume: rows 1–7 set track volume; bottom pad toggles track mute.",
+        "General volume (default): rows 1–7 set track volume; bottom pad toggles track mute.",
         "Send 1 / Send 2: rows set the stored send level (bottom off, top 100%).",
-        "Patterns 1–8 / 9–16: top pad is the first pattern of the page; press to launch or create the next pattern.",
-        "The Left / Right arrows show the current view colour: white bars, light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16. The keys and drum pads keep their normal colours.",
-    ], size=13, width=1280)
+        "Patterns 1–8 / 9–16: pads use Pattern view colours: light blue with notes (pulsing while queued or playing), dim white existing empty (pulsing while playing), red create pads below the last existing pattern. Press a pattern to launch it; press a red pad to create and launch the next pattern.",
+        "The Left / Right arrows show the current view colour: light blue volume, green FX I, purple FX II, amber patterns 1–8, pink patterns 9–16. The keys and drum pads keep their normal colours.",
+    ], size=12.5, width=1280)
     svg.text(54, max(800, end + 18),
-             "Reset to Pattern bars when you change track, toggle Keys page/Expanded view, or leave Keys mode. Expanded view ignores Left / Right.",
+             "Reset to General volume when you change track, toggle Keys page/Expanded view, or leave Keys mode. Expanded view ignores Left / Right.",
              size=12, fill=MUTED)
     svg.save("11-column8-views.svg")
 
