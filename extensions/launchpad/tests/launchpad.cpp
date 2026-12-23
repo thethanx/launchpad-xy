@@ -600,8 +600,10 @@ int main() {
     sent_count = 0;
     clear_key_states();
     fake_mode = opxy::pattern_notes::kModeKeys;
-    fake_track = 3;  // XY selected track 4: Pattern view only
-    fake_keys_track = 0;  // Keys right column shows Keys track 1 green
+    fake_track = 3;  // XY selected track 4: Keys view follows it
+    fake_keys_track = 3;
+    fake_bars[3][0] = 3;  // active track 4 current pattern has 3 bars
+    fake_playing_bar = 2;
     fake_key_state[0][0] = 3;  // bottom-left: in range + root
     fake_key_state[1][0] = 1;  // next pad: in range + white
     fake_key_state[2][0] = 5;  // next pad: held + white
@@ -667,11 +669,28 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::down, 0));
     CHECK(has_message(0x0b, 0xb0, cc::left, 0));
     CHECK(has_message(0x0b, 0xb0, cc::right, 0));
-    // In Keys mode the right column shows track selection again: selected track
-    // 1 green, the others dim white.
-    CHECK(has_message(0x0b, 0xb0, 89, 21));
-    CHECK(has_message(0x0b, 0xb0, 79, 1));
-    CHECK(has_message(0x0b, 0xb0, 19, 1));
+    // In Keys mode the right column keeps the Pattern view track-column
+    // controls for the active XY track: bars 1 to 3, with bar 2 pulsing light
+    // blue, then FX I, FX II, mixer and Shift. No button shows track selection.
+    CHECK(has_message(0x0b, 0xb0, 89, 3));   // bar 1 white
+    CHECK(has_message(0x0b, 0xb2, 79, 37));  // active bar 2 pulses light blue
+    CHECK(has_message(0x0b, 0xb0, 69, 3));   // bar 3 white
+    CHECK(!has_message(0x0b, 0xb0, 59, 3));  // bar 4 off
+    const auto keys_mode = opxy::pattern_notes::kModeKeys;
+    CHECK(track_column_led(3, keys_mode, 3, 2).value == kOff);
+    CHECK(track_column_led(4, keys_mode, 3, 2).value == kGreen);
+    CHECK(track_column_led(5, keys_mode, 3, 2).value == kLightBlue);
+    CHECK(track_column_led(6, keys_mode, 3, 2).value == kAmber);
+    CHECK(track_column_led(7, keys_mode, 3, 2).value == kPurple);
+    // In Keys expanded view and loopview there is no column 8 fader view:
+    // Send 1, Send 2 and Mixer are dark, while bars and Shift stay active.
+    CHECK(track_column_led(0, keys_mode, 3, 2, 0, false).value == kWhite);
+    CHECK(track_column_led(4, keys_mode, 3, 2, 0, false).value == kOff);
+    CHECK(track_column_led(5, keys_mode, 3, 2, 0, false).value == kOff);
+    CHECK(track_column_led(6, keys_mode, 3, 2, 0, false).value == kOff);
+    CHECK(track_column_led(7, keys_mode, 3, 2, 0, false).value == kPurple);
+    CHECK(!has_message(0x0b, 0xb0, 89, 21));
+    CHECK(!has_message(0x0b, 0xb0, 79, 1));
     // While recording, actively playing instrument notes turn red.
     sent_count = 0;
     fake_keys_recording = true;
@@ -684,21 +703,31 @@ int main() {
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));
     CHECK(has_message(0x09, 0x90, pad_note(5, 1), 21));
-    // Selecting track 3 (CC 69) moves the green right-column LED there. The
-    // XY selected track (fake_track 3) is different and does not change it.
+    // Following the XY active track moves the right-column bars to that track's
+    // current pattern; the right column still shows the fixed controls.
     sent_count = 0;
+    fake_track = 2;
     fake_keys_track = 2;
+    fake_bars[2][0] = 2;
+    fake_playing_bar = 0;
     pump(12);
-    CHECK(has_message(0x0b, 0xb0, 69, 21));
-    CHECK(has_message(0x0b, 0xb0, 89, 1));
+    CHECK(has_message(0x0b, 0xb0, 79, 3));   // bar 2 white
+    CHECK(has_message(0x0b, 0xb0, 69, 0));   // bar 3 off
+    CHECK(track_column_led(0, keys_mode, 2, 0).value == kWhite);
+    CHECK(track_column_led(1, keys_mode, 2, 0).value == kWhite);
+    CHECK(track_column_led(2, keys_mode, 2, 0).value == kOff);
+    CHECK(track_column_led(4, keys_mode, 2, 0).value == kGreen);
+    CHECK(!has_message(0x0b, 0xb0, 69, 21));
+    CHECK(!has_message(0x0b, 0xb0, 79, 1));
 
     // Keys column 8 views: volume, FX I and FX II faders use the same lit-range
     // look as the Pattern view faders; the volume bottom row is the mute pad.
     // Pattern pages use the pattern pad colours for the Keys track.
     fake_enabled = true;
     fake_mode = opxy::pattern_notes::kModeKeys;
-    fake_track = 3;
+    fake_track = 0;
     fake_keys_track = 0;
+    fake_playing_bar = 0;
     fake_page = 0;
     fake_bank = 0;
     fake_playing_bar = 0;
@@ -764,18 +793,27 @@ int main() {
     CHECK(!has_message(0x09, 0x90, pad_note(2, 7), 37));
     CHECK(has_message(0x0b, 0xb0, cc::left, 82));       // patterns 9-16 arrows pink
     CHECK(has_message(0x0b, 0xb0, cc::right, 82));
-    // Keys patterns views treat Shift as always on: on a 2-pattern Keys track
-    // only the next pattern pad is red; later pads stay dark.
+    // Keys patterns views create only with the Shift pad held: on a 2-pattern
+    // Keys track the next slot is dark without Shift, and red with Shift;
+    // later pads stay dark.
     sent_count = 0;
+    fake_track = 1;
     fake_keys_track = 1;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8Patterns1;
+    fake_create_shift = false;
     pump(12);
     CHECK(has_message(0x09, 0x90, pad_note(0, 7), 1));   // empty pattern 1 dim white
     CHECK(has_message(0x09, 0x92, pad_note(1, 7), 37));  // pattern 2 playing
-    CHECK(has_message(0x09, 0x90, pad_note(2, 7), 5));   // pattern 3 next: red
-    CHECK(has_message(0x09, 0x90, pad_note(3, 7), 0));   // pattern 4 is off
-    CHECK(!has_message(0x09, 0x90, pad_note(3, 7), 5));
+    CHECK(has_message(0x09, 0x90, pad_note(2, 7), 0));   // next slot dark without Shift
+    CHECK(!has_message(0x09, 0x90, pad_note(2, 7), 5));
     sent_count = 0;
+    fake_create_shift = true;
+    pump(12);
+    CHECK(has_message(0x09, 0x90, pad_note(2, 7), 5));   // pattern 3 next: red with Shift
+    CHECK(!has_message(0x09, 0x90, pad_note(3, 7), 5));  // pattern 4 stays off
+    sent_count = 0;
+    fake_create_shift = false;
+    fake_track = 0;
     fake_keys_track = 0;
     fake_keys_column8 = opxy::pattern_notes::kKeysColumn8None;
     fake_keys_fader = opxy::pattern_notes::kKeysColumn8None;
@@ -870,7 +908,6 @@ int main() {
     CHECK(has_message(0x0b, 0xb0, cc::keys, 0));
     CHECK(has_message(0x0b, 0xb0, cc::session, 0));
     CHECK(!has_message(0x0b, 0xb0, cc::user, 0));  // User stays visible
-    CHECK(has_message(0x0b, 0xb0, 69, 0));
     CHECK(has_message(0x0b, 0xb0, 89, 0));
     CHECK(has_message(0x0b, 0xb0, 19, 0));
     sent_count = 0;
@@ -919,8 +956,6 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(5, 3), 21));   // scene launch quantization active
     CHECK(has_message(0x09, 0x90, pad_note(5, 4), 49));   // scene order descending purple
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim
-    CHECK(has_message(0x0b, 0xb0, 69, 0));                // track LEDs blank
-    CHECK(has_message(0x0b, 0xb0, 89, 0));
     // Custom scale edit keyboard: the root stays green, included notes pulse
     // white, and notes turned off are dim red; the custom scale pad is green.
     clear_key_states();

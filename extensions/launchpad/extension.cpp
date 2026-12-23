@@ -110,8 +110,8 @@ void send_leds() {
                                 ? kGreen : kLightBlue;
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
-    // Pattern view highlights the XY's selected track; Keys mode lights and
-    // drives its own remembered track, independent of the XY track.
+    // Pattern view highlights the XY's selected track. Keys mode follows that
+    // same active track.
     const u32 track = opxy::pattern_notes::selected_track();
     const u32 keys_track = opxy::pattern_notes::keys_track();
     const u32 keys_column8 = keys ? opxy::pattern_notes::keys_column8()
@@ -139,7 +139,7 @@ void send_leds() {
                     keys_column8 == opxy::pattern_notes::kKeysColumn8Patterns2) {
                     const u32 pattern =
                         (keys_column8 == opxy::pattern_notes::kKeysColumn8Patterns2 ? 8u : 0u) + row;
-                    led = pad_led(view.grid, keys_track, pattern, playing, false, true);
+                    led = pad_led(view.grid, keys_track, pattern, playing, false, create_shift);
                 } else {
                     const u32 level = 7u - row;
                     if (keys_column8 == opxy::pattern_notes::kKeysColumn8Volume && !level)
@@ -189,11 +189,17 @@ void send_leds() {
             if (active_bars && view.playing && view.grid.current[active_track] == active_index)
                 active_bar = opxy::pattern_notes::pattern_playing_bar(active_track);
         }
+    } else if (keys) {
+        const u32 active_index = view.grid.current[keys_track];
+        active_bars = opxy::pattern_notes::pattern_bars(keys_track, active_index);
+        if (active_bars && playing)
+            active_bar = opxy::pattern_notes::pattern_playing_bar(keys_track);
     }
     const u32 length_hold = opxy::pattern_notes::pattern_length_hold();
     for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
-        const Led led = track_column_led(i, mode, keys_track, active_bars, active_bar,
-                                         length_hold);
+        const Led led = track_column_led(i, mode, active_bars, active_bar,
+                                         length_hold,
+                                         keys_column8 != opxy::pattern_notes::kKeysColumn8None);
         put_cc(sent_tracks[i], track_cc(i), led, length, messages);
     }
     flush(length);

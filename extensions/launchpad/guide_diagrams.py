@@ -249,7 +249,7 @@ def diagram_overview():
               size=13, fill=INK, anchor="start", weight=500, leading=1.35)
 
     svg.text(cx, 615, "Right button column", size=17, weight=800)
-    svg.lines(cx, 666, ["8 buttons beside the grid.", "Keys mode: select track 1 to 8.", "Pattern view: bars, sends, mixer", "and Shift pad."],
+    svg.lines(cx, 666, ["8 buttons beside the grid.", "Pattern and Keys view: bars, sends,", "mixer and Shift pad.", "Keys view: Send 1, Send 2 and Mixer", "turn column 8 into the active", "track's fader (tap or hold)."],
               size=13, fill=INK, anchor="start", weight=500, leading=1.35)
     svg.save("01-controller-map.svg")
 
@@ -340,7 +340,7 @@ def diagram_pattern_view():
 
 def diagram_fader_pages():
     svg = SVG(1320, 760, "Pattern view fader pages",
-              "Send 1, Send 2 and Mixer show a temporary fader page on the grid.")
+              "Pattern view: Send 1, Send 2 and Mixer show a fader page for all track columns. Keys view: they turn column 8 into that fader for the active track.")
     # left: send
     panel(svg, 36, 100, 610, 610, "Send fader page  ·  button 5 or 6")
     gx, gy, cell, gap = 80, 210, 36, 5
@@ -535,7 +535,7 @@ def diagram_performance():
 
 def diagram_keys_full():
     svg = SVG(1320, 760, "Keys mode  ·  Expanded view",
-              "8 × 8 isomorphic note grid. The right button column selects track 1 to 8.")
+              "8 × 8 isomorphic note grid. Keys mode follows the XY's active track, tracks 1 to 16.")
     gx, gy, cell, gap = 80, 185, 48, 7
     # simple scale map: root bottom-left, mostly white notes with some dark for visual
     fills = {}
@@ -557,22 +557,23 @@ def diagram_keys_full():
              size=12.5, fill=MUTED, weight=500)
     # right column
     panel(svg, 590, 130, 330, 530, "Right button column")
-    for i in range(8):
-        y = 196 + i * 46
-        selected = i == 2
-        button(svg, 614, y, 150, 36, f"Track {i + 1}", fill=GREEN if selected else OFF,
-               size=12)
-        if selected:
-            svg.text(780, y + 23, "selected", size=12, fill=GREEN, weight=700)
-    svg.text(614, 606, "Top button = track 1", size=11.5, fill=MUTED)
-    svg.text(614, 626, "Bottom button = track 8", size=11.5, fill=MUTED)
+    rows = [("Bar 1–4", WHITE), ("Send 1 (FX I)", OFF), ("Send 2 (FX II)", OFF),
+            ("Mixer", OFF), ("Shift pad", PURPLE)]
+    for i, (label, color) in enumerate(rows):
+        y = 196 + i * 58
+        button(svg, 614, y, 150, 40, label, fill=color, size=12)
+    svg.text(614, 516, "No track selection here. The right column", size=11.5, fill=MUTED)
+    svg.text(614, 536, "acts on the XY's active track:", size=11.5, fill=MUTED)
+    svg.text(614, 566, "Bars: active track pattern length.", size=11.5, fill=MUTED)
+    svg.text(614, 586, "Send/Mix are dark in Expanded view.", size=11.5, fill=MUTED)
+    svg.text(614, 606, "Shift: bars 5–8; next-pattern create pad.", size=11.5, fill=MUTED)
     # notes panel
     panel(svg, 950, 130, 330, 530)
     svg.text(972, 166, "Controls", size=17, weight=800)
     end = bullets(svg, 972, 204, [
         "Press a pad to play its note.",
         "Release to release it.",
-        "Up / Down arrows: shift the selected track's octave.",
+        "Up / Down arrows: shift the active XY track's octave.",
         "Press Keys again on an instrument track to toggle Keys page.",
         "Expanded view ignores Left / Right.",
     ], size=12, width=265)
@@ -617,12 +618,12 @@ def diagram_keys_hybrid():
     fills[(6, 5)] = PURPLE
     fills[(6, 6)] = GREEN
     fills[(6, 7)] = GREEN
-    # column 8: default Pattern launch view (pattern 1 has notes, pattern 2
-    # exists empty, pattern 3 is the red next-pattern pad, other slots dark)
+    # column 8: default Pattern launch view with Shift released (pattern 1 has
+    # notes, pattern 2 exists empty, pattern 3 slot is dark; hold Shift to make
+    # slot 3 the red next-pattern pad)
     fills[(7, 0)] = BLUE
     fills[(7, 1)] = DIM
-    fills[(7, 2)] = RED
-    for row in range(3, 8):
+    for row in range(2, 8):
         fills[(7, row)] = OFF
     labels[(0, 7)] = "root"
     labels[(0, 0)] = "1"
@@ -647,7 +648,7 @@ def diagram_keys_hybrid():
     labels[(6, 7)] = "bend\ndown"
     labels[(7, 0)] = "1"
     labels[(7, 1)] = "2"
-    labels[(7, 2)] = "3 next"
+    labels[(7, 2)] = "3"
     draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=8.5)
     # short column headers; the side panel explains each zone
     svg.text(gx + 3 * (cell + gap) - gap / 2, gy - 14, "Cols 1–6", size=10.5, fill=MUTED,
@@ -658,23 +659,30 @@ def diagram_keys_hybrid():
              anchor="middle", weight=700)
     # right column
     panel(svg, 590, 130, 330, 520, "Right button column")
-    for i in range(8):
-        y = 196 + i * 45
-        button(svg, 614, y, 150, 35, f"Track {i + 1}", fill=GREEN if i == 0 else OFF, size=12)
-    svg.text(614, 610, "Same track buttons as Expanded view.", size=11.5, fill=MUTED)
+    rows = [("Bar 1–4", WHITE), ("Send 1 (FX I)", GREEN), ("Send 2 (FX II)", BLUE),
+            ("Mixer", AMBER), ("Shift pad", PURPLE)]
+    for i, (label, color) in enumerate(rows):
+        y = 196 + i * 54
+        button(svg, 614, y, 150, 38, label, fill=color, size=12)
+    svg.text(614, 496, "Same right-column controls as Expanded", size=11.5, fill=MUTED)
+    svg.text(614, 516, "view. They act on the XY's active track.", size=11.5, fill=MUTED)
+    svg.text(614, 546, "Send/Mix: column 8 fader for active", size=11.5, fill=MUTED)
+    svg.text(614, 566, "track. Tap to open or close; hold to", size=11.5, fill=MUTED)
+    svg.text(614, 586, "preview live and restore on release.", size=11.5, fill=MUTED)
+    svg.text(614, 614, "Hold Shift: next-pattern pad turns red.", size=11.5, fill=MUTED)
     # notes panel
     panel(svg, 950, 130, 330, 520)
     svg.text(972, 166, "Keys page controls", size=17, weight=800)
     bullets(svg, 972, 206, [
-        "Top-left 2×4: Keys track pattern bars 1–8 (white 1–4, pink 5–8).",
+        "Top-left 2×4: active track pattern bars 1–8 (white 1–4, pink 5–8).",
         "Column 5 rows 1–2: red Clear notes / Clear parameters (hold 0.4 s, then tap again to clear or the other pad to cancel).",
-        "Columns 6–7: purple arp toggle, hold, rate, type and octave controls.",
+        "Columns 6–7: purple arp toggle, hold, rate, type and octave controls. They follow the active XY track.",
         "Bottom-left 6×6: note grid.",
         "Column 7 rows 7–8: pitch bend up and down (green).",
-        "Column 8: active column 8 view (pattern launch by default).",
+        "Column 8: active column 8 view (pattern launch by default). Hold Shift and press the red next-pattern pad to create and launch the next pattern.",
         "Left / Right arrows cycle column 8 and show the current view colour.",
         "Press Keys again to switch to Expanded view.",
-    ], size=11, width=265)
+    ], size=10.5, width=265)
     svg.save("08-keys-hybrid.svg")
 
 
@@ -707,11 +715,10 @@ def diagram_keys_drum():
     for col in range(6):
         for row in range(4, 8):
             fills[(col, row)] = BLUE
-    # column 8: default Pattern launch view
+    # column 8: default Pattern launch view with Shift released
     fills[(7, 0)] = BLUE
     fills[(7, 1)] = DIM
-    fills[(7, 2)] = RED
-    for row in range(3, 8):
+    for row in range(2, 8):
         fills[(7, row)] = OFF
     labels[(0, 0)] = "1"
     labels[(1, 0)] = "2"
@@ -734,7 +741,7 @@ def diagram_keys_drum():
     labels[(6, 7)] = "drum\nmute"
     labels[(7, 0)] = "1"
     labels[(7, 1)] = "2"
-    labels[(7, 2)] = "3 next"
+    labels[(7, 2)] = "3"
     draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=8.5)
     svg.text(gx + 3 * (cell + gap) - gap / 2, gy - 14, "Cols 1–6", size=10.5, fill=MUTED,
              anchor="middle", weight=700)
@@ -744,29 +751,36 @@ def diagram_keys_drum():
              anchor="middle", weight=700)
     # right column
     panel(svg, 590, 130, 330, 520, "Right button column")
-    for i in range(8):
-        y = 196 + i * 45
-        button(svg, 614, y, 150, 35, f"Track {i + 1}", fill=GREEN if i == 2 else OFF, size=12)
-    svg.text(614, 610, "Same track buttons as Expanded view.", size=11.5, fill=MUTED)
+    rows = [("Bar 1–4", WHITE), ("Send 1 (FX I)", GREEN), ("Send 2 (FX II)", BLUE),
+            ("Mixer", AMBER), ("Shift pad", PURPLE)]
+    for i, (label, color) in enumerate(rows):
+        y = 196 + i * 54
+        button(svg, 614, y, 150, 38, label, fill=color, size=12)
+    svg.text(614, 496, "Same right-column controls as Expanded", size=11.5, fill=MUTED)
+    svg.text(614, 516, "view. They act on the XY's active track.", size=11.5, fill=MUTED)
+    svg.text(614, 546, "Send/Mix: column 8 fader for active", size=11.5, fill=MUTED)
+    svg.text(614, 566, "track. Tap to open or close; hold to", size=11.5, fill=MUTED)
+    svg.text(614, 586, "preview live and restore on release.", size=11.5, fill=MUTED)
+    svg.text(614, 614, "Hold Shift: next-pattern pad turns red.", size=11.5, fill=MUTED)
     # notes panel
     panel(svg, 950, 130, 330, 520)
     svg.text(972, 166, "Drum controls", size=17, weight=800)
     bullets(svg, 972, 206, [
-        "Top-left 2×4: Keys track pattern bars 1–8 (white 1–4, pink 5–8).",
+        "Top-left 2×4: active track pattern bars 1–8 (white 1–4, pink 5–8).",
         "Column 5 rows 1–2: red Clear notes / Clear parameters (hold 0.4 s, then tap again to clear or the other pad to cancel).",
-        "Columns 6–7: purple arp toggle, hold, rate, type and octave controls.",
+        "Columns 6–7: purple arp toggle, hold, rate, type and octave controls. They follow the active XY track.",
         "Bottom-left 6×4: 24 drum pads (light blue; dark if no sample).",
         "Hold the red drum mute pad (col 7, bottom) and tap a drum pad to mute it.",
         "Tap the muted pad while holding the red pad to restore its saved level.",
-        "Col 8: active column 8 view (pattern launch by default). Left / Right cycle views.",
-        "Up / Down arrows transpose the selected track.",
+        "Col 8: active column 8 view (pattern launch by default). Left / Right cycle views. Hold Shift for the red next-pattern create pad.",
+        "Up / Down arrows transpose the active track.",
     ], size=10.5, width=265)
     svg.save("09-keys-drum.svg")
 
 
 def diagram_keys_loopview():
     svg = SVG(1320, 790, "Keys mode  ·  Loopview track layout",
-              "Selected track machine is loopview: Keys mode shows sends, filter faders, filter controls and loop mutes.")
+              "Active track machine is loopview: Keys mode shows sends, filter faders, filter controls and loop mutes.")
     gx, gy, cell, gap = 80, 185, 48, 7
     fills = {}
     labels = {}
@@ -826,11 +840,17 @@ def diagram_keys_loopview():
              anchor="middle", weight=700)
     # right column note
     panel(svg, 590, 130, 330, 570, "Right button column")
-    for i in range(8):
-        y = 196 + i * 48
-        button(svg, 614, y, 150, 36, f"Track {i + 1}", fill=GREEN if i == 0 else OFF, size=12)
-    svg.text(614, 602, "Loopview layout appears when the selected", size=11.3, fill=MUTED)
-    svg.text(614, 622, "track's machine is loopview.", size=11.3, fill=MUTED)
+    rows = [("Bar 1–4", WHITE), ("Send 1 (FX I)", OFF), ("Send 2 (FX II)", OFF),
+            ("Mixer", OFF), ("Shift pad", PURPLE)]
+    for i, (label, color) in enumerate(rows):
+        y = 196 + i * 58
+        button(svg, 614, y, 150, 40, label, fill=color, size=12)
+    svg.text(614, 508, "Right column bars and Shift act on the", size=11.3, fill=MUTED)
+    svg.text(614, 528, "active XY track. Send/Mix are dark in", size=11.3, fill=MUTED)
+    svg.text(614, 548, "Loopview Keys because column 8 is the", size=11.3, fill=MUTED)
+    svg.text(614, 568, "grid's FX II fader here.", size=11.3, fill=MUTED)
+    svg.text(614, 598, "Loopview layout appears when the active", size=11.3, fill=MUTED)
+    svg.text(614, 618, "track's machine is loopview.", size=11.3, fill=MUTED)
     # notes
     panel(svg, 950, 130, 330, 570)
     svg.text(972, 166, "Loopview controls", size=17, weight=800)
@@ -840,14 +860,14 @@ def diagram_keys_loopview():
         "Columns 5 and 6: cutoff (amber) and resonance (pink) faders.",
         "Columns 7 and 8: FX I (green) and FX II (light blue) send faders.",
         "Each fader uses all eight rows. Press a row to set that level.",
-        "Change track or leave Keys mode to return to the normal Keys grid.",
+        "Change the XY active track or leave Keys mode to return to the normal Keys grid.",
     ], size=11.5, width=265)
     svg.save("10-keys-loopview.svg")
 
 
 def diagram_column8_views():
     svg = SVG(1400, 900, "Grid column 8 views",
-              "Drum and keys page instrument Keys mode: Left / Right arrows cycle the views. Pattern launch is the default.")
+              "Drum and keys page instrument Keys mode: Left / Right arrows or Send 1/Send 2/Mixer cycle the views. Pattern launch is the default.")
     views = [
         ("Patterns 1–8", "pattern launch · default", [
             (BLUE, "1"), (BLUE, "2"), (DIM, "3 empty"), (RED, "4 next"),
@@ -883,14 +903,15 @@ def diagram_column8_views():
             svg.arrow(x + width + 2, 350, x + width + gap - 2, 350, color=INK, sw=2)
     svg.text(54, 680, "Press behavior", size=17, weight=800)
     end = bullets(svg, 54, 716, [
-        "Pattern launch (default): patterns 1–8, then patterns 9–16 when that page has notes. Pads use Pattern view colours: light blue with notes (pulsing while queued or playing), dim white existing empty (pulsing while playing), red only on the next pattern pad, dark otherwise. Press a pattern to launch it; press the red pad to create and launch the next pattern.",
-        "Velocity: rows 0–7 set the velocity sent for Keys notes from 16 to 127; top row 127 is the default. The current row is light blue-green.",
-        "General volume: rows 1–7 set track volume; bottom pad toggles track mute.",
-        "Send 1 / Send 2: rows set the stored send level (bottom off, top 100%).",
+        "Pattern launch (default): patterns 1–8, then patterns 9–16 when that page has notes. Pads use Pattern view colours: light blue with notes (pulsing while queued or playing), dim white existing empty (pulsing while playing), red only on the next pattern pad while Shift is held, dark otherwise. Press a pattern to launch it; hold Shift and press the red pad to create and launch the next pattern.",
+        "Tapping Send 1, Send 2 or Mixer in the right column selects that column 8 view for the active XY track; tapping the same button closes it and another switches. Holding the button and pressing column 8 pads changes the live value only; release restores it and the previous view.",
+        "Velocity: rows 0–7 set the velocity sent for notes on the active XY track from 16 to 127; top row 127 is the default. The current row is light blue-green.",
+        "General volume: rows 1–7 set active track volume; bottom pad toggles active track mute.",
+        "Send 1 / Send 2: rows set the active track's stored send level (bottom off, top 100%).",
         "The Left / Right arrows show the current view colour: amber patterns 1–8, pink patterns 9–16, light blue-green velocity, light blue volume, green FX I, purple FX II. The keys and drum pads keep their normal colours.",
     ], size=12.5, width=1280)
     svg.text(54, max(830, end + 18),
-             "Reset to Pattern launch when you change track, toggle Keys page/Expanded view, or leave Keys mode. Expanded view ignores Left / Right.",
+             "Reset to Pattern launch when the XY active track changes, when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.",
              size=12, fill=MUTED)
     svg.save("11-column8-views.svg")
 

@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1400" height="900" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Grid column 8 views</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum and keys page instrument Keys mode: Left / Right arrows cycle the views. Pattern launch is the default.</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum and keys page instrument Keys mode: Left / Right arrows or Send 1/Send 2/Mixer cycle the views. Pattern launch is the default.</text>
 <rect x="40" y="120" width="190" height="520" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="135.0" y="160" font-size="13.5" fill="#1b2430" text-anchor="middle" font-weight="800">Patterns 1–8</text>
 <text x="135.0" y="182" font-size="9.5" fill="#586574" text-anchor="middle" font-weight="500">pattern launch · default</text>
@@ -114,15 +114,19 @@
 <text x="54" y="680" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Press behavior</text>
 <circle cx="58" cy="712" r="3" fill="#00a6ff"/>
 <text x="70" y="716" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Pattern launch (default): patterns 1–8, then patterns 9–16 when that page has notes. Pads use Pattern view colours: light blue with notes (pulsing while queued or playing), dim white existing</text>
-<text x="70" y="732.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">empty (pulsing while playing), red only on the next pattern pad, dark otherwise. Press a pattern to launch it; press the red pad to create and launch the next pattern.</text>
-<circle cx="58" cy="753.0" r="3" fill="#00a6ff"/>
-<text x="70" y="757.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Velocity: rows 0–7 set the velocity sent for Keys notes from 16 to 127; top row 127 is the default. The current row is light blue-green.</text>
-<circle cx="58" cy="777.5" r="3" fill="#00a6ff"/>
-<text x="70" y="781.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">General volume: rows 1–7 set track volume; bottom pad toggles track mute.</text>
-<circle cx="58" cy="802.0" r="3" fill="#00a6ff"/>
-<text x="70" y="806.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Send 1 / Send 2: rows set the stored send level (bottom off, top 100%).</text>
-<circle cx="58" cy="826.5" r="3" fill="#00a6ff"/>
-<text x="70" y="830.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">The Left / Right arrows show the current view colour: amber patterns 1–8, pink patterns 9–16, light blue-green velocity, light blue volume, green FX I, purple FX II. The keys and drum pads keep</text>
-<text x="70" y="847.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">their normal colours.</text>
-<text x="54" y="889.5" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset to Pattern launch when you change track, toggle Keys page/Expanded view, or leave Keys mode. Expanded view ignores Left / Right.</text>
+<text x="70" y="732.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">empty (pulsing while playing), red only on the next pattern pad while Shift is held, dark otherwise. Press a pattern to launch it; hold Shift and press the red pad to create and launch the next</text>
+<text x="70" y="749.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">pattern.</text>
+<circle cx="58" cy="769.5" r="3" fill="#00a6ff"/>
+<text x="70" y="773.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Tapping Send 1, Send 2 or Mixer in the right column selects that column 8 view for the active XY track; tapping the same button closes it and another switches. Holding the button and pressing</text>
+<text x="70" y="790.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">column 8 pads changes the live value only; release restores it and the previous view.</text>
+<circle cx="58" cy="810.5" r="3" fill="#00a6ff"/>
+<text x="70" y="814.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Velocity: rows 0–7 set the velocity sent for notes on the active XY track from 16 to 127; top row 127 is the default. The current row is light blue-green.</text>
+<circle cx="58" cy="835.0" r="3" fill="#00a6ff"/>
+<text x="70" y="839.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">General volume: rows 1–7 set active track volume; bottom pad toggles active track mute.</text>
+<circle cx="58" cy="859.5" r="3" fill="#00a6ff"/>
+<text x="70" y="863.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Send 1 / Send 2: rows set the active track&#x27;s stored send level (bottom off, top 100%).</text>
+<circle cx="58" cy="884.0" r="3" fill="#00a6ff"/>
+<text x="70" y="888.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">The Left / Right arrows show the current view colour: amber patterns 1–8, pink patterns 9–16, light blue-green velocity, light blue volume, green FX I, purple FX II. The keys and drum pads keep</text>
+<text x="70" y="904.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">their normal colours.</text>
+<text x="54" y="947.0" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset to Pattern launch when the XY active track changes, when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.</text>
 </svg>

@@ -30,15 +30,15 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Pattern delete view | Existing pattern with notes | Red (5); held pad pulses once delete is armed |
 | Pattern delete view | Existing empty pattern | Amber (9); held pad pulses once delete is armed |
 | Pattern delete view | Missing or create pad | Off (0) |
-| Pattern right column | Bar 1 to 4, not playing | White (3) |
-| Pattern right column | Bar 1 to 4 playing now | Light blue (37), pulsing |
-| Pattern right column | Bars 5 to 8 while playing, not current | Pink (82) |
-| Pattern right column | Bars 5 to 8 playing now | Pink (82), pulsing |
-| Pattern right column | Shift pad bar target, held bar / other target bars | Pink (82), pulsing / Pink (82) |
-| Pattern right column | Send 1 button | Green (21) |
-| Pattern right column | Send 2 button | Light blue (37) |
-| Pattern right column | Mixer button | Amber (9) |
-| Pattern right column | Shift pad | Purple (49) |
+| Pattern and Keys right column | Bar 1 to 4, not playing | White (3) |
+| Pattern and Keys right column | Bar 1 to 4 playing now | Light blue (37), pulsing |
+| Pattern and Keys right column | Bars 5 to 8 while playing, not current | Pink (82) |
+| Pattern and Keys right column | Bars 5 to 8 playing now | Pink (82), pulsing |
+| Pattern and Keys right column | Shift pad bar target, held bar / other target bars | Pink (82), pulsing / Pink (82) |
+| Pattern and Keys right column | Send 1 button (Keys Expanded view and loopview: Off) | Green (21) |
+| Pattern and Keys right column | Send 2 button (Keys Expanded view and loopview: Off) | Light blue (37) |
+| Pattern and Keys right column | Mixer button (Keys Expanded view and loopview: Off) | Amber (9) |
+| Pattern and Keys right column | Shift pad | Purple (49) |
 | Performance page | Percussion punch-in FX pads | Red (5); pulse while held; white while sounding |
 | Performance page | Melodic punch-in FX pads | Amber (9); pulse while held; white while sounding |
 | Performance page | Tape keys | Purple (49); pulse while held; white while sounding |
@@ -68,12 +68,11 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | Keys mode | Column 8 velocity / volume / FX I / FX II fader current row | Light blue-green (33) / Light blue (37) / Green (21) / Light blue (37) |
 | Keys mode | Column 8 fader rows below current level / rows above | Dim white (1) / Off (0) |
 | Keys mode | Column 8 volume mute pad, unmuted / muted | Dim red (7) / Red (5) |
-| Keys mode | Column 8 pattern pages 1 to 8 or 9 to 16, with notes / playing or queued / existing empty / next pattern pad only / missing | Light blue (37), pulsing while queued or playing / Light blue (37), pulsing / Dim white (1), pulsing while playing / Red (5) / Off (0) |
+| Keys mode | Column 8 pattern pages 1 to 8 or 9 to 16, with notes / playing or queued / existing empty / next pattern pad while Shift is held / missing | Light blue (37), pulsing while queued or playing / Light blue (37), pulsing / Dim white (1), pulsing while playing / Red (5) / Off (0) |
 | Keys mode | Column 8 pattern pages on a muted track | Red (5); pulses while queued or playing |
 | Keys mode | Left / Right arrows in a column 8 view, patterns 1–8 / patterns 9–16 / velocity / volume / FX I / FX II | Amber (9) / Pink (82) / Light blue-green (33) / Light blue (37) / Green (21) / Purple (49) |
 | Keys mode | Left / Right arrows outside a column 8 view | Off (0) |
 | Keys mode | Drum page mute modifier pad (column 7 bottom) | Red (5) |
-| Keys mode | Selected track button / other track button | Green (21) / Dim white (1) |
 | Loopview Keys | Send fader FX I / FX II current level row | Green (21) / Light blue (37) |
 | Loopview Keys | Cutoff / resonance fader current level row | Amber (9) / Pink (82) |
 | Loopview Keys | Fader rows below current level / rows above | Dim white (1) / Off (0) |

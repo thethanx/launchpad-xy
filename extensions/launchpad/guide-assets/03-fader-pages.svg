@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1320" height="760" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Pattern view fader pages</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Send 1, Send 2 and Mixer show a temporary fader page on the grid.</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Pattern view: Send 1, Send 2 and Mixer show a fader page for all track columns. Keys view: they turn column 8 into that fader for the active track.</text>
 <rect x="36" y="100" width="610" height="610" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="58" y="134" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Send fader page  ·  button 5 or 6</text>
 <rect x="80" y="210" width="36" height="36" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>

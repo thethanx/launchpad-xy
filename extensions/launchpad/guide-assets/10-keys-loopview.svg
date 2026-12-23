@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1320" height="790" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Keys mode  ·  Loopview track layout</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Selected track machine is loopview: Keys mode shows sends, filter faders, filter controls and loop mutes.</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Active track machine is loopview: Keys mode shows sends, filter faders, filter controls and loop mutes.</text>
 <rect x="80" y="185" width="48" height="48" fill="#12c46b" rx="9"/>
 <text x="104.0" y="206.885" font-size="9" fill="#ffffff" text-anchor="middle" font-weight="700">filter</text>
 <text x="104.0" y="217.23499999999999" font-size="9" fill="#ffffff" text-anchor="middle" font-weight="700">on</text>
@@ -87,24 +87,22 @@
 <text x="489.0" y="171" font-size="10.5" fill="#586574" text-anchor="middle" font-weight="700">FX II</text>
 <rect x="590" y="130" width="330" height="570" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="612" y="164" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Right button column</text>
-<rect x="614" y="196" width="150" height="36" fill="#12c46b" rx="18.0" stroke="#35404e" stroke-width="1.5"/>
-<text x="689.0" y="218.08" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Track 1</text>
-<rect x="614" y="244" width="150" height="36" fill="#232a35" rx="18.0" stroke="#35404e" stroke-width="1.5"/>
-<text x="689.0" y="266.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 2</text>
-<rect x="614" y="292" width="150" height="36" fill="#232a35" rx="18.0" stroke="#35404e" stroke-width="1.5"/>
-<text x="689.0" y="314.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 3</text>
-<rect x="614" y="340" width="150" height="36" fill="#232a35" rx="18.0" stroke="#35404e" stroke-width="1.5"/>
-<text x="689.0" y="362.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 4</text>
-<rect x="614" y="388" width="150" height="36" fill="#232a35" rx="18.0" stroke="#35404e" stroke-width="1.5"/>
-<text x="689.0" y="410.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 5</text>
-<rect x="614" y="436" width="150" height="36" fill="#232a35" rx="18.0" stroke="#35404e" stroke-width="1.5"/>
-<text x="689.0" y="458.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 6</text>
-<rect x="614" y="484" width="150" height="36" fill="#232a35" rx="18.0" stroke="#35404e" stroke-width="1.5"/>
-<text x="689.0" y="506.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 7</text>
-<rect x="614" y="532" width="150" height="36" fill="#232a35" rx="18.0" stroke="#35404e" stroke-width="1.5"/>
-<text x="689.0" y="554.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Track 8</text>
-<text x="614" y="602" font-size="11.3" fill="#586574" text-anchor="start" font-weight="500">Loopview layout appears when the selected</text>
-<text x="614" y="622" font-size="11.3" fill="#586574" text-anchor="start" font-weight="500">track&#x27;s machine is loopview.</text>
+<rect x="614" y="196" width="150" height="40" fill="#f6f8fb" rx="20.0" stroke="#35404e" stroke-width="1.5"/>
+<text x="689.0" y="220.08" font-size="12" fill="#1b2430" text-anchor="middle" font-weight="700">Bar 1–4</text>
+<rect x="614" y="254" width="150" height="40" fill="#232a35" rx="20.0" stroke="#35404e" stroke-width="1.5"/>
+<text x="689.0" y="278.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Send 1 (FX I)</text>
+<rect x="614" y="312" width="150" height="40" fill="#232a35" rx="20.0" stroke="#35404e" stroke-width="1.5"/>
+<text x="689.0" y="336.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Send 2 (FX II)</text>
+<rect x="614" y="370" width="150" height="40" fill="#232a35" rx="20.0" stroke="#35404e" stroke-width="1.5"/>
+<text x="689.0" y="394.08" font-size="12" fill="#f4f6fa" text-anchor="middle" font-weight="700">Mixer</text>
+<rect x="614" y="428" width="150" height="40" fill="#6c46f5" rx="20.0" stroke="#35404e" stroke-width="1.5"/>
+<text x="689.0" y="452.08" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Shift pad</text>
+<text x="614" y="508" font-size="11.3" fill="#586574" text-anchor="start" font-weight="500">Right column bars and Shift act on the</text>
+<text x="614" y="528" font-size="11.3" fill="#586574" text-anchor="start" font-weight="500">active XY track. Send/Mix are dark in</text>
+<text x="614" y="548" font-size="11.3" fill="#586574" text-anchor="start" font-weight="500">Loopview Keys because column 8 is the</text>
+<text x="614" y="568" font-size="11.3" fill="#586574" text-anchor="start" font-weight="500">grid&#x27;s FX II fader here.</text>
+<text x="614" y="598" font-size="11.3" fill="#586574" text-anchor="start" font-weight="500">Loopview layout appears when the active</text>
+<text x="614" y="618" font-size="11.3" fill="#586574" text-anchor="start" font-weight="500">track&#x27;s machine is loopview.</text>
 <rect x="950" y="130" width="330" height="570" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="972" y="166" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Loopview controls</text>
 <circle cx="976" cy="202" r="3" fill="#00a6ff"/>
@@ -124,6 +122,6 @@
 <text x="988" y="374.62000000000006" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Each fader uses all eight rows. Press a row</text>
 <text x="988" y="389.80000000000007" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">to set that level.</text>
 <circle cx="976" cy="408.9800000000001" r="3" fill="#00a6ff"/>
-<text x="988" y="412.9800000000001" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Change track or leave Keys mode to return to</text>
-<text x="988" y="428.1600000000001" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">the normal Keys grid.</text>
+<text x="988" y="412.9800000000001" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Change the XY active track or leave Keys</text>
+<text x="988" y="428.1600000000001" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">mode to return to the normal Keys grid.</text>
 </svg>

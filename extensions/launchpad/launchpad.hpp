@@ -35,9 +35,9 @@ struct Led { u8 value; bool pulse; };
 
 // The pad for one track's pattern: dim white when the pattern exists and is
 // empty (pulsing when it plays), otherwise dark for missing slots; with
-// create_shift set (the Shift pad held, or a keys patterns view where Shift is
-// always on), only the next pattern pad is red and tapping it creates the next
-// pattern; purple when it has notes on tracks 9 to 16, light
+// create_shift set (the Shift pad held), only the next pattern pad is red and
+// tapping it creates the next pattern; purple when it has notes on tracks 9 to
+// 16, light
 // blue on tracks 1 to 8; pulsing in that colour while the pattern is queued or
 // playing. On a muted track the whole column is red (including empty, missing
 // and create pads), pulsing on the queued or playing pad. In Pattern view the
@@ -242,27 +242,28 @@ inline Led scene_led(u32 state) {
     return Led{kOff, false};
 }
 
-// Top row buttons, in Programmer mode: CC numbers. In Keys mode the right
-// column selects tracks: 89 (top) is track 1 and 19 (bottom) is track 8. In
-// Pattern view the track column's top four buttons show the active pattern's
-// length bars 1 to 4 (white, the active bar pulses light blue), or bars 5 to 8
-// in pink while a bar from 5 to 8 plays (the active bar pulses); the fifth and
-// sixth are the FX I (green) and FX II (light blue) send buttons, the seventh
-// is the amber mixer button, and the bottom is the purple Shift pad.
-// Pressing Session while already in Pattern view opens Performance view.
-// In Keys mode with a column 8 view active (drum or keys page), the Left and
-// Right arrows show that view's colour instead of the Pattern view bank.
+// Top row buttons, in Programmer mode: CC numbers. In Pattern view and Keys
+// view the right column keeps the same controls: the top four buttons show the
+// active pattern's length bars 1 to 4 (white, the active bar pulses light blue),
+// or bars 5 to 8 in pink while a bar from 5 to 8 plays (the active bar pulses);
+// the fifth and sixth are the FX I (green) and FX II (light blue) send buttons,
+// the seventh is the amber mixer button, and the bottom is the purple Shift pad.
+// In Keys view those controls act on the XY's active track. Send 1, Send 2 and
+// Mixer are dark in Keys expanded view and loopview, where column 8 has no
+// fader view. Pressing Session while already in Pattern view opens Performance
+// view. In Keys mode with a column 8 view active (drum or keys page), the Left
+// and Right arrows show that view's colour instead of the Pattern view bank.
 namespace cc {
 const u8 up = 91, down = 92, left = 93, right = 94;
 const u8 session = 95, scene = 96, keys = 97, user = 98;
 const u8 track_top = 89, track_step = 10, tracks = 8;
 }
 
-inline Led track_column_led(u32 index, u32 mode, u32 keys_track, u32 bars, u32 active_bar,
-                            u32 length_hold = 0) {
-    if (mode == opxy::pattern_notes::kModeKeys)
-        return Led{index == keys_track ? kGreen : kDimWhite, false};
-    if (mode != opxy::pattern_notes::kModePatterns) return Led{kOff, false};
+inline Led track_column_led(u32 index, u32 mode, u32 bars, u32 active_bar,
+                            u32 length_hold = 0, bool keys_fader = true) {
+    if (mode != opxy::pattern_notes::kModePatterns &&
+        mode != opxy::pattern_notes::kModeKeys)
+        return Led{kOff, false};
     if (index < 4) {
         if (length_hold & 0x10u) {
             const u32 high_count = length_hold & 0x0fu;
@@ -277,6 +278,8 @@ inline Led track_column_led(u32 index, u32 mode, u32 keys_track, u32 bars, u32 a
             return Led{high ? kPink : kLightBlue, true};
         return Led{high ? kPink : kWhite, false};
     }
+    if (mode == opxy::pattern_notes::kModeKeys && !keys_fader)
+        return index == 7 ? Led{kPurple, false} : Led{kOff, false};
     if (index == 4) return Led{kGreen, false};
     if (index == 5) return Led{kLightBlue, false};
     if (index == 6) return Led{kAmber, false};

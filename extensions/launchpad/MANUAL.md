@@ -130,11 +130,20 @@ The top two rows preview the FX I and FX II sends for tracks 1 to 8. Each column
 
 ## 5. Keys mode
 
-Keys mode plays notes and drums on one instrument track. Press Keys to enter it.
+Keys mode plays notes and drums on the XY's active track. Press Keys to enter it.
 
-### Track select column
+### Active track and right column
 
-The right column selects the Keys track, which is one of tracks 1 to 8. The top button is track 1, and each button below is the next track down to track 8. The selected track button is green; the others are dim white. The Keys track is independent of the XY's selected track, and it stays selected across mode changes. Keys mode cannot select tracks 9 to 16; use the track bank in Pattern view for those tracks.
+Keys mode follows the active track of the XY, tracks 1 to 16. Select the active track on the XY; the Keys view changes to that track. The right column does not select a track.
+
+The right column keeps its Pattern view controls for the active track:
+
+- The top four buttons show and set the active track's current pattern length. Press Bar 1 to 4 to set 1 to 4 bars. Hold Shift and press Bar 1 to 4 to set 5 to 8 bars.
+- Send 1 (FX I, green), Send 2 (FX II, light blue) and Mixer (amber) switch column 8 to that fader view for the active track. Tap the same button again to close the view, or tap another button to switch.
+- Hold Send 1, Send 2 or Mixer and press column 8 pads to change the live value only. Release the button to restore the live value and the previous column 8 view.
+- The bottom purple button is the Shift pad. Hold it for alternate functions, including the next-pattern create pad in column 8 pattern views.
+
+In Expanded view and loopview Keys, column 8 is not a fader view. Send 1, Send 2 and Mixer are dark and do nothing there. The bar buttons and Shift pad still work.
 
 ### Keys page (instrument track)
 
@@ -144,24 +153,24 @@ On an instrument track, Keys mode starts on the keys page by default. The keys p
 
 The bottom-left 6 columns and bottom 6 rows form a note grid. The bottom-left pad is the root note. Each pad to the right is the next scale step, and each row up starts 3 scale steps above the row below. With the chromatic scale, one pad right is one semitone. The root pad is light blue and other notes are white. With the chromatic scale, notes outside the Brain scale are off. A note that is playing turns green; a note that is playing while recording turns red. Notes outside MIDI 0 to 127 are dark.
 
-Press a pad to play its note on the Keys track, and release it to release the note. Notes use the XY's normal live note path, so they sound on the Keys track and record when that track is armed. If two held pads play the same note, the note plays until you release the last one.
+Press a pad to play its note on the active XY track, and release it to release the note. Notes use the XY's normal live note path, so they sound on the active track and record when that track is armed. If two held pads play the same note, the note plays until you release the last one.
 
 #### Pattern bars
 
-The top-left 2x4 pads show and set the length of the Keys track's current pattern. The top row holds bars 1 to 4 in white; the row below holds bars 5 to 8 in pink. The playing bar pulses in its colour, and bars past the length are dark. Press a pad to set the pattern length to that bar.
+The top-left 2x4 pads show and set the length of the active track's current pattern. The top row holds bars 1 to 4 in white; the row below holds bars 5 to 8 in pink. The playing bar pulses in its colour, and bars past the length are dark. Press a pad to set the pattern length to that bar.
 
 #### Clear pads
 
 Column 5 rows 1 and 2 hold the red Clear notes and Clear parameters pads. Hold a pad for 0.4 seconds; it starts to pulse when the action is armed. Release it, then press the same pad again to clear. Press the other Clear pad instead to cancel the armed action. A short press does nothing.
 
-- **Clear notes** removes every note from the Keys track's current pattern. Parameter locks stay.
+- **Clear notes** removes every note from the active track's current pattern. Parameter locks stay.
 - **Clear parameters** zeroes the pattern's step locks, lock masks and slide values. Notes stay.
 
 Both actions mark the project changed.
 
 #### Arpeggiator
 
-The arpeggiator controls act on the selected Keys track, not the XY's selected track. Column 6 row 1 is the arpeggiator toggle. It is dim white when off and purple when on. Turning it on selects the arpeggio player for the track and starts it; turning it off stops the sounding notes first.
+The arpeggiator controls act on the active XY track. Column 6 row 1 is the arpeggiator toggle. It is dim white when off and purple when on. Turning it on selects the arpeggio player for the track and starts it; turning it off stops the sounding notes first.
 
 Column 7 row 1 is the Hold pad. It is purple when Hold is on and dim white when Hold is off or the arpeggiator is off. Press it while the arpeggiator is on to toggle Hold.
 
@@ -175,19 +184,19 @@ While the arpeggiator is off, the option pads and Hold are dim white, and only t
 
 #### Pitch bend
 
-The bottom two pads of column 7 bend the Keys track up and down. The pad at row 7 bends up and the bottom pad at row 8 bends down. Both pads are green and pulse while held. The bend moves at 600 cents per second up to 200 cents up or down, then returns to centre when you release the pad. Changing the Keys track stops the old track's bend at once.
+The bottom two pads of column 7 bend the active track up and down. The pad at row 7 bends up and the bottom pad at row 8 bends down. Both pads are green and pulse while held. The bend moves at 600 cents per second up to 200 cents up or down, then returns to centre when you release the pad. Changing the XY active track stops the old track's bend at once.
 
 #### Column 8
 
-All eight pads of column 8 show the selected column 8 view. The default view is pattern launch. Press Left or Right to change the view. See [Column 8 views](#column-8-views) below.
+All eight pads of column 8 show the selected column 8 view. The default view is pattern launch. Press Left or Right to change the view. Tapping Send 1, Send 2 or Mixer in the right column selects that fader view for the active track. See [Column 8 views](#column-8-views) below.
 
 ### Expanded view
 
-Press Keys while Keys mode is already open to switch to expanded view. Expanded view hides the pads around the grid and shows only the 8x8 note grid. Press Keys again to return to the keys page. Leaving Keys mode resets the toggle, so the next press of Keys uses the Keys layout setting again. Left and Right do not change column 8 in expanded view. A drum track always keeps its drum layout.
+Press Keys while Keys mode is already open to switch to expanded view. Expanded view hides the pads around the grid and shows only the 8x8 note grid. Press Keys again to return to the keys page. Leaving Keys mode resets the toggle, so the next press of Keys uses the Keys layout setting again. Left and Right do not change column 8 in expanded view. Send 1, Send 2 and Mixer in the right column are dark and do nothing in expanded view. A drum track always keeps its drum layout.
 
 ### Drum track
 
-When the Keys track is a drum track, Keys mode shows a drum layout instead of the note grid.
+When the active track is a drum track, Keys mode shows a drum layout instead of the note grid.
 
 - The bottom-left 6x4 box holds 24 light-blue drum pads (MIDI notes 53 to 76). Press a pad to play its drum sound. A drum pad with no sample stays dark and silent. A pad flashes white while its sound plays.
 - The top-left 2x4 pads are the pattern bars, and column 5 rows 1 and 2 are the red Clear notes and Clear parameters pads, as on the keys page.
@@ -197,7 +206,7 @@ When the Keys track is a drum track, Keys mode shows a drum layout instead of th
 
 ### Loopview track
 
-When the Keys track uses the `loopview` machine, Keys mode shows a control layout instead of the note grid.
+When the active track uses the `loopview` machine, Keys mode shows a control layout instead of the note grid. Send 1, Send 2 and Mixer in the right column are dark and do nothing here; the bar buttons and Shift pad still work.
 
 - Columns 7 and 8 are the FX I (green) and FX II (light blue) send faders for that track.
 - Columns 5 and 6 are the filter cutoff (amber) and resonance (pink) faders.
@@ -206,7 +215,7 @@ When the Keys track uses the `loopview` machine, Keys mode shows a control layou
 - The bottom row of columns 1 to 4 mutes and unmutes loops 1 to 4. A muted loop is bright red, an unmuted loop is dim red and an empty slot is dark.
 - All other pads on the left side are dark and do nothing.
 
-Change the Keys track or leave Keys mode to return to the normal Keys view.
+Change the XY active track or leave Keys mode to return to the normal Keys view.
 
 ### Column 8 views
 
@@ -218,16 +227,16 @@ On the keys page and the drum page, Left and Right cycle the column 8 views. The
 4. FX I send volume
 5. FX II send volume
 
-The Left and Right arrows show the current view's colour: amber for patterns 1 to 8, pink for patterns 9 to 16, light blue-green for velocity, light blue for volume, green for FX I and purple for FX II. Changing the Keys track, switching between keys page and expanded view, or leaving Keys mode returns column 8 to pattern launch.
+The Left and Right arrows show the current view's colour: amber for patterns 1 to 8, pink for patterns 9 to 16, light blue-green for velocity, light blue for volume, green for FX I and purple for FX II. Changing the XY active track, switching between keys page and expanded view, or leaving Keys mode returns column 8 to pattern launch.
 
 - **Velocity:** rows 0 to 7 set the velocity of notes sent to the Keys track in Keys mode, from 16 on the bottom row to 127 on the top row. The default is the top row, 127. The current level is light blue-green, rows below are dim white and rows above are dark.
 - **Volume:** rows 1 to 7 set the track volume. The current level is light blue, rows below are dim white and rows above are dark. The bottom pad toggles the track mute: dim red when unmuted, bright red when muted.
 - **FX I and FX II:** rows 1 to 8 set the track's send level, from off on the bottom row to 100% on the top row. The current level is green for FX I and light blue for FX II; rows below are dim white.
-- **Patterns 1 to 8 and patterns 9 to 16:** the top pad is the first pattern of the page and the bottom pad is the eighth. The pads use Pattern view colours: light blue for a pattern with notes, pulsing while queued or playing; dim white for an existing empty pattern, pulsing while it plays; red only on the next pattern pad; dark for missing pads. Press a pad with an existing pattern to launch it. The pattern views treat Shift as always on, so press the red next-pattern pad to create and launch the next pattern; pads after it are dark and do nothing. Patterns 9 to 16 only appears when the track has notes there.
+- **Patterns 1 to 8 and patterns 9 to 16:** the top pad is the first pattern of the page and the bottom pad is the eighth. The pads use Pattern view colours: light blue for a pattern with notes, pulsing while queued or playing; dim white for an existing empty pattern, pulsing while it plays; red only on the next pattern pad while Shift is held; dark for missing pads. Press a pad with an existing pattern to launch it. Hold Shift and press the red next-pattern pad to create and launch the next pattern; without Shift, the next slot and later pads stay dark and do nothing. Patterns 9 to 16 only appears when the track has notes there.
 
 ### Octave
 
-Press Up and Down to shift the Keys track by one octave (12 semitones) for each press. Each track keeps its own octave when you change tracks. Track 3 starts one octave down; the other tracks start at the normal octave. The octave range is 4 octaves down to 6 octaves up from the normal octave. Notes that fall outside MIDI 0 to 127 turn dark.
+Press Up and Down to shift the active track by one octave (12 semitones) for each press. Each track keeps its own octave when you change tracks. Track 3 starts one octave down; the other tracks start at the normal octave. The octave range is 4 octaves down to 6 octaves up from the normal octave. Notes that fall outside MIDI 0 to 127 turn dark.
 
 ## 6. User settings mode
 
@@ -286,7 +295,7 @@ All settings save in `user/launchpad.cfg` on the XY. Key and scale also save per
 
 ## 7. Limits and notes
 
-- Keys mode selects instrument tracks 1 to 8 only. Use tracks 9 to 16 in Pattern view with the Right arrow.
+- Keys mode follows the XY's active track, tracks 1 to 16. The right column does not select a track.
 - While Launch XY is on, it takes any MIDI input on channel 1 that sends a grid note (MIDI 11 to 88) or a top-button control change (CC 91 to 98). This includes input from another controller, not only the Launchpad.
 - With Launch XY off, MIDI behaves as stock, except User (CC 98) still opens settings mode.
 - Launch XY settings are in the Launchpad's User button, not in the XY's COM or System menus.
@@ -304,7 +313,7 @@ All settings save in `user/launchpad.cfg` on the XY. Key and scale also save per
 | Save a scene | Hold Scene and tap an empty scene pad, or tap Session to use the next empty scene. |
 | Delete a scene | In Scene mode: long press Scene, then tap the scene pad. |
 | Open Performance page | Release Session while Pattern view is open. |
-| Select the Keys track | Keys mode: press a button in the right column (top is track 1). |
+| Open the active track fader in Keys mode | Keys mode: press Send 1, Send 2 or Mixer in the right column. Column 8 shows that fader for the active track. |
 | Switch keys page and expanded view | In Keys mode: press Keys again. |
 | Change Keys octave | In Keys mode: press Up or Down. |
 | Change column 8 view | Keys page or drum page: press Left or Right. |
