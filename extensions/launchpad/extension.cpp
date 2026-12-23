@@ -197,11 +197,26 @@ void send_leds() {
         if (active_bars && playing)
             active_bar = opxy::pattern_notes::pattern_playing_bar(keys_track);
     }
+    // The send or mixer button pulses while its fader is active: a latched or
+    // held fader page in Pattern view, or the column 8 send/volume view in
+    // Keys mode.
+    u32 active_fader = opxy::pattern_notes::kSendModeOff;
+    if (patterns) {
+        active_fader = send_mode;
+    } else if (keys) {
+        if (keys_column8 == opxy::pattern_notes::kKeysColumn8Send1)
+            active_fader = opxy::pattern_notes::kSendModeFx1;
+        else if (keys_column8 == opxy::pattern_notes::kKeysColumn8Send2)
+            active_fader = opxy::pattern_notes::kSendModeFx2;
+        else if (keys_column8 == opxy::pattern_notes::kKeysColumn8Volume)
+            active_fader = opxy::pattern_notes::kSendModeVolume;
+    }
     const u32 length_hold = opxy::pattern_notes::pattern_length_hold();
     for (u32 i = 0; i < cc::tracks && messages < 16; ++i) {
         const Led led = track_column_led(i, mode, active_bars, active_bar,
                                          length_hold,
-                                         keys_column8 != opxy::pattern_notes::kKeysColumn8None);
+                                         keys_column8 != opxy::pattern_notes::kKeysColumn8None,
+                                         active_fader);
         put_cc(sent_tracks[i], track_cc(i), led, length, messages);
     }
     flush(length);

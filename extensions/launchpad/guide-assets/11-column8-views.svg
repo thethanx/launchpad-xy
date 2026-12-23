@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1400" height="1080" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Grid column 8 views and top-corner pages</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum and keys page instrument Keys mode: Shift + Left / Right arrows or Send 1/Send 2/Mixer cycle column 8 views. Plain Left / Right cycle the top-corner pages.</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Drum and keys page instrument Keys mode: Shift + Left / Right arrows or Send 1/Send 2/Mixer cycle column 8 views. Plain Left / Right switch the top-corner pages (Arpeggiator default, Filter).</text>
 <rect x="40" y="120" width="190" height="520" fill="#f4f6f9" rx="18" stroke="#d6dce5" stroke-width="1.5"/>
 <text x="135.0" y="160" font-size="13.5" fill="#1b2430" text-anchor="middle" font-weight="800">Patterns 1–8</text>
 <text x="135.0" y="182" font-size="9.5" fill="#586574" text-anchor="middle" font-weight="500">pattern launch · default</text>
@@ -117,8 +117,8 @@
 <text x="70" y="732.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">empty (pulsing while playing), red only on the next pattern pad while Shift is held, dark otherwise. Press a pattern to launch it; hold Shift and press the red pad to create and launch the next</text>
 <text x="70" y="749.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">pattern.</text>
 <circle cx="58" cy="769.5" r="3" fill="#00a6ff"/>
-<text x="70" y="773.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Tapping Send 1, Send 2 or Mixer in the right column selects that column 8 view for the active XY track; tapping the same button closes it and another switches. Holding the button and pressing</text>
-<text x="70" y="790.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">column 8 pads changes the live value only; release restores it and the previous view.</text>
+<text x="70" y="773.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Tapping Send 1, Send 2 or Mixer in the right column selects that column 8 view for the active XY track and makes that button pulse in its colour; tapping the same button closes it and another</text>
+<text x="70" y="790.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">switches. Holding the button and pressing column 8 pads changes the live value only; release restores it and the previous view.</text>
 <circle cx="58" cy="810.5" r="3" fill="#00a6ff"/>
 <text x="70" y="814.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Velocity: rows 0–7 set the velocity sent for notes on the active XY track from 16 to 127; top row 127 is the default. The current row is light blue-green.</text>
 <circle cx="58" cy="835.0" r="3" fill="#00a6ff"/>
@@ -126,13 +126,15 @@
 <circle cx="58" cy="859.5" r="3" fill="#00a6ff"/>
 <text x="70" y="863.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Send 1 / Send 2: rows set the active track&#x27;s stored send level (bottom off, top 100%).</text>
 <circle cx="58" cy="884.0" r="3" fill="#00a6ff"/>
-<text x="70" y="888.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Plain Left / Right cycle the top-corner pages: Bars (default), Arpeggiator (2×4 grid: toggle/hold, rate, type, range) and Filter (row 1 selectors, row 2 seven-pad fader). The arrows show the page</text>
-<text x="70" y="904.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">colour: amber bars, purple arpeggiator, light blue filter.</text>
+<text x="70" y="888.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Plain Left / Right switch the top-corner pages: Arpeggiator (default; 2×4 grid: toggle/hold, rate, type, range) and Filter (row 1 selectors, row 2 seven-pad fader). The arrows show the page</text>
+<text x="70" y="904.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">colour: purple arpeggiator, light blue filter.</text>
 <circle cx="58" cy="925.0" r="3" fill="#00a6ff"/>
 <text x="70" y="929.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">On the Filter page, row 1 cols 1–7 are On/off, type left, type right, Frequency, Resonance, Envelope and Key; row 2 cols 1–7 write stored cutoff, resonance, envelope or key values. Column 8 keeps</text>
 <text x="70" y="945.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">the active column 8 view.</text>
 <circle cx="58" cy="966.0" r="3" fill="#00a6ff"/>
-<text x="70" y="970.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">The keys and drum pads keep their normal colours.</text>
-<text x="54" y="1012.5" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset column 8 to Pattern launch, the top corner to Bars and the filter target to Frequency when the XY active track changes,</text>
-<text x="54" y="1032.5" font-size="12" fill="#586574" text-anchor="start" font-weight="500">when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.</text>
+<text x="70" y="970.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Column 7 rows 5–6 hold red Clear notes and Clear parameters pads on both pages (hold 0.4 s, then tap again to clear). Arpeggiator and Filter take rows 1–2; no bar pads.</text>
+<circle cx="58" cy="990.5" r="3" fill="#00a6ff"/>
+<text x="70" y="994.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">The keys and drum pads keep their normal colours.</text>
+<text x="54" y="1037.0" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset column 8 to Pattern launch, the top corner to Arpeggiator and the filter target to Frequency when the XY active track changes,</text>
+<text x="54" y="1057.0" font-size="12" fill="#586574" text-anchor="start" font-weight="500">when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.</text>
 </svg>

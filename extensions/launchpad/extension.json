@@ -1,8 +1,8 @@
 {
   "id": "launchpad",
   "name": "Launchpad session",
-  "description": "Launchpad Mini MK3: patterns, scenes, Keys page/expanded/loopview, bars/arp/filter pages, column 8 views, drum mute, faders, settings.",
-  "note": "Patterns: launch/create/delete. Scenes: save/delete. Keys: page/expanded/loopview. User: settings.",
+  "description": "Launchpad Mini MK3: patterns, scenes, Keys, arp/filter pages, drum velocity modifiers, two-tap length, column 8 views, faders, settings.",
+  "note": "Patterns launch/create/delete; scenes save/delete; Keys page/expanded/loopview; settings.",
   "claims": [],
   "actions": [],
   "capabilities": [

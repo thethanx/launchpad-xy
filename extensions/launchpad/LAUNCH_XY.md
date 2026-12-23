@@ -104,14 +104,14 @@ In Pattern view the right column is the track column:
 
 | Button from top | Colour | Function in Pattern view |
 | --- | --- | --- |
-| 1 | White / pink | Bar 1 of the active pattern; short press sets 1 bar, Shift pad + press sets 5 bars. While the Shift pad is held with a bar, the bar pads turn pink to show the target bars |
-| 2 | White / pink | Bar 2 of the active pattern; short press 2 bars, Shift pad + press 6 bars |
-| 3 | White / pink | Bar 3 of the active pattern; short press 3 bars, Shift pad + press 7 bars |
-| 4 | White / pink | Bar 4 of the active pattern; short press 4 bars, Shift pad + press 8 bars |
-| 5 | Green | Send 1 (FX I) fader button. Press to show its fader page; release without a change latches it |
-| 6 | Light blue | Send 2 (FX II) fader button. Press to show its fader page; release without a change latches it |
-| 7 | Amber | Mixer button: track volume faders with mute pads on the bottom row. A tap does not change a mute |
-| 8 (bottom) | Purple | Shift pad: hold it while pressing Bar 1 to 4 to set bars 5 to 8, or another control for its alternate function. Holding Session 0.4 s enters the Pattern delete view |
+| 1 | White / pink | Arm bar 1 of the active pattern; tap again to confirm 1 bar, or tap with Shift held first to arm 5 bars |
+| 2 | White / pink | Arm bar 2; tap again to confirm 2 bars, or arm 6 bars with Shift held at the first tap |
+| 3 | White / pink | Arm bar 3; tap again to confirm 3 bars, or arm 7 bars with Shift held at the first tap |
+| 4 | White / pink | Arm bar 4; tap again to confirm 4 bars, or arm 8 bars with Shift held at the first tap |
+| 5 | Green, pulsing when active | Send 1 (FX I) fader button. Press to show its fader page; release without a change latches it. Pulses while its page is active |
+| 6 | Light blue, pulsing when active | Send 2 (FX II) fader button. Press to show its fader page; release without a change latches it. Pulses while its page is active |
+| 7 | Amber, pulsing when active | Mixer button: track volume faders with mute pads on the bottom row. A tap does not change a mute. Pulses while its page is active |
+| 8 (bottom) | Purple | Shift pad: hold it while tapping a bar button to arm bars 5 to 8, or another control for its alternate function. Holding Session 0.4 s enters the Pattern delete view |
 
 The top four buttons always show the active pattern's loop length, with no
 pad held: bars 1 to 4 are white with the bar playing now pulsing light blue.
@@ -119,15 +119,21 @@ While a bar from 5 to 8 plays, the four pads show bars 5 to 8 in pink, with the
 playing bar pulsing pink; bars beyond the length are dark. If there is no
 active pattern, they are dark. If the pattern is one bar long, only the top
 button is lit and it pulses while the pattern plays. If it is four bars long,
-the bar playing now pulses and the other bars stay white. A bar button changes
-the active pattern's length when you release it: a short press on bar 3 makes
-3 bars, and holding the Shift pad and pressing bar 3, then releasing, makes 7 bars.
-While the Shift pad is held with a bar, the bar pads turn pink to show the target
-high bars. Holding a pattern pad and pressing a bar button, or holding a bar
-button and pressing a pattern pad, still sets that pattern's length with the
-same short or Shift pad target.
+the bar playing now pulses and the other bars stay white.
 
-Press the amber mixer button to bring up the mixer preview at once (releasing without a change latches it). Every track column becomes
+A bar button sets the active pattern's length in two taps. The first tap arms
+the target: bars up to it light dim white for targets 1 to 4, or pink for
+targets 5 to 8 when the Shift pad is held at that first tap, and only the target
+pad pulses (white for 1 to 4 bars, pink for 5 to 8 bars). Tap the same pulsing
+pad again to confirm and set the length. Tap another bar button to replace the
+armed target. Release changes no length, and pressing a pattern pad while a
+target is armed launches it normally without changing its length. The pending
+target clears when the active pattern changes, when the mode, track or layout
+changes, or when a delete view opens. Holding a pattern pad and pressing a bar
+button still arms that pattern's length target only; the pattern's own length
+changes when you tap the same bar pad again.
+
+Press the amber mixer button to bring up the mixer preview at once (releasing without a change latches it). The button pulses amber while the mixer page is active. Every track column becomes
 a volume fader for the eight tracks in the current bank. The seven level rows
 match the XY mixer's linear Q31 volume (0 to full scale) instead of the old dB
 table:
@@ -164,7 +170,8 @@ inert.
 
 Press the fifth button (Send 1, FX I, green), sixth button (Send 2, FX II,
 light blue) or seventh button (mixer, amber) to immediately show its temporary
-fader page on every track column. Release it without changing a value to latch
+fader page on every track column, and that button pulses in its colour while its
+page is active. Release it without changing a value to latch
 the page. Tap the same button again or tap another send/mixer button to close
 or switch the page. Send faders use
 the bottom pad for off and the top pad for 100%. Values sent on a latched page
@@ -177,20 +184,23 @@ while the mixer button is held previews live and restores on release; the
 mixer's bottom row still toggles that track's mute.
 
 The purple bottom button (CC 19) is the Shift pad. Hold it while pressing
-another control for its alternate function. With the Shift pad held, Bar 1 to 4 set
-bars 5 to 8. Pressing the Shift pad does not close a latched fader page and does
-nothing by itself.
+another control for its alternate function. Hold the Shift pad at the first tap
+of a bar button to arm bars 5 to 8. Pressing the Shift pad does not close a
+latched fader page and does nothing by itself.
 
 In Keys mode the right column keeps these controls for the XY's active track.
-The bar buttons set the active track's current pattern length. Send 1, Send 2
+The bar buttons show and set the active track's current pattern length in two
+taps: tap once to arm 1 to 4 bars (hold Shift at that tap for 5 to 8 bars), then
+tap the pulsing pad again to confirm. Send 1, Send 2
 and Mixer switch grid column 8 to that fader view for the active track instead
 of showing all tracks: tap again to close it, tap another to switch, or hold the
 button and press column 8 pads to change the live value only. Release restores
-the live value and the previous column 8 view. In Expanded view and loopview
+the live value and the previous column 8 view. The active send or mixer button
+pulses in its colour. In Expanded view and loopview
 Keys, column 8 has no fader view, so Send 1, Send 2 and Mixer are dark and do
-nothing; the bars and Shift pad still work. Shift pad + Bar 1 to 4 sets bars
-5 to 8, and holding Shift shows the next-pattern create pad in column 8 pattern
-views.
+nothing; the bars and Shift pad still work. Shift pad at the first bar tap arms
+bars 5 to 8, and holding Shift shows the next-pattern create pad in column 8
+pattern views.
 
 Pattern deletion is in the Pattern delete view above.
 
@@ -265,20 +275,19 @@ track by one octave per press (12 semitones). Track 3 starts one octave down;
 the other tracks start at the normal octave. Notes that fall outside MIDI 0 to
 127 turn dark.
 
-In drum and keys page instrument Keys mode, Left and Right arrows cycle the
-top-corner page in rows 1 and 2: bar controls (default), arpeggiator controls
-and filter controls, then back to bar controls. Shift+Left/Right
-cycles the column 8 views. Pattern bars are not in column 8; they sit in the
-top-left 2x4 box on the default bars page. The column 8 views in order
+In drum and keys page instrument Keys mode, Left and Right arrows switch the
+top-corner page in rows 1 and 2: arpeggiator controls (default) and filter
+controls, then back to arpeggiator controls. Shift+Left/Right
+cycles the column 8 views. There are no top-left pattern bar pads. The column 8 views in order
 are pattern launch (patterns 1 to 8, then patterns 9 to 16 when that page has
 notes), velocity, general volume, FX I send volume and FX II send volume, then
 back to pattern launch. Patterns 9 to 16 is skipped when the track has no
 notes in patterns 9 to 16. Expanded view ignores Left and Right and darkens
 Send 1, Send 2 and Mixer in the right column. Changing the XY active track,
 toggling between keys page and expanded view, or leaving Keys mode returns the
-top corner to the bars page and column 8 to pattern launch. The Left and Right
-arrows show the top-corner page colour: amber for bars, purple for arpeggiator
-and light blue for filter. Outside a top-corner page the arrows are dark. The
+top corner to the arpeggiator page and column 8 to pattern launch. The Left and
+Right arrows show the top-corner page colour: purple for arpeggiator and light
+blue for filter. Outside a top-corner page the arrows are dark. The
 keys and drum pads keep their normal colours.
 
 - Velocity: rows 0 to 7 set the velocity sent for notes on the Keys track in
@@ -309,16 +318,15 @@ Pad colours:
 | Off | With scale `chromatic`: a note outside the XY Brain's current scale |
 | Green / Red | Note actively playing on the Keys track / playing while recording is active |
 | Light blue | Drum pad on a drum track (6x4 box, bottom left) |
-| Green | Keys page pitch bend pad; pulsing while held |
-| Red | Drum page mute modifier pad (row 8, column 7) |
-| Red | Clear notes / Clear parameters pad; pulses while the 0.4 s hold is armed |
+| Green | Keys page pitch bend pad, or drum page velocity modifier pad; pulsing while held |
+| Red | Clear notes / Clear parameters pads (column 7 rows 5 and 6 on Keys page and drum page); pulses while the 0.4 s hold is armed |
 | Purple / Dim white | Arpeggiator toggle and Hold pads on / off |
 | Purple / Dim white | Arpeggiator rate, type and range option pads while arp on / off |
 | Green / Dim white | Filter on/off pad on / off on the filter page |
 | Light blue / Dim white | Filter type left and right pads while filter on / off |
 | Amber / Pink / Green / Light blue | Selected filter fader target Frequency / Resonance / Envelope / Key |
-| White / Pulsing light blue | Top-left pattern bars 1 to 4 / playing bar; dark beyond length |
-| Pink / Pulsing pink | Top-left pattern bars 5 to 8 / playing bar; dark beyond length |
+| White / Pulsing white | Armed right-column bars 1 to 4 / armed target pad |
+| Pink / Pulsing pink | Armed right-column bars 5 to 8 / armed target pad |
 | Red | Performance percussion punch-in FX pad (melodic pads stay amber) |
 | Red | Shift next-pattern create pad (Pattern view); or Column 8 next-pattern pad |
 | Dim white | Existing empty pattern (Pattern view and Column 8 pattern views) |
@@ -327,10 +335,12 @@ Pad colours:
 Keys mode follows the XY's active track, tracks 1 to 16. Changing the active
 track on the XY changes the Keys track; the right column does not select a
 track. The right column keeps the Pattern view controls for the active track:
-the top four buttons show and set its current pattern length, Send 1 and Send 2
+the top four buttons show and set its current pattern length in two taps (arm,
+then tap the pulsing pad again to confirm), Send 1 and Send 2
 open the FX I and FX II fader in grid column 8 for the active track, the Mixer
 button opens its volume fader and mute pads there, and the purple bottom button
-is the Shift pad. Tap a send or mixer button again to close its column 8 view,
+is the Shift pad. The active send or mixer button pulses in its colour. Tap a
+send or mixer button again to close its column 8 view,
 or tap another to switch. Hold the button and press column 8 pads to change the
 live value only; release restores it and the previous column 8 view. In Scene
 mode the right column is dark.
@@ -379,15 +389,11 @@ its note plays.
 
 The drum page also has the same top-corner pages as the keys page:
 
-- Left and Right change the top-corner page: bar controls (default),
-  arpeggiator controls and filter controls. Shift+Left/Right changes column 8.
-- Bars page: top-left 2x4 (columns 1 to 4, rows 1 and 2) holds the active
-  track's current pattern bars 1 to 8. Top row bars 1 to 4 are white, second
-  row bars 5 to 8 are pink; the playing bar pulses and bars past the length
-  are dark. Press a pad to set the pattern length. Column 5 rows 1 and 2 are
-  red Clear notes and Clear parameters pads. Hold 0.4 s until the pad pulses,
-  then release. Press the same pad again to clear; press the other Clear pad
-  to cancel.
+- Left and Right change the top-corner page: arpeggiator controls (default)
+  and filter controls. Shift+Left/Right changes column 8.
+- Column 7 rows 5 and 6 are red Clear notes and Clear parameters pads on both
+  top-corner pages. Hold 0.4 s until the pad pulses, then release. Press the
+  same pad again to clear; press the other Clear pad to cancel.
 - Arpeggiator page: a 2x4 grid in columns 1 to 4. Column 1 row 1 is the toggle
   and column 1 row 2 is Hold; column 2 rows 1/2 are rate up/down, column 3 rows
   1/2 are type up/down and column 4 rows 1/2 are range up/down. These controls
@@ -400,11 +406,17 @@ The drum page also has the same top-corner pages as the keys page:
 - Column 8: the selected column 8 view, pattern launch by default.
 - Rows 3 and 4 of columns 1 to 6 are dark and play nothing.
 
-The bottom pad of column 7 (row 8) is a red mute modifier. Hold it and tap a
-drum pad to mute it: that drum pad's saved level is set to muted (-30 dB) in
-the track's pad settings, and live hits are blocked. Hold the red pad and tap a
-muted drum pad again to restore the saved level. The drum pad turns red while
-muted. The pad level does not change the sample volume.
+Hold the Shift pad and tap a drum pad to mute it: that drum pad's saved level
+is set to muted (-30 dB) in the track's pad settings, and live hits are blocked.
+Hold Shift and tap a muted drum pad again to restore the saved level, or 0 dB
+after a project reload. The drum pad turns red while muted. The pad level does
+not change the sample volume.
+
+Column 7 rows 7 and 8 are the two green velocity modifiers. Hold the upper pad
+(row 7) while you press a drum pad to add 20 to that hit's velocity, or the
+lower pad (row 8) to subtract 20. The result is clamped to 1 to 127, and holding
+both gives the normal velocity. Each hit starts from the column 8 velocity
+setting. The modifiers pulse while held and do not send pitch bend.
 
 ### Keys page and expanded view
 
@@ -417,21 +429,16 @@ saved default again. A drum track keeps its drum layout.
 
 - Columns 1 to 6, bottom six rows (rows 3 to 8): the 6x6 isomorphic note grid,
   still starting at the bottom-left with the same root, scale and octave.
-- Top-left 2x4 (columns 1 to 4, rows 1 and 2): the active track's current
-  pattern bars 1 to 8. Top row bars 1 to 4 are white, second row bars 5 to 8
-  are pink. The playing bar pulses in its colour and bars past the length are
-  dark. Press a pad to set the pattern length.
-- Column 5 rows 1 and 2: red Clear notes and Clear parameters pads. Hold 0.4 s
-  until the pad pulses, then release. Press the same pad again to clear; press
-  the other Clear pad to cancel. Clear notes removes every note from the Keys
-  track's current pattern and keeps parameter locks. Clear parameters zeroes
-  step locks, masks, union mask and slide and keeps notes. Both mark the
-  project changed and publish the track.
-- Top-corner pages, rows 1 and 2 columns 1 to 7: Left and Right cycle bar
-  controls (default), arpeggiator controls and filter controls; the arrows show
-  the page colour (bars amber, arpeggiator purple, filter light blue). The
-  default bars page has the top-left 2x4 pattern bars and column 5 rows 1 and
-  2 Clear pads. On the arpeggiator page, column 1 row 1 is the toggle (dim white
+- Column 7 rows 5 and 6 are red Clear notes and Clear parameters pads on both
+  top-corner pages. Hold 0.4 s until the pad pulses, then release. Press the
+  same pad again to clear; press the other Clear pad to cancel. Clear notes
+  removes every note from the Keys track's current pattern and keeps parameter
+  locks. Clear parameters zeroes step locks, masks, union mask and slide and
+  keeps notes. Both mark the project changed and publish the track.
+- Top-corner pages, rows 1 and 2 columns 1 to 7: Left and Right switch
+  arpeggiator controls (default) and filter controls; the arrows show the page
+  colour (arpeggiator purple, filter light blue). There are no top-left pattern
+  bar pads. On the arpeggiator page, column 1 row 1 is the toggle (dim white
   off, purple on), column 1 row 2 is Hold (purple when the arp is on and Hold
   is on, dim white otherwise), column 2 rows 1/2 are rate up/down, column 3
   rows 1/2 are type up/down and column 4 rows 1/2 are range up/down. Option
@@ -441,7 +448,8 @@ saved default again. A drum track keeps its drum layout.
   On/off, filter type left, filter type right, Frequency, Resonance, Envelope
   and Key; row 2 columns 1 to 7 are a seven-pad horizontal fader for the
   selected target.
-- Column 7 rows 7 and 8: pitch bend for the active track. Row 7 bends up and
+- Column 7 rows 7 and 8: pitch bend for the active track on an instrument
+  track (green drum velocity modifiers on a drum track). Row 7 bends up and
   row 8 bends down. Both are green and pulse while held. The bend ramps at 600
   cents a second to +/-200 cents, re-sends held pressure slowly, and ramps back
   to centre on release; changing the XY active track clears the old track at
@@ -451,8 +459,7 @@ saved default again. A drum track keeps its drum layout.
   when empty), velocity, general volume, FX I send volume and FX II send
   volume, then back to pattern launch.
 - The old hybrid volume slider is removed; use the column 8 volume view, the
-  Pattern view mixer faders, or the drum page's red mute modifier for drum
-  pads.
+  Pattern view mixer faders, or Shift + drum pad for drum mute.
 
 ## User settings mode
 
@@ -488,8 +495,8 @@ Press the new pattern length button next to it to cycle 1 to 8 bars; new
 patterns created in Pattern view start at that length (default 1 bar). Press
 the scene launch quantization button (row 6 column 4) to cycle through the
 scene launch timing choices. Press the Keys layout button (row 6 column 7) to
-switch between `keys page` (default: top-corner bar, arpeggiator and filter
-pages, Clear pads, pitch bend and column 8 views) and `expanded view` (just
+switch between `keys page` (default: top-corner arpeggiator and filter
+pages, Clear pads, pitch bend, drum velocity modifiers and column 8 views) and `expanded view` (just
 the isomorphic 8x8 grid). Press the pad next to
 scene launch quantization (row 6 column 5) to toggle scene order between
 `scenes descending` and `scenes ascending`. There is no Launchpad key that
@@ -561,9 +568,11 @@ root/scale values to the Brain setting; version 1 uses launch quantization
 
 - Keys mode follows the XY's active track, tracks 1 to 16. The right column
   does not select a track.
-- On the drum page, hold the bottom red mute pad of column 7 and tap a drum
-  pad to mute it: that pad's level is set to muted (-30 dB) and live hits are
-  blocked. Tap it again while holding the red pad to restore the saved level.
+- On the drum page, hold the Shift pad and tap a drum pad to mute it: that
+  pad's level is set to muted (-30 dB) and live hits are blocked. Tap it again
+  while holding Shift to restore the saved level, or 0 dB after a project
+  reload. Hold the green velocity modifiers in column 7 rows 7 and 8 to add or
+  subtract 20 from a drum hit (clamped to 1 to 127).
   Drum keys without a sample are dark and silent in Keys mode.
 - While Launch XY is on, any MIDI input on channel 1 that sends a note in the
   grid range (11 to 88), or CC 91 to 98 with a nonzero value, is taken, not only
@@ -596,14 +605,16 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   (sends and mixer switch column 8 to its fader, with hold previews), shows the
   loopview control layout (send and filter faders, filter on/off and choices,
   loop mutes) on a   loopview machine track, detects drum tracks for the 6x4
-  drum pad box, the same top-corner bar, arpeggiator and filter pages, and the
-  red mute modifier, leaves drum keys without samples dark and silent,
+  drum pad box, the same top-corner arpeggiator and filter pages, Clear pads,
+  two-tap pattern length, Shift + drum pad mute and the green velocity
+  modifiers, leaves drum keys without samples dark and silent,
   mutes a drum pitch by writing its pad level to muted (-30 dB) and restoring
   the saved level on unmute, keeps drum sample notes chromatic past stock's
   Brain map, and reads the Brain's root and scale. On
   instrument tracks it provides the saved Keys layout (keys page by default, or
-  expanded view) with the top-corner bar, arpeggiator and filter pages, red
-  Clear notes and Clear parameters pads, ramped pitch bend and column 8 views.
+  expanded view) with the top-corner arpeggiator and filter pages, red
+  Clear notes and Clear parameters pads in column 7 rows 5 and 6, ramped pitch
+  bend and column 8 views.
   In User settings
   mode it maps piano root keys, scales, Brain, custom scale editing,
   quantization, new pattern length, scene settings and Keys layout pads,
