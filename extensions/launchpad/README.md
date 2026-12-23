@@ -11,13 +11,13 @@ Launch XY has five modes, selected by the top row buttons:
 - **Scene mode** (the Drums button between Session and Keys, green when
   active): all 64 pads become scenes 1 to 64; press a pad to select that scene.
 - **Keys mode** (Keys): play the isomorphic note grid. On an instrument track,
-  Keys starts on the keys page by default (6x6 grid with top-corner
-  arpeggiator and filter pages, pitch bend, drum velocity and column 8 controls); press Keys again for expanded view
-  (just the 8x8 grid). The User setting chooses the default layout. On a
+  Keys always starts on the keys page (6x6 grid with top-corner arpeggiator and
+  filter pages, pitch bend, drum velocity and column 8 controls); press Keys a
+  second time for expanded view (just the 8x8 grid). On a
   `loopview` track, Keys shows the loopview controls (sends, filter, loop
   mutes).
 - **User settings mode** (User): set root note, scale, launch quantization,
-  new pattern length, scene launch quantization, scene order and Keys layout.
+  new pattern length, scene launch quantization and scene order.
 
 In User settings mode, the top two rows are root piano keys: row 2 has white
 keys C to B, and the top row has C# above C and D# above D, then F#, G# and A#
@@ -27,11 +27,10 @@ Chromatic dims nothing; an unresolved Brain lights only the saved root.
 Row 3 has `chromatic` first, then the seven Brain mode scales (`major`,
 `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor`, `locrian`). Row 6 has
 launch quantization (column 1, cycles `off` to `pattern`), new pattern length
-(column 2, 1 to 8 bars, default 1), scene launch quantization (column 4), scene
-order (column 5: `scenes descending` default or `scenes ascending`) and Keys
-layout (column 7: keys page default or expanded view). A selection shows a
-short popup such as `root note: C`, `scale: dorian`, `Keys layout: keys page`
-or `scene launch quantize: 1/4`. Quick presses apply in order; leaving settings
+(column 2, 1 to 8 bars, default 1), scene launch quantization (column 4) and
+scene order (column 5: `scenes descending` default or `scenes ascending`). Pad
+7 of row 6 (the old Keys layout setting) is dark. A selection shows a short
+popup such as `root note: C`, `scale: dorian` or `scene launch quantize: 1/4`. Quick presses apply in order; leaving settings
 mode clears queued actions. Launch XY is on by default; its enable setting has
 no pad key and is reserved for the COM menu.
 
@@ -150,7 +149,7 @@ updates those defaults.
   view and loopview Keys page, column 8 is not a fader view, so Send 1, Send 2
   and Mixer are dark and do nothing. The bottom button is the Shift pad; hold
   it with Left/Right to change the column 8 view.
-- Keys page (default on instrument tracks) has the 6x6 note grid bottom-left.
+- Keys page (always the starting layout on instrument tracks) has the 6x6 note grid bottom-left. Press Keys a second time in Keys mode for Expanded view.
   The top corner in rows 1 and 2 switches with Left/Right between two pages:
   the arpeggiator page (default) and the filter page; the arrows show the page
   colour (purple for arpeggiator, light blue for filter). There are no top-left
@@ -169,8 +168,8 @@ updates those defaults.
   Column 7 rows 7 and 8 are pitch bend up/down on an instrument track (green,
   pulsing while held; 600 cents/s ramp to +/-200 cents), and the green drum
   velocity modifiers on a drum track. Column 8
-  is the active column 8 view, pattern launch by default. Press Keys again for
-  expanded view.
+  is the active column 8 view, pattern launch by default. Press Keys a second
+  time for expanded view.
 - Expanded view hides the extra controls and shows just the 8x8 note grid.
 - Root notes are light blue; other notes are white. With scale `chromatic`,
   notes outside the XY Brain's current scale are dim/off. An actively playing

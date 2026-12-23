@@ -12,13 +12,13 @@ The pad runs in Programmer mode, with brightness 40. Launch XY has five modes:
 - **Scene mode** (the Drums button between Session and Keys, green scene
   button): all 64 pads become scenes 1 to 64; press a pad to select that scene.
 - **Keys mode** (Keys button): play the isomorphic note grid. On an instrument
-  track, Keys starts on the keys page by default; press Keys again for expanded
-  view, which hides the other controls and shows just the 8x8 grid. On a
-  `loopview` machine track, Keys mode shows the loopview control layout (send
+  track, Keys always starts on the keys page; press Keys a second time for
+  expanded view, which hides the other controls and shows just the 8x8 grid. On
+  a `loopview` machine track, Keys mode shows the loopview control layout (send
   and filter faders, filter controls, loop mutes).
 - **User settings mode** (User button): set root note, scale, launch
-  quantization, new pattern length, scene launch quantization, scene order
-  and Keys layout with the pads.
+  quantization, new pattern length, scene launch quantization and scene order
+  with the pads.
 
 ## Pad and buttons
 
@@ -420,12 +420,12 @@ setting. The modifiers pulse while held and do not send pitch bend.
 
 ### Keys page and expanded view
 
-The Keys layout setting chooses whether Keys mode starts an instrument track on
-the keys page (the default) or in expanded view. Press Keys while Keys mode is
-already open to toggle the layout; press Keys again to switch back. Expanded
-view hides the other controls and shows only the 8x8 isomorphic grid. Leaving
-Keys mode clears the temporary toggle, so the next Keys press starts on the
-saved default again. A drum track keeps its drum layout.
+Keys mode always starts an instrument track on the keys page. Press Keys a
+second time while Keys mode is open to switch to expanded view; press Keys
+again to switch back. Expanded view hides the other controls and shows only the
+8x8 isomorphic grid. Leaving Keys mode clears the toggle, so the next Keys
+press starts on the keys page again, and changing to another instrument track
+also returns to the keys page. A drum track keeps its drum layout.
 
 - Columns 1 to 6, bottom six rows (rows 3 to 8): the 6x6 isomorphic note grid,
   still starting at the bottom-left with the same root, scale and octave.
@@ -473,7 +473,7 @@ the top:
 | 3 | `chromatic` first, then `major`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `minor`, `locrian` in columns 1 to 8 |
 | 4 | Dark |
 | 5 | Dark |
-| 6 | Launch quantization cycle button at column 1; new pattern length cycle button at column 2; scene launch quantization cycle button at column 4; scene order toggle at column 5; Keys layout toggle at column 7; other pads dark |
+| 6 | Launch quantization cycle button at column 1; new pattern length cycle button at column 2; scene launch quantization cycle button at column 4; scene order toggle at column 5; other pads dark |
 | 7 | Dark |
 | 8 (bottom) | Dark (the old Launch XY enable toggle is removed) |
 
@@ -494,10 +494,7 @@ the launch quantization button to cycle through the launch timing choices.
 Press the new pattern length button next to it to cycle 1 to 8 bars; new
 patterns created in Pattern view start at that length (default 1 bar). Press
 the scene launch quantization button (row 6 column 4) to cycle through the
-scene launch timing choices. Press the Keys layout button (row 6 column 7) to
-switch between `keys page` (default: top-corner arpeggiator and filter
-pages, Clear pads, pitch bend, drum velocity modifiers and column 8 views) and `expanded view` (just
-the isomorphic 8x8 grid). Press the pad next to
+scene launch timing choices. Press the pad next to
 scene launch quantization (row 6 column 5) to toggle scene order between
 `scenes descending` and `scenes ascending`. There is no Launchpad key that
 turns Launch XY on or off; the enable setting is reserved for the COM menu.
@@ -508,14 +505,14 @@ green when Brain is on. While Brain is on, the root and scale pads are not
 selected. White keys are white, black keys purple, scale pads light blue,
 quantization buttons dim white when off, `Brain` amber, the new pattern length
 pad green for 1 bar, light blue for 2, purple for 3, amber for 4, pink for 5,
-bright pink for 6, bright magenta for 7 and bright orange for 8, the Keys layout
-pad green for keys page or light blue for expanded view, and the scene order pad
-purple for descending or light blue for ascending. All other pads are dark.
+bright pink for 6, bright magenta for 7 and bright orange for 8, and the scene
+order pad purple for descending or light blue for ascending. All other pads are
+dark.
 
 Each selection shows a centered popup on the XY screen for about 2 seconds, such as
 `root note: C`, `scale: dorian`, `key/scale: brain`, `launch quantization: 1/8`,
-`scene launch quantize: 1/4`, `new pattern length: 2 bars`, `Keys layout: keys
-page`, `Keys layout: expanded view`, `scenes: descending` or `scenes: ascending`.
+`scene launch quantize: 1/4`, `new pattern length: 2 bars`, `scenes: descending`
+or `scenes: ascending`.
 Quick presses apply in order; leaving settings mode clears queued actions.
 Launch XY is on by default. Its enable setting has no pad key now and is
 reserved for the COM menu.
@@ -550,15 +547,14 @@ uses the manual root and scale. If the Brain scale is not available, the saved
 root note is kept and only the root pitch-class pads are lit; other pads stay
 dark.
 
-Settings are saved in `user/launchpad.cfg` on the XY. Version 9 keeps the
-chosen Keys layout; older version files load on the keys page. Key and scale
+Settings are saved in `user/launchpad.cfg` on the XY. The saved Keys layout byte
+is legacy; every config version loads on the keys page. Key and scale
 also save per project in the project companion (`open-xy.launchpad`, version 1)
 when the build includes `pattern_cc`. A project without that section uses the
 saved config defaults, and changing key or scale in User settings updates those
 defaults. Other saved settings: launch quantization, new pattern length, scene
 launch quantization, scene order, Brain flag, custom scale mask and enable
-(default on). Old files migrate: version 8 and 7 custom mask all 12 notes and
-keys page default; version 6 adds new pattern length; version 5 adds scene
+(default on). Old files migrate: version 8 and 7 custom mask all 12 notes; version 6 adds new pattern length; version 5 adds scene
 launch quantization; version 4 and older use scene launch quantization `1/32`;
 version 3 and older use scene order descending; version 2 maps old Brain
 root/scale values to the Brain setting; version 1 uses launch quantization
@@ -590,7 +586,7 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   MIDI task, applies launch and scene launch quantization, pastes one 33-byte
   scene record on the controller path, keeps the track mute across pattern
   changes, and persists the Launch XY settings including scene order, scene
-  launch quantization, new pattern length and Keys layout. New patterns get the selected
+  launch quantization and new pattern length. New patterns get the selected
   length; copying fills an empty slot with the source pattern.
 - `pattern_notes` decodes the Launchpad notes and top controls. In Pattern view
   it silences pad notes, creates, sets track volume and mute with the mixer
@@ -611,13 +607,13 @@ The extension turns on the `pattern_cc` and `pattern_notes` build capabilities.
   mutes a drum pitch by writing its pad level to muted (-30 dB) and restoring
   the saved level on unmute, keeps drum sample notes chromatic past stock's
   Brain map, and reads the Brain's root and scale. On
-  instrument tracks it provides the saved Keys layout (keys page by default, or
-  expanded view) with the top-corner arpeggiator and filter pages, red
+  instrument tracks it starts on the keys page (press Keys again for expanded
+  view) with the top-corner arpeggiator and filter pages, red
   Clear notes and Clear parameters pads in column 7 rows 5 and 6, ramped pitch
   bend and column 8 views.
   In User settings
   mode it maps piano root keys, scales, Brain, custom scale editing,
-  quantization, new pattern length, scene settings and Keys layout pads,
+  quantization, new pattern length and scene settings pads,
   and applies queued settings on the controller path with stock popups.
 - The Launchpad extension drives the USB host, sends Programmer mode, brightness
   and LED changes, and reads the page, mode, Keys or User pad state and grid for

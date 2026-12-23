@@ -101,8 +101,7 @@ inline u8 keys_corner_colour(u32 corner) {
 // A Keys or User settings mode pad: off out of range. User settings pads use
 // green for the selected pad or an active cyclic setting, white keys white,
 // black keys purple (dim white or dim purple when outside the chosen key/scale),
-// scale pads light blue, Brain amber, default Keys layout green for keys page
-// or light blue for expanded view, and new pattern length pads light blue/
+// scale pads light blue, Brain amber, and new pattern length pads light blue/
 // green/purple/amber/pink/bright pink/bright magenta/bright orange for 1 to 8
 // bars. Keys mode: light blue on a root pitch class, white on other notes, off
 // on chromatic notes outside the stock Brain scale, green while an instrument
@@ -161,6 +160,8 @@ inline Led key_led(u32 state, bool recording = false) {
         return Led{(state & 2u) ? kPurple : kDimWhite, false};
     if (state & opxy::pattern_notes::kLedArpToggle)
         return Led{(state & 2u) ? kPurple : kDimWhite, false};
+    // Legacy default Keys layout role; the capability no longer sets
+    // kLedKeyMode because Keys mode always starts on the keys page.
     if (state & opxy::pattern_notes::kLedKeyMode)
         return Led{(state & 2u) ? kGreen : kLightBlue, false};
     if (state & opxy::pattern_notes::kLedNewPatternLength) {

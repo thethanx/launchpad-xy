@@ -535,7 +535,7 @@ def diagram_performance():
 
 def diagram_keys_full():
     svg = SVG(1320, 760, "Keys mode  ·  Expanded view",
-              "8 × 8 isomorphic note grid. Keys mode follows the XY's active track, tracks 1 to 16.")
+              "8 × 8 isomorphic note grid. Shown by pressing Keys a second time on an instrument track in Keys mode.")
     gx, gy, cell, gap = 80, 185, 48, 7
     # simple scale map: root bottom-left, mostly white notes with some dark for visual
     fills = {}
@@ -574,7 +574,7 @@ def diagram_keys_full():
         "Press a pad to play its note.",
         "Release to release it.",
         "Up / Down arrows: shift the active XY track's octave.",
-        "Press Keys again on an instrument track to toggle Keys page.",
+        "Press Keys a second time on an instrument track to return to Keys page.",
         "Expanded view ignores Left / Right.",
     ], size=12, width=265)
     ny = max(400, end + 20)
@@ -587,7 +587,7 @@ def diagram_keys_full():
 
 def diagram_keys_hybrid():
     svg = SVG(1320, 770, "Keys mode  ·  Keys page",
-              "Default instrument track layout. Press Keys again in Keys mode to switch between Keys page and Expanded view.")
+              "Always the starting instrument track layout. Press Keys a second time in Keys mode for Expanded view.")
     gx, gy, cell, gap = 80, 185, 48, 7
     fills = {}
     labels = {}
@@ -670,7 +670,7 @@ def diagram_keys_hybrid():
         "Column 7 rows 5–6: red Clear notes / Clear parameters (hold 0.4 s, then tap again to clear). Rows 7–8: green pitch bend up/down.",
         "Bottom-left 6×6: note grid.",
         "Column 8: active column 8 view (pattern launch by default). Shift + Left / Right changes the view. Hold Shift and press the red next-pattern pad to create and launch the next pattern.",
-        "Press Keys again to switch to Expanded view.",
+        "Press Keys a second time to switch to Expanded view.",
     ], size=10.5, width=265)
     svg.save("08-keys-hybrid.svg")
 
@@ -906,7 +906,7 @@ def diagram_column8_views():
 
 def diagram_user_settings():
     svg = SVG(1320, 820, "User settings mode",
-              "Press User to open. Pads set root, scale, Brain, custom scale, quantization, length, order and Keys layout.")
+              "Press User to open. Pads set root, scale, Brain, custom scale, quantization, length and order.")
     gx, gy, cell, gap = 70, 175, 48, 7
     fills = {}
     labels = {}
@@ -935,9 +935,8 @@ def diagram_user_settings():
     labels[(1, 5)] = "new pat\nlength"
     labels[(3, 5)] = "scene\nquant"
     labels[(4, 5)] = "scene\norder"
-    labels[(6, 5)] = "Keys\nlayout"
-    for c in (0, 1, 3, 4, 6):
-        fills[(c, 5)] = DIM if c != 6 else GREEN
+    for c in (0, 1, 3, 4):
+        fills[(c, 5)] = DIM
     # blank/dark rows
     draw_grid(svg, gx, gy, cell=cell, gap=gap, fills=fills, labels=labels, font=8.5)
     svg.text(gx + 4 * (cell + gap) - gap / 2, gy - 12, "8 × 8 settings grid · rows 1 to 8 top to bottom",
@@ -956,14 +955,14 @@ def diagram_user_settings():
         "Row 6, pad 2: new pattern length. Cycles 1 to 8 bars (default 1).",
         "Row 6, pad 4: scene launch quantization. Uses the same choices as launch quantization.",
         "Row 6, pad 5: scene order. Descending (default, purple) or ascending (light blue).",
-        "Row 6, pad 7: Keys layout. Keys page (green, default) or Expanded view (light blue).",
+        "Row 6, pad 7: dark. The old Keys layout setting is removed; Keys mode always starts on the Keys page.",
         "Other pads are dark. Settings save in the Launch XY settings on the OP-XY. A short popup on the OP-XY screen shows the new setting.",
     ], size=12.5, width=650)
     dy = max(520, end + 20)
     svg.text(586, dy, "Defaults", size=16, weight=800)
     svg.lines(602, dy + 30, [
         "Root C · scale chromatic · Brain off · launch quantization 1/32 · new pattern length 1 bar",
-        "Scene launch quantization 1/32 · scene order descending · Keys layout keys page",
+        "Scene launch quantization 1/32 · scene order descending",
         "Launch XY is on by default. The enable setting has no Launchpad pad now.",
     ], size=12, fill=INK, anchor="start", weight=500, leading=1.45)
     # mini legend chips

@@ -10,7 +10,7 @@ Launch XY turns a Launchpad Mini MK3 into a controller for the OP-XY. You can la
 | Performance page | Release Session while Pattern view is already open. | Play punch-in effects and tape keys, and preview sends. |
 | Scene mode | Press Scene. | Select, save and delete scenes. |
 | Keys mode | Press Keys. | Play notes and drums, use the top-corner arpeggiator and filter pages, pitch bend, drum velocity modifiers and loopview controls. |
-| User settings mode | Press User. | Set root, scale, Brain, custom scale, quantization, pattern length, scene order and Keys layout. |
+| User settings mode | Press User. | Set root, scale, Brain, custom scale, quantization, pattern length and scene order. |
 
 The active mode button is green. Session is amber while the Performance page is open. The other mode buttons are dim white.
 
@@ -147,7 +147,7 @@ In Expanded view and loopview Keys, column 8 is not a fader view. Send 1, Send 2
 
 ### Keys page (instrument track)
 
-On an instrument track, Keys mode starts on the keys page by default. The keys page gives you a 6x6 note grid plus the pads around it.
+On an instrument track, Keys mode always starts on the keys page. The keys page gives you a 6x6 note grid plus the pads around it.
 
 #### Note grid
 
@@ -157,7 +157,7 @@ Press a pad to play its note on the active XY track, and release it to release t
 
 #### Top-corner pages
 
-The top corner has two pages in row 1 and row 2 of columns 1 to 7. Press Left or Right to switch the page. The pages wrap in this order: arpeggiator controls (default) and filter controls. There are no top-left pattern bar controls. Hold Shift and press Left or Right to change the column 8 view instead. Changing the XY active track, switching the Keys layout or leaving Keys mode returns the top corner to the arpeggiator page.
+The top corner has two pages in row 1 and row 2 of columns 1 to 7. Press Left or Right to switch the page. The pages wrap in this order: arpeggiator controls (default) and filter controls. There are no top-left pattern bar controls. Hold Shift and press Left or Right to change the column 8 view instead. Changing the XY active track, switching between the keys page and expanded view, or leaving Keys mode returns the top corner to the arpeggiator page.
 
 The Left and Right arrows show the current top-corner page colour: purple for arpeggiator controls and light blue for filter controls.
 
@@ -204,7 +204,7 @@ All eight pads of column 8 show the selected column 8 view. The default view is 
 
 ### Expanded view
 
-Press Keys while Keys mode is already open to switch to expanded view. Expanded view hides the pads around the grid and shows only the 8x8 note grid. Press Keys again to return to the keys page. Leaving Keys mode resets the toggle, so the next press of Keys uses the Keys layout setting again. Left and Right do nothing in expanded view; they change neither the top-corner page nor column 8. Send 1, Send 2 and Mixer in the right column are dark and do nothing in expanded view. A drum track always keeps its drum layout.
+Press Keys a second time while Keys mode is already open to switch to expanded view. Expanded view hides the pads around the grid and shows only the 8x8 note grid. Press Keys again to return to the keys page. Leaving Keys mode resets the toggle, so the next press of Keys starts on the keys page again. Changing to another instrument track also returns to the keys page. Left and Right do nothing in expanded view; they change neither the top-corner page nor column 8. Send 1, Send 2 and Mixer in the right column are dark and do nothing in expanded view. A drum track always keeps its drum layout.
 
 ### Drum track
 
@@ -262,7 +262,7 @@ Press User to open the settings grid. In this mode the top two rows are root key
 | 2 | White keys C D E F G A B in columns 1 to 7. Custom is at column 8, below Brain. |
 | 3 | Scales: chromatic, major, dorian, phrygian, lydian, mixolydian, minor, locrian in columns 1 to 8. |
 | 4 and 5 | Dark. |
-| 6 | Launch quantization (column 1), new pattern length (column 2), scene launch quantization (column 4), scene order (column 5), Keys layout (column 7). Other pads are dark. |
+| 6 | Launch quantization (column 1), new pattern length (column 2), scene launch quantization (column 4), scene order (column 5). Other pads are dark. |
 | 7 and 8 | Dark. |
 
 ### Root and scale
@@ -294,10 +294,6 @@ Press the new pattern length pad to cycle from 1 to 8 bars (default 1 bar). The 
 ### Scene order
 
 Press the scene order pad to switch between scenes descending and scenes ascending. Descending puts scene 1 at the top-left; ascending puts scene 1 at the bottom-left. The pad is purple for descending and light blue for ascending.
-
-### Keys layout
-
-Press the Keys layout pad to choose the default Keys view for instrument tracks: keys page or expanded view. The pad is green for keys page and light blue for expanded view. You can also press Keys again while in Keys mode to switch views for the current session.
 
 ### Popups and saving
 

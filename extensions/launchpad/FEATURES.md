@@ -12,11 +12,11 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
   an empty scene to save the active scene there; hold Scene and tap Session to
   save it to the next empty scene. Releasing Scene after a save returns to
   Pattern view. Hold Scene 0.4 s in Scene mode for the scene delete view.
-- **Keys**: isomorphic note grid. Starts on the keys page by default; press
-  Keys again for expanded view (just the 8x8 grid). On a `loopview` track,
+- **Keys**: isomorphic note grid. Always starts on the keys page on an instrument
+  track; press Keys a second time for expanded view (just the 8x8 grid). On a `loopview` track,
   shows sends, filter and loop mute controls.
 - **User**: root, scale, Brain, custom scale, launch quantization, new pattern
-  length 1 to 8, scene launch quantization, scene order and Keys layout.
+  length 1 to 8, scene launch quantization and scene order.
 - **Arrows**: page and track bank in Pattern view; octave of the active track
   in Keys mode; Left/Right switch the top-corner pages (arpeggiator, filter)
   in Drum Keys and keys page instrument Keys; Shift+Left/Right cycle
@@ -112,7 +112,7 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
   button is Shift. Shift acts as the create
   modifier in column 8 pattern views. In Expanded view and loopview, Send 1,
   Send 2 and Mixer are dark and do nothing; bars and Shift stay active.
-- Keys page (default on instrument tracks): 6x6 note grid bottom-left; the top
+- Keys page (always the starting layout on instrument tracks; press Keys a second time for Expanded view): 6x6 note grid bottom-left; the top
   corner switches with Left/Right between the Arpeggiator page (default) and
   the Filter page, and the arrows show the page colour (purple, light blue).
   There are no top-left pattern bar pads. Column 7 rows 5 and 6 are Clear notes
@@ -128,7 +128,7 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
   are pitch bend up/down on an instrument track (green, pulsing while held;
   600 cents/s ramp to +/-200 cents), and the green drum velocity modifiers on a
   drum track; column 8 is the active column 8 view (pattern launch by
-  default). Press Keys again for expanded view.
+  default). Press Keys a second time for expanded view.
 - Expanded view hides the extra controls and shows just the 8x8 note grid.
 - Root notes are light blue; other notes white. With `chromatic`, notes outside
   the Brain scale are dim/off. A playing note is green; while recording it is
@@ -167,7 +167,7 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 ## User settings and saving
 
 - Row 6: launch quantization (col 1), new pattern length (col 2), scene launch
-  quantization (col 4), scene order (col 5), Keys layout (col 7).
+  quantization (col 4), scene order (col 5). Col 7 is dark.
 - Rows 2 and 3: root piano keys, Brain and custom scale; chromatic, major,
   dorian, phrygian, lydian, mixolydian, minor, locrian.
 - Key and scale save per project in the project companion (`open-xy.launchpad`)

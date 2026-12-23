@@ -35,7 +35,7 @@ sends MIDI notes and control changes; Launch XY maps them to OP-XY actions.
 | **Performance page** | Press and release Session while in Pattern view | Punch-in FX, tape keys and send previews |
 | **Scene mode** | Press Scene | Select, save and delete scenes |
 | **Keys mode** | Press Keys | Play notes, drum pads, loopview controls and column 8 views |
-| **User settings mode** | Press User | Set root, scale, Brain, custom scale, quantization, lengths, scene order and default Keys layout |
+| **User settings mode** | Press User | Set root, scale, Brain, custom scale, quantization, lengths and scene order |
 
 The active mode button is green. The Session button is amber in the
 Performance page.
@@ -48,7 +48,7 @@ Performance page.
 | **Left / Right arrows** | Pattern view: select track bank 1 (tracks 1–8) or bank 2 (tracks 9–16). Drum Keys and Keys page: switch the top-corner pages (arpeggiator, filter) and show the page colour. Shift + Left / Right cycles the column 8 views. Expanded view, Loopview Keys, Scene mode and User settings mode: no action |
 | **Session** | Select Pattern view on release. In Pattern view, press and release again to open the Performance page. Hold 0.4 s in Pattern view to open the Pattern delete view |
 | **Scene** | Select Scene mode. Hold Scene while tapping a pad or Session to save the active scene. Hold 0.4 s in Scene mode to open the Scene delete view |
-| **Keys** | Select Keys mode. On an instrument track with the normal Keys layout, press Keys again while in Keys mode to switch between Keys page and Expanded view |
+| **Keys** | Select Keys mode. On an instrument track, press Keys a second time while in Keys mode to switch from the Keys page to Expanded view |
 | **User** | Select User settings mode |
 
 In User settings mode, Session, Scene, Keys and User still change mode. The
@@ -199,14 +199,16 @@ tracks start at the normal octave.
 
 On an instrument track, Keys mode has two layouts:
 
-- **Keys page** (default): a 6 × 6 note grid with extra controls.
+- **Keys page** (always the starting layout): a 6 × 6 note grid with extra controls.
 - **Expanded view:** hides the other controls and shows just the 8 × 8 note grid.
   Send 1, Send 2 and Mixer in the right column are dark and do nothing.
 
-Press Keys again while already in Keys mode to switch layouts. Leaving Keys mode
-resets the temporary switch; the next Keys press uses the default Keys layout
-setting (Keys page by default). A drum track always uses **Drum Keys**; a
-loopview track uses **Loopview Keys**.
+Keys mode always starts on the Keys page on an instrument track. Press Keys a
+second time while already in Keys mode to switch to Expanded view; press Keys
+again to return. Leaving Keys mode resets the switch, so the next Keys press
+starts on the Keys page again. Changing to another instrument track also returns
+to the Keys page. A drum track always uses **Drum Keys**; a loopview track uses
+**Loopview Keys**.
 
 ### Expanded view
 
@@ -220,14 +222,14 @@ loopview track uses **Loopview Keys**.
 - With scale `chromatic`, notes in the XY Brain's current scale are bright
   white; other notes are dark.
 - Expanded view ignores Left / Right. Use User settings mode to choose the scale,
-  root, Brain and Keys layout.
+  root and Brain.
 
 ### Keys page
 
 ![Keys mode: Keys page](guide-assets/08-keys-hybrid.png)
 
-Keys page is the default layout for instrument tracks. Use Keys again in Keys
-mode to switch to Expanded view, or choose the default in User settings mode.
+Keys page is always the starting layout for instrument tracks. Use Keys again
+in Keys mode to switch to Expanded view.
 
 - **Top-corner pages, rows 1–2 columns 1–7:** Left / Right switch
   **Arpeggiator** (default) and **Filter**. The arrows show the page colour:
@@ -366,15 +368,14 @@ Press User to open the settings grid.
 | Row 6, pad 2 | **New pattern length** | Cycle 1 to 8 bars (default 1) for newly created patterns |
 | Row 6, pad 4 | **Scene launch quantization** | Same choices as launch quantization |
 | Row 6, pad 5 | **Scene order** | Descending (default, purple) or ascending (light blue) |
-| Row 6, pad 7 | **Keys layout** | Keys page (green, default) or Expanded view (light blue) when entering Keys mode on an instrument track |
 
 Other pads are dark. When you change a setting, a short popup appears on the
 OP-XY screen. Settings are saved on the OP-XY.
 
 **Defaults:** root C, scale chromatic, Brain off, launch quantization 1/32, new
-pattern length 1 bar, scene launch quantization 1/32, scene order descending,
-Keys layout Keys page. Launch XY is on by default. The enable setting has no
-Launchpad pad now and is reserved for the COM menu.
+pattern length 1 bar, scene launch quantization 1/32, scene order descending.
+Launch XY is on by default. The enable setting has no Launchpad pad now and is
+reserved for the COM menu. Row 6, pad 7 (the old Keys layout setting) is dark.
 
 ## Good to know
 
@@ -404,8 +405,8 @@ you change a term.
 | **Keys mode** | Keys view | Keys button mode |
 | **Right button column** | Right column | The 8 physical buttons beside the grid. In Pattern view and Keys mode they are the bar buttons, send buttons, mixer button and Shift pad. In docs, "right column" sometimes means this column, not grid column 8 |
 | **Grid column 8** | Column 8 | The rightmost pad column in the 8 × 8 grid. In Keys mode docs, "column 8" means this pad column |
-| **Keys page** | Hybrid Keys, hybrid layout, Hybrid instrument Keys mode | Default instrument track Keys layout with extra controls |
-| **Expanded view** | Expanded layout, Full Keys, full layout, full 8×8 layout | Instrument track Keys layout with only the 8 × 8 note grid |
+| **Keys page** | Hybrid Keys, hybrid layout, Hybrid instrument Keys mode | Instrument track Keys layout with the 6 × 6 grid and extra controls. Keys mode always starts here |
+| **Expanded view** | Expanded layout, Full Keys, full layout, full 8 × 8 layout | Instrument track Keys layout with only the 8 × 8 note grid. Shown by pressing Keys a second time in Keys mode |
 | **Drum Keys** | Drum page, drum track layout, Drum Keys mode | Drum track Keys layout |
 | **Loopview Keys** | Loopview layout, Loopview machine Keys mode, loopview control layout | Keys layout for a track whose machine is loopview |
 | **Column 8 view** | Column 8 function, column 8 mode | One of the views grid column 8 shows (Pattern launch includes pages 1–8 and 9–16) |
@@ -443,7 +444,7 @@ you change a term.
 | **User settings mode** | User mode, Settings mode, User settings | User button mode |
 | **Brain** | XY Brain, Brain setting | Follows the XY Brain track's root and scale |
 | **Custom scale** | Custom, custom scale edit | Row 2 last pad; tap to select, hold to edit |
-| **Keys layout** | Default Keys layout, default key mode, default key mode setting | Keys page or Expanded view for the next Keys press on an instrument track |
+| **Keys layout setting** | Default Keys layout, default key mode, default key mode setting | Removed setting for the next Keys press. Keys mode always starts on the Keys page; press Keys a second time for Expanded view |
 
 ## Editing this guide
 

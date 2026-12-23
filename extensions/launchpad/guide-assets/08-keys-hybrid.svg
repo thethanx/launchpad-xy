@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1320" height="770" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">Keys mode  ·  Keys page</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Default instrument track layout. Press Keys again in Keys mode to switch between Keys page and Expanded view.</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Always the starting instrument track layout. Press Keys a second time in Keys mode for Expanded view.</text>
 <rect x="80" y="185" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="104.0" y="207.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">arp</text>
 <text x="104.0" y="216.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">on</text>
@@ -143,5 +143,6 @@
 <text x="988" y="467.7600000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">view. Hold Shift and press the red next-pattern</text>
 <text x="988" y="481.62000000000023" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">pad to create and launch the next pattern.</text>
 <circle cx="976" cy="499.48000000000025" r="3" fill="#00a6ff"/>
-<text x="988" y="503.48000000000025" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Press Keys again to switch to Expanded view.</text>
+<text x="988" y="503.48000000000025" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Press Keys a second time to switch to Expanded</text>
+<text x="988" y="517.3400000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">view.</text>
 </svg>

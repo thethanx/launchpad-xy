@@ -87,7 +87,6 @@ The hex values are converted from Novation's 6-bit RGB palette (0 to 63 per chan
 | User settings | White key / Black key outside chosen key/scale | Dim white (1) / Dim purple (51) |
 | User settings | Scale pad / Quantization buttons | Light blue (37) / Dim white (1) |
 | User settings | New pattern length, 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 bars | Green (21) / Light blue (37) / Purple (49) / Amber (9) / Pink (82) / Bright pink (95) / Bright magenta (53) / Bright orange (96) |
-| User settings | Keys layout, expanded view / keys page | Light blue (37) / Green (21) |
 | User settings | Selected root, scale or active quantization button | Green (21) |
 | User settings | Brain pad, off / on | Amber (9) / Green (21) |
 | User settings | Custom scale edit: root / included note / off note | Green (21) / White (3), pulsing / Dim red (7) |

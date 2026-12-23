@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#586574"/></marker></defs>
 <rect width="1320" height="820" fill="#ffffff"/>
 <text x="36" y="46" font-size="26" fill="#1b2430" text-anchor="start" font-weight="800">User settings mode</text>
-<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Press User to open. Pads set root, scale, Brain, custom scale, quantization, length, order and Keys layout.</text>
+<text x="36" y="72" font-size="14" fill="#586574" text-anchor="start" font-weight="500">Press User to open. Pads set root, scale, Brain, custom scale, quantization, length and order.</text>
 <rect x="70" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="94.0" y="201.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">C#</text>
 <rect x="125" y="175" width="48" height="48" fill="#6c46f5" rx="9"/>
@@ -79,9 +79,7 @@
 <text x="314.0" y="472.0025" font-size="8.5" fill="#101820" text-anchor="middle" font-weight="700">scene</text>
 <text x="314.0" y="481.7775" font-size="8.5" fill="#101820" text-anchor="middle" font-weight="700">order</text>
 <rect x="345" y="450" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
-<rect x="400" y="450" width="48" height="48" fill="#12c46b" rx="9"/>
-<text x="424.0" y="472.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">Keys</text>
-<text x="424.0" y="481.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">layout</text>
+<rect x="400" y="450" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="455" y="450" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="70" y="505" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="125" y="505" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
@@ -122,13 +120,14 @@
 <circle cx="590" cy="337.5" r="3" fill="#00a6ff"/>
 <text x="602" y="341.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Row 6, pad 5: scene order. Descending (default, purple) or ascending (light blue).</text>
 <circle cx="590" cy="362.0" r="3" fill="#00a6ff"/>
-<text x="602" y="366.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Row 6, pad 7: Keys layout. Keys page (green, default) or Expanded view (light blue).</text>
-<circle cx="590" cy="386.5" r="3" fill="#00a6ff"/>
-<text x="602" y="390.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Other pads are dark. Settings save in the Launch XY settings on the OP-XY. A short popup on the OP-</text>
-<text x="602" y="407.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">XY screen shows the new setting.</text>
+<text x="602" y="366.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Row 6, pad 7: dark. The old Keys layout setting is removed; Keys mode always starts on the Keys</text>
+<text x="602" y="382.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">page.</text>
+<circle cx="590" cy="403.0" r="3" fill="#00a6ff"/>
+<text x="602" y="407.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Other pads are dark. Settings save in the Launch XY settings on the OP-XY. A short popup on the OP-</text>
+<text x="602" y="423.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">XY screen shows the new setting.</text>
 <text x="586" y="520" font-size="16" fill="#1b2430" text-anchor="start" font-weight="800">Defaults</text>
 <text x="602" y="536.6800000000001" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Root C · scale chromatic · Brain off · launch quantization 1/32 · new pattern length 1 bar</text>
-<text x="602" y="554.08" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Scene launch quantization 1/32 · scene order descending · Keys layout keys page</text>
+<text x="602" y="554.08" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Scene launch quantization 1/32 · scene order descending</text>
 <text x="602" y="571.48" font-size="12" fill="#1b2430" text-anchor="start" font-weight="500">Launch XY is on by default. The enable setting has no Launchpad pad now.</text>
 <rect x="586" y="680" width="75.52000000000001" height="24" fill="#ff5a1f" rx="12"/>
 <text x="623.76" y="696.5" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Brain on</text>

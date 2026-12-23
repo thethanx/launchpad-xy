@@ -1009,8 +1009,8 @@ int main() {
     fake_key_state[0][2] = 1 | 2 | opxy::pattern_notes::kLedQuant;     // launch quantization active
     fake_key_state[1][2] = 1 | opxy::pattern_notes::kLedNewPatternLength | (2u << 1); // new length 3 bars
     fake_key_state[1][1] = 1 | opxy::pattern_notes::kLedNewPatternLength | (7u << 1); // new length 8 bars
-    fake_key_state[6][2] = 1 | 2 | opxy::pattern_notes::kLedKeyMode;    // default layout keys page
-    fake_key_state[5][2] = 1 | opxy::pattern_notes::kLedKeyMode;        // default layout expanded view
+    fake_key_state[6][2] = 1 | 2 | opxy::pattern_notes::kLedKeyMode;    // legacy keys page role
+    fake_key_state[5][2] = 1 | opxy::pattern_notes::kLedKeyMode;        // legacy expanded role
     fake_key_state[3][2] = 1 | 2 | opxy::pattern_notes::kLedSceneQuant; // scene launch quantization active
     fake_key_state[4][2] = 1 | opxy::pattern_notes::kLedSceneOrder;    // scenes descending
     sent_count = 0;
@@ -1028,8 +1028,8 @@ int main() {
     CHECK(has_message(0x09, 0x90, pad_note(5, 0), 21));   // launch quantization active
     CHECK(has_message(0x09, 0x90, pad_note(5, 1), 49));   // new pattern length 3 bars purple
     CHECK(has_message(0x09, 0x90, pad_note(6, 1), 96));   // new pattern length 8 bars bright orange
-    CHECK(has_message(0x09, 0x90, pad_note(5, 6), 21));   // keys page default green
-    CHECK(has_message(0x09, 0x90, pad_note(5, 5), 37));   // expanded view light blue
+    CHECK(has_message(0x09, 0x90, pad_note(5, 6), 21));   // legacy keys page role green
+    CHECK(has_message(0x09, 0x90, pad_note(5, 5), 37));   // legacy expanded role light blue
     CHECK(has_message(0x09, 0x90, pad_note(5, 3), 21));   // scene launch quantization active
     CHECK(has_message(0x09, 0x90, pad_note(5, 4), 49));   // scene order descending purple
     CHECK(has_message(0x0b, 0xb0, cc::keys, 1));          // Keys dim
