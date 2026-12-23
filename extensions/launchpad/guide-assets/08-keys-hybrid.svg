@@ -14,11 +14,12 @@
 <rect x="300" y="185" width="48" height="48" fill="#ff3d3d" rx="9"/>
 <text x="324.0" y="207.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">clr</text>
 <text x="324.0" y="216.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">notes</text>
-<rect x="355" y="185" width="48" height="48" fill="#12c46b" rx="9"/>
+<rect x="355" y="185" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="379.0" y="211.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">arp</text>
-<rect x="410" y="185" width="48" height="48" fill="#12c46b" rx="9"/>
+<rect x="410" y="185" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="434.0" y="211.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">hold</text>
-<rect x="465" y="185" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="465" y="185" width="48" height="48" fill="#00a6ff" rx="9"/>
+<text x="489.0" y="211.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
 <rect x="80" y="240" width="48" height="48" fill="#c12686" rx="9"/>
 <text x="104.0" y="266.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
 <rect x="135" y="240" width="48" height="48" fill="#c12686" rx="9"/>
@@ -30,48 +31,49 @@
 <rect x="300" y="240" width="48" height="48" fill="#ff3d3d" rx="9"/>
 <text x="324.0" y="262.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">clr</text>
 <text x="324.0" y="271.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">params</text>
-<rect x="355" y="240" width="48" height="48" fill="#00a6ff" rx="9"/>
+<rect x="355" y="240" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="379.0" y="266.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">rate-</text>
-<rect x="410" y="240" width="48" height="48" fill="#00a6ff" rx="9"/>
+<rect x="410" y="240" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="434.0" y="266.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">rate+</text>
-<rect x="465" y="240" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="465" y="240" width="48" height="48" fill="#8a94a3" rx="9"/>
+<text x="489.0" y="266.89" font-size="8.5" fill="#101820" text-anchor="middle" font-weight="700">2</text>
 <rect x="80" y="295" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="135" y="295" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="190" y="295" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="245" y="295" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="300" y="295" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="355" y="295" width="48" height="48" fill="#f6f8fb" rx="9"/>
-<rect x="410" y="295" width="48" height="48" fill="#00a6ff" rx="9"/>
+<rect x="410" y="295" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="434.0" y="321.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">type+</text>
-<rect x="465" y="295" width="48" height="48" fill="#00a6ff" rx="9"/>
-<text x="489.0" y="321.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">vol</text>
+<rect x="465" y="295" width="48" height="48" fill="#ff3d3d" rx="9"/>
+<text x="489.0" y="321.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">3 next</text>
 <rect x="80" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="135" y="350" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="190" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="245" y="350" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="300" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="355" y="350" width="48" height="48" fill="#f6f8fb" rx="9"/>
-<rect x="410" y="350" width="48" height="48" fill="#00a6ff" rx="9"/>
+<rect x="410" y="350" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="434.0" y="376.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">type-</text>
-<rect x="465" y="350" width="48" height="48" fill="#d9dee6" rx="9"/>
+<rect x="465" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="405" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="135" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="190" y="405" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="245" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="300" y="405" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="355" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
-<rect x="410" y="405" width="48" height="48" fill="#00a6ff" rx="9"/>
+<rect x="410" y="405" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="434.0" y="431.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">oct+</text>
-<rect x="465" y="405" width="48" height="48" fill="#d9dee6" rx="9"/>
+<rect x="465" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="460" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="135" y="460" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="190" y="460" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="245" y="460" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="300" y="460" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="355" y="460" width="48" height="48" fill="#f6f8fb" rx="9"/>
-<rect x="410" y="460" width="48" height="48" fill="#00a6ff" rx="9"/>
+<rect x="410" y="460" width="48" height="48" fill="#6c46f5" rx="9"/>
 <text x="434.0" y="486.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">oct-</text>
-<rect x="465" y="460" width="48" height="48" fill="#d9dee6" rx="9"/>
+<rect x="465" y="460" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="515" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="135" y="515" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="190" y="515" width="48" height="48" fill="#f6f8fb" rx="9"/>
@@ -81,7 +83,7 @@
 <rect x="410" y="515" width="48" height="48" fill="#12c46b" rx="9"/>
 <text x="434.0" y="537.0024999999999" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">bend</text>
 <text x="434.0" y="546.7774999999999" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">up</text>
-<rect x="465" y="515" width="48" height="48" fill="#d9dee6" rx="9"/>
+<rect x="465" y="515" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="570" width="48" height="48" fill="#00a6ff" rx="9"/>
 <text x="104.0" y="596.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">root</text>
 <rect x="135" y="570" width="48" height="48" fill="#f6f8fb" rx="9"/>
@@ -92,8 +94,7 @@
 <rect x="410" y="570" width="48" height="48" fill="#12c46b" rx="9"/>
 <text x="434.0" y="592.0024999999999" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">bend</text>
 <text x="434.0" y="601.7774999999999" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">down</text>
-<rect x="465" y="570" width="48" height="48" fill="#6e2929" rx="9"/>
-<text x="489.0" y="596.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">mute</text>
+<rect x="465" y="570" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <text x="241.5" y="171" font-size="10.5" fill="#586574" text-anchor="middle" font-weight="700">Cols 1–6</text>
 <text x="434.0" y="171" font-size="10.5" fill="#586574" text-anchor="middle" font-weight="700">Col 7</text>
 <text x="489.0" y="171" font-size="10.5" fill="#586574" text-anchor="middle" font-weight="700">Col 8</text>
@@ -122,22 +123,23 @@
 <text x="988" y="206" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Top-left 2×4: Keys track pattern bars 1–8</text>
 <text x="988" y="220.52" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">(white 1–4, pink 5–8).</text>
 <circle cx="976" cy="239.04000000000002" r="3" fill="#00a6ff"/>
-<text x="988" y="243.04000000000002" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Column 5 rows 1–2: red Clear notes and Clear</text>
-<text x="988" y="257.56" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">parameters (hold 0.4 s).</text>
-<circle cx="976" cy="276.08" r="3" fill="#00a6ff"/>
-<text x="988" y="280.08" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Columns 6–7: arp toggle, hold, rate, type and</text>
-<text x="988" y="294.59999999999997" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">octave controls.</text>
-<circle cx="976" cy="313.11999999999995" r="3" fill="#00a6ff"/>
-<text x="988" y="317.11999999999995" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Bottom-left 6×6: note grid.</text>
-<circle cx="976" cy="335.63999999999993" r="3" fill="#00a6ff"/>
-<text x="988" y="339.63999999999993" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Column 7 rows 7–8: pitch bend up and down</text>
-<text x="988" y="354.1599999999999" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">(green).</text>
-<circle cx="976" cy="372.6799999999999" r="3" fill="#00a6ff"/>
-<text x="988" y="376.6799999999999" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Column 8: active column 8 view (volume by</text>
-<text x="988" y="391.1999999999999" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">default).</text>
-<circle cx="976" cy="409.71999999999986" r="3" fill="#00a6ff"/>
-<text x="988" y="413.71999999999986" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Left / Right arrows cycle column 8 and show</text>
-<text x="988" y="428.23999999999984" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">the current view colour.</text>
-<circle cx="976" cy="446.7599999999998" r="3" fill="#00a6ff"/>
-<text x="988" y="450.7599999999998" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Press Keys again to switch to Expanded view.</text>
+<text x="988" y="243.04000000000002" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Column 5 rows 1–2: red Clear notes / Clear</text>
+<text x="988" y="257.56" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">parameters (hold 0.4 s, then tap again to</text>
+<text x="988" y="272.08" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">clear or the other pad to cancel).</text>
+<circle cx="976" cy="290.59999999999997" r="3" fill="#00a6ff"/>
+<text x="988" y="294.59999999999997" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Columns 6–7: purple arp toggle, hold, rate,</text>
+<text x="988" y="309.11999999999995" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">type and octave controls.</text>
+<circle cx="976" cy="327.63999999999993" r="3" fill="#00a6ff"/>
+<text x="988" y="331.63999999999993" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Bottom-left 6×6: note grid.</text>
+<circle cx="976" cy="350.1599999999999" r="3" fill="#00a6ff"/>
+<text x="988" y="354.1599999999999" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Column 7 rows 7–8: pitch bend up and down</text>
+<text x="988" y="368.6799999999999" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">(green).</text>
+<circle cx="976" cy="387.1999999999999" r="3" fill="#00a6ff"/>
+<text x="988" y="391.1999999999999" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Column 8: active column 8 view (pattern launch</text>
+<text x="988" y="405.71999999999986" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">by default).</text>
+<circle cx="976" cy="424.23999999999984" r="3" fill="#00a6ff"/>
+<text x="988" y="428.23999999999984" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Left / Right arrows cycle column 8 and show</text>
+<text x="988" y="442.7599999999998" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">the current view colour.</text>
+<circle cx="976" cy="461.2799999999998" r="3" fill="#00a6ff"/>
+<text x="988" y="465.2799999999998" font-size="11" fill="#1b2430" text-anchor="start" font-weight="500">Press Keys again to switch to Expanded view.</text>
 </svg>

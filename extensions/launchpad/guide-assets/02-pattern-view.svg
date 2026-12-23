@@ -139,20 +139,20 @@
 <text x="1088.37" y="298.5" font-size="10.5" fill="#101820" text-anchor="middle" font-weight="700">Existing empty pattern</text>
 <rect x="1012" y="308" width="169.75" height="24" fill="#d9dee6" rx="12"/>
 <text x="1096.875" y="324.5" font-size="10.5" fill="#1b2430" text-anchor="middle" font-weight="700">Empty pattern playing now</text>
-<rect x="1012" y="334" width="203.77" height="24" fill="#ff3d3d" rx="12"/>
-<text x="1113.885" y="350.5" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">Muted track / Shift create pads</text>
+<rect x="1012" y="334" width="192.43" height="24" fill="#ff3d3d" rx="12"/>
+<text x="1108.215" y="350.5" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="700">Muted track / next create pad</text>
 <rect x="1012" y="360" width="113.05000000000001" height="24" fill="#232a35" rx="12" stroke="#35404e" stroke-width="1"/>
 <text x="1068.525" y="376.5" font-size="10.5" fill="#9aa5b5" text-anchor="middle" font-weight="700">Missing pattern</text>
 <text x="1012" y="410" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Launch and create</text>
 <circle cx="1016" cy="435" r="3" fill="#00a6ff"/>
 <text x="1028" y="439" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Press a pattern pad to launch it.</text>
 <circle cx="1016" cy="458.18" r="3" fill="#00a6ff"/>
-<text x="1028" y="462.18" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold Shift: red pads below the last</text>
-<text x="1028" y="477.36" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">existing pattern create and launch the</text>
-<text x="1028" y="492.54" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">next pattern.</text>
+<text x="1028" y="462.18" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold Shift: only the next pattern pad</text>
+<text x="1028" y="477.36" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">turns red; press it to create and launch</text>
+<text x="1028" y="492.54" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">it.</text>
 <circle cx="1016" cy="511.72" r="3" fill="#00a6ff"/>
 <text x="1028" y="515.72" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Hold a used pad, then press an empty pad</text>
-<text x="1028" y="530.9" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">or a red Shift create pad to copy it.</text>
+<text x="1028" y="530.9" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">or the red next-pattern pad to copy it.</text>
 <circle cx="1016" cy="550.0799999999999" r="3" fill="#00a6ff"/>
 <text x="1028" y="554.0799999999999" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Release the held pad to end the copy.</text>
 <text x="1012" y="600" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Active pattern</text>

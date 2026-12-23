@@ -61,11 +61,12 @@ arrows and right button column do nothing there.
 - Columns are the tracks in the current track bank. Rows are the patterns on
   the current page.
 - Press a pattern pad to launch that track's pattern.
-- Hold the **Shift pad**. Every pad below the track's last existing pattern
-  turns red. Press a red **create pad** to copy the last pattern, clear its notes,
-  set the new pattern length and launch it. Without Shift, those pads are dark.
-- Hold a used pattern pad, then press an empty pad or a red Shift create pad to
-  copy the pattern without launching it. Release the held pad to end the copy.
+- Hold the **Shift pad**. Only the next pattern pad turns red. Press it to copy
+  the last pattern, clear its notes, set the new pattern length and launch it.
+  Other pads below the last pattern stay dark and inert.
+- Hold a used pattern pad, then press an empty pad or the red Shift
+  next-pattern pad to copy the pattern without launching it. Release the held
+  pad to end the copy.
 - The bottom button of the right button column is the **Shift pad**. Hold it
   while pressing another control to use its alternate function.
 - A muted track turns its whole grid column red. The mute stays when the
@@ -74,7 +75,7 @@ arrows and right button column do nothing there.
   blue-green (33, pulsing) and its other patterns with notes are dim light
   blue-green (35). Existing empty patterns are dim white and pulse when they
   play (light blue-green on the selected track). Missing patterns are dark;
-  create pads are only red while Shift is held.
+  only the next pattern pad is red, and only while Shift is held.
 - The active pattern is the last pattern you launch on the pad, or the current
   pattern of the selected track. Selecting another track on the XY switches the
   active pattern to that track's current pattern. The bar buttons show its
@@ -214,22 +215,24 @@ mode to switch to Expanded view, or choose the default in User settings mode.
   playing bar pulses in its colour and bars past the length are dark. Press a
   pad to set the pattern length.
 - **Column 5, rows 1–2:** red **Clear notes** and **Clear parameters** pads.
-  Hold one for 0.4 s until it pulses, then release to apply. Clear notes
-  removes the pattern notes and keeps locks; Clear parameters zeroes step
-  locks, masks and slide and keeps notes.
+  Hold one for 0.4 s until it pulses, then release. Press the same pad again
+  to clear; press the other Clear pad to cancel. Clear notes removes the
+  pattern notes and keeps locks; Clear parameters zeroes step locks, masks and
+  slide and keeps notes.
 - **Bottom-left 6 × 6 pads:** the note grid, with the same root, scale and
   octave as Expanded view.
-- **Columns 6–7, arpeggiator controls:** column 6 row 1 is the Arpeggiator
-  toggle (green when on, dim white when off). Column 7 row 1 is Hold (green
-  when Hold is on with the arp on, dim white otherwise). Rate down and up are
-  at row 2 (columns 6 and 7), type up and down at column 7 rows 3 and 4, and
-  octave up and down at column 7 rows 5 and 6. Option pads are light blue
-  while the arpeggiator is on and dim white while it is off; presses do
+- **Columns 6–7, arpeggiator controls:** these control the selected Keys
+  track, independent of the XY's selected track. Column 6 row 1 is the
+  Arpeggiator toggle (purple when on, dim white when off). Column 7 row 1 is
+  Hold (purple when Hold is on with the arp on, dim white otherwise). Rate down
+  and up are at row 2 (columns 6 and 7), type up and down at column 7 rows 3
+  and 4, and octave up and down at column 7 rows 5 and 6. Option pads are
+  purple while the arpeggiator is on and dim white while it is off; presses do
   nothing while it is off except the toggle.
 - **Column 7, rows 7–8:** pitch bend up (row 7) and down (row 8). Both pads
   are green and pulse while held.
-- **Grid column 8:** the active column 8 view (track volume by default). Left /
-  Right arrows cycle the views. See [Column 8 views](#column-8-views).
+- **Grid column 8:** the active column 8 view (pattern launch by default).
+  Left / Right arrows cycle the views. See [Column 8 views](#column-8-views).
 
 ### Drum Keys
 
@@ -241,18 +244,19 @@ Drum Keys is used when the Keys track is a drum track.
   (white), second row is bars 5 to 8 (pink). Press a pad to set the Keys
   track's current pattern length.
 - **Column 5, rows 1–2:** red Clear notes and Clear parameters pads. Hold
-  0.4 s until the pad pulses, then release to apply.
+  0.4 s until the pad pulses, then release. Press the same pad again to clear;
+  press the other Clear pad to cancel.
 - **Bottom-left 6 × 4 pads:** 24 drum pads, light blue (rows 5–8). A pad
   without a sample stays dark and silent. A drum pad turns white while its
   note plays. Rows 3–4 of columns 1–6 are dark.
-- **Columns 6–7:** the same arpeggiator controls as Keys page: toggle at
-  column 6 row 1, hold at column 7 row 1, rate down/up at row 2, type up/down
-  at column 7 rows 3/4, octave up/down at column 7 rows 5/6.
+- **Columns 6–7:** the same arpeggiator controls as Keys page, for the selected
+  Keys track: toggle at column 6 row 1, hold at column 7 row 1, rate down/up at
+  row 2, type up/down at column 7 rows 3/4, octave up/down at column 7 rows 5/6.
 - **Drum mute modifier:** the red pad at the bottom of grid column 7. Hold it
   and tap a drum pad to mute it (pad level set to muted -30 dB and live hits
   blocked). Hold it and tap a muted pad to restore the saved level.
-- **Grid column 8:** the active column 8 view (track volume by default). Left /
-  Right arrows cycle the views. See [Column 8 views](#column-8-views).
+- **Grid column 8:** the active column 8 view (pattern launch by default).
+  Left / Right arrows cycle the views. See [Column 8 views](#column-8-views).
 
 ### Loopview Keys
 
@@ -282,34 +286,38 @@ In **Drum Keys** and **Keys page**, Left / Right arrows cycle what grid column
 8 does. Pattern bars are not a column 8 view: they are in the top-left 2 × 4
 box. The views wrap in this order:
 
-1. **General volume** — default. Rows 1 to 7 set the track volume; the bottom
-   pad toggles track mute. Current level is light blue.
-2. **Send 1 volume** — rows set the stored FX I send level. Current level is
+1. **Pattern launch** — default. **Patterns 1–8** first (top pad pattern 1,
+   bottom pad pattern 8), then **Patterns 9–16** (top pad pattern 9, bottom
+   pad pattern 16) when the track has notes there. Press an existing pattern
+   pad to launch it. Only the next pattern pad is red; press it to create and
+   launch the next pattern.
+2. **Velocity** — rows 0 to 7 set the velocity of notes sent to the Keys track
+   in Keys mode, from 16 on the bottom row to 127 on the top row. The default
+   is the top row, 127. Current level is light blue-green.
+3. **General volume** — rows 1 to 7 set the track volume; the bottom pad
+   toggles track mute. Current level is light blue.
+4. **Send 1 volume** — rows set the stored FX I send level. Current level is
    green.
-3. **Send 2 volume** — rows set the stored FX II send level. Current level is
+5. **Send 2 volume** — rows set the stored FX II send level. Current level is
    light blue.
-4. **Patterns 1–8** — top pad is pattern 1, bottom pad is pattern 8. Press a
-   pad to launch an existing pattern. Press a red create pad below the last
-   existing pattern to create and launch the next pattern.
-5. **Patterns 9–16** — top pad is pattern 9, bottom pad is pattern 16. Skipped
-   when the track has no notes in patterns 9 to 16.
 
 In these views the Left and Right arrows show the current view's colour:
-light blue for General volume, green for Send 1, purple for Send 2, amber for
-Patterns 1–8 and pink for Patterns 9–16. The keys and drum pads keep their
-normal colours. In Expanded view, Loopview Keys and other modes without a
-column 8 view the arrows are dark.
+amber for Patterns 1–8, pink for Patterns 9–16, light blue-green for Velocity,
+light blue for General volume, green for Send 1 and purple for Send 2. The keys
+and drum pads keep their normal colours. In Expanded view, Loopview Keys and
+other modes without a column 8 view the arrows are dark.
 
 Pattern views use the Pattern view pad colours: light blue for a pattern with
 notes (pulsing while queued or playing), dim white for an existing empty pattern
-(pulsing while it plays), red for create pads below the last existing pattern,
-and dark for missing pads. Pattern views treat Shift as always on, so every red
-pad below the last existing pattern creates the next pattern.
+(pulsing while it plays), red only on the next pattern pad, and dark for missing
+pads. Pattern views treat Shift as always on, so pressing the red next-pattern
+pad creates and launches the next pattern; pads after it do nothing.
 
 For faders, rows below the current level are dim white and rows above are dark.
-Send rows run from off at the bottom to 100% at the top.
+Velocity rows run from 16 at the bottom to 127 at the top. Send rows run from
+off at the bottom to 100% at the top.
 
-Column 8 returns to General volume when you change track, toggle between Keys
+Column 8 returns to Pattern launch when you change track, toggle between Keys
 page and Expanded view, or leave Keys mode. **Expanded view ignores Left /
 Right.** Patterns 9–16 is also skipped if it becomes empty.
 
@@ -371,9 +379,10 @@ you change a term.
 | **Expanded view** | Expanded layout, Full Keys, full layout, full 8×8 layout | Instrument track Keys layout with only the 8 × 8 note grid |
 | **Drum Keys** | Drum page, drum track layout, Drum Keys mode | Drum track Keys layout |
 | **Loopview Keys** | Loopview layout, Loopview machine Keys mode, loopview control layout | Keys layout for a track whose machine is loopview |
-| **Column 8 view** | Column 8 function, column 8 mode | One of the five things grid column 8 shows |
+| **Column 8 view** | Column 8 function, column 8 mode | One of the views grid column 8 shows (Pattern launch includes pages 1–8 and 9–16) |
 | **Pattern bars** | Bars view, active pattern bars, pattern bar pads | Top-left 2 × 4 box in Keys page and Drum Keys; don't confuse with **Bar buttons** in Pattern view |
-| **General volume** | Track volume, volume fader, volume view | Default column 8 view. The Pattern view equivalent is the **Mixer page** |
+| **General volume** | Track volume, volume fader, volume view | Column 8 track volume view. The Pattern view equivalent is the **Mixer page** |
+| **Velocity** | Keys velocity, velocity fader, velocity view | Column 8 view that sets the velocity of notes sent to the Keys track in Keys mode |
 | **Send 1 volume** | Send 1, FX I, FX I send, Send 1 fader | Column 8 FX I send level view |
 | **Send 2 volume** | Send 2, FX II, FX II send, Send 2 fader | Column 8 FX II send level view |
 | **Patterns 1–8** | Page 1 | First column 8 pattern view; also the Pattern view page name |
@@ -384,10 +393,10 @@ you change a term.
 | **Mixer button** | Mixer, volume button | Seventh button of the right button column in Pattern view |
 | **Mixer page** | Mixer faders, volume page | Fader page opened by the Mixer button |
 | **Shift pad** | Shift button, Shift modifier, purple bottom button | Bottom button of the right button column in Pattern view. Hold it while pressing another control for its alternate function |
-| **Create pad** | Create pad for the next pattern, next-pattern pad | Red pad below the last existing pattern while Shift is held in Pattern view, or in Keys patterns views where Shift is always on |
-| **Clear notes / Clear parameters** | Clear pads, clear pattern pads | Red column 5 rows 1–2 pads in Keys page and Drum Keys; hold 0.4 s then release |
+| **Create pad** | Create pad for the next pattern, next-pattern pad | The single red next-pattern pad while Shift is held in Pattern view, or in Keys patterns views where Shift is always on |
+| **Clear notes / Clear parameters** | Clear pads, clear pattern pads | Red column 5 rows 1–2 pads in Keys page and Drum Keys; hold 0.4 s to arm, then press the same pad to clear or the other Clear pad to cancel |
 | **Fader page** | Temporary fader page, preview page, latched page | Send or Mixer overlay on the grid |
-| **Pattern delete view** | Pattern delete mode | Opened by holding Session 0.4 s in Pattern view. Hold a pattern pad 0.4 s then release to delete it |
+| **Pattern delete view** | Pattern delete mode | Opened by holding Session 0.4 s in Pattern view. Hold a pattern pad 0.4 s until it pulses, then release to delete it |
 | **Scene delete view** | Scene delete mode | Opened by holding Scene 0.4 s in Scene mode |
 | **Punch-in FX** | Punch-in effects | Performance page effects |
 | **Percussion FX** | Drum effects, percussion effects | Bottom-left 4×3 punch-in group in Performance page |

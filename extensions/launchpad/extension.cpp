@@ -117,7 +117,8 @@ void send_leds() {
     const u32 keys_column8 = keys ? opxy::pattern_notes::keys_column8()
                                   : opxy::pattern_notes::kKeysColumn8None;
     const u32 keys_fader = keys &&
-        (keys_column8 == opxy::pattern_notes::kKeysColumn8Volume ||
+        (keys_column8 == opxy::pattern_notes::kKeysColumn8Velocity ||
+         keys_column8 == opxy::pattern_notes::kKeysColumn8Volume ||
          keys_column8 == opxy::pattern_notes::kKeysColumn8Send1 ||
          keys_column8 == opxy::pattern_notes::kKeysColumn8Send2)
         ? opxy::pattern_notes::keys_column8_fader()
@@ -143,10 +144,14 @@ void send_leds() {
                     const u32 level = 7u - row;
                     if (keys_column8 == opxy::pattern_notes::kKeysColumn8Volume && !level)
                         led = mute_pad_led(view.grid.muted[keys_track] != 0);
-                    else
-                        led = send_fader_led(level, keys_fader,
-                                             keys_column8 == opxy::pattern_notes::kKeysColumn8Send1
-                                                 ? kGreen : kLightBlue);
+                    else {
+                        const u8 colour =
+                            keys_column8 == opxy::pattern_notes::kKeysColumn8Velocity
+                                ? kLightBlueGreen
+                            : keys_column8 == opxy::pattern_notes::kKeysColumn8Send1
+                                ? kGreen : kLightBlue;
+                        led = send_fader_led(level, keys_fader, colour);
+                    }
                 }
             } else if (keys || settings || performance) {
                 led = key_led(key_states[(7 - row) * 8 + column], keys_recording);
@@ -158,7 +163,8 @@ void send_leds() {
                 else
                     led = send_fader_led(7 - row, fader_levels[column], fader_colour);
             } else if (pattern_delete) {
-                led = pattern_delete_led(view.grid, bank * 8 + column, page * 8 + row);
+                led = pattern_delete_led(view.grid, bank * 8 + column, page * 8 + row,
+                                         opxy::pattern_notes::pattern_delete_hold());
             } else {
                 const u32 grid_track = bank * 8 + column;
                 led = pad_led(view.grid, grid_track, page * 8 + row, playing,

@@ -36,8 +36,8 @@ struct Led { u8 value; bool pulse; };
 // The pad for one track's pattern: dim white when the pattern exists and is
 // empty (pulsing when it plays), otherwise dark for missing slots; with
 // create_shift set (the Shift pad held, or a keys patterns view where Shift is
-// always on), the pads below the track's last pattern are red, and tapping one
-// creates the next pattern; purple when it has notes on tracks 9 to 16, light
+// always on), only the next pattern pad is red and tapping it creates the next
+// pattern; purple when it has notes on tracks 9 to 16, light
 // blue on tracks 1 to 8; pulsing in that colour while the pattern is queued or
 // playing. On a muted track the whole column is red (including empty, missing
 // and create pads), pulsing on the queued or playing pad. In Pattern view the
@@ -56,7 +56,8 @@ inline Led pad_led(const Grid& grid, u32 track, u32 pattern, bool playing,
     }
     const u32 count = grid.counts[track];
     if (pattern >= count) {
-        if (!create_shift || count >= 16) return Led{kOff, false};
+        if (!create_shift || pattern != count || count >= 16)
+            return Led{kOff, false};
         return Led{kRed, false};
     }
     if (!grid.notes[track][pattern]) {
@@ -87,16 +88,17 @@ inline Led send_fader_led(u32 level, u32 marker, u8 colour = kLightBlue) {
 inline Led mute_pad_led(bool muted) { return Led{muted ? kRed : kDimRed, false}; }
 
 // Colour of the column 8 view shown by the Left/Right arrows in drum or
-// keys page Keys mode: volume light blue, FX I green, FX II purple,
-// patterns 1-8 amber and patterns 9-16 pink. Outside a column 8 view the
-// arrows are off.
+// keys page Keys mode: patterns 1-8 amber, patterns 9-16 pink, velocity light
+// blue-green, volume light blue, FX I green and FX II purple. Outside a column
+// 8 view the arrows are off.
 inline u8 column8_view_colour(u32 view) {
     switch (view) {
+        case opxy::pattern_notes::kKeysColumn8Patterns1: return kAmber;
+        case opxy::pattern_notes::kKeysColumn8Patterns2: return kPink;
+        case opxy::pattern_notes::kKeysColumn8Velocity: return kLightBlueGreen;
         case opxy::pattern_notes::kKeysColumn8Volume: return kLightBlue;
         case opxy::pattern_notes::kKeysColumn8Send1: return kGreen;
         case opxy::pattern_notes::kKeysColumn8Send2: return kPurple;
-        case opxy::pattern_notes::kKeysColumn8Patterns1: return kAmber;
-        case opxy::pattern_notes::kKeysColumn8Patterns2: return kPink;
         default: return kOff;
     }
 }
@@ -114,7 +116,7 @@ inline u8 column8_view_colour(u32 view) {
 // without a sample), red on the drum page's bottom mute modifier in column 7,
 // red on the Clear notes and Clear parameters pads (pulsing while the 0.4 s
 // hold is armed), green (pulsing while held) on the two keys page pitch bend
-// pads, green/dim white on the arpeggiator toggle and hold pads, light blue/dim
+// pads, purple/dim white on the arpeggiator toggle and hold pads, purple/dim
 // white on the arpeggiator rate, type and octave pads, white/light blue on the
 // top-left pattern bar pads (bars 1 to 4), and pink on the second row of bar
 // pads (bars 5 to 8, pulsing while playing). Loopview Keys mode: faders use their
@@ -155,9 +157,9 @@ inline Led key_led(u32 state, bool recording = false) {
         return Led{kWhite, true};
     }
     if (state & opxy::pattern_notes::kLedArpOption)
-        return Led{(state & 2u) ? kLightBlue : kDimWhite, false};
+        return Led{(state & 2u) ? kPurple : kDimWhite, false};
     if (state & opxy::pattern_notes::kLedArpToggle)
-        return Led{(state & 2u) ? kGreen : kDimWhite, false};
+        return Led{(state & 2u) ? kPurple : kDimWhite, false};
     if (state & opxy::pattern_notes::kLedKeyMode)
         return Led{(state & 2u) ? kGreen : kLightBlue, false};
     if (state & opxy::pattern_notes::kLedNewPatternLength) {
@@ -216,11 +218,14 @@ inline Led key_led(u32 state, bool recording = false) {
 
 // One pad of the Pattern delete view: an existing pattern with notes is bright
 // red, an existing empty pattern is amber, and a missing slot or create pad is
-// dark.
-inline Led pattern_delete_led(const Grid& grid, u32 track, u32 pattern) {
+// dark. hold is pattern_delete_hold(): the held pad (track * 16 + pattern + 1)
+// pulses once its 0.4 s delete hold is armed.
+inline Led pattern_delete_led(const Grid& grid, u32 track, u32 pattern,
+                              u32 hold = 0) {
     if (track >= 16 || pattern >= 16) return Led{kOff, false};
     if (pattern >= grid.counts[track]) return Led{kOff, false};
-    return Led{grid.notes[track][pattern] ? kRed : kAmber, false};
+    const bool armed = hold == track * 16u + pattern + 1u;
+    return Led{grid.notes[track][pattern] ? kRed : kAmber, armed};
 }
 
 // One pad of the Scene mode grid: green for the used current scene, purple for

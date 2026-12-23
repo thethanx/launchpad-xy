@@ -23,13 +23,13 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 ## Pattern view
 
 - Columns are the current bank's tracks; rows are the current page's patterns.
-- Tap a pad to launch it. With Shift held, every red pad below the track's
-  last existing pattern creates and launches the next pattern: it copies the
-  last pattern, clears its notes and sets the new pattern length. Without
-  Shift those pads are dark.
-- Hold a used pattern pad, then press an empty pad in the same track (or a red
-  Shift create pad) to copy it there without launching. A non-empty target
-  launches normally.
+- Tap a pad to launch it. With Shift held, only the next pattern pad turns
+  red and creates and launches the next pattern: it copies the last pattern,
+  clears its notes and sets the new pattern length. Pads after it are dark.
+  Without Shift those pads are dark.
+- Hold a used pattern pad, then press an empty pad in the same track (or the
+  red Shift next-pattern pad) to copy it there without launching. A non-empty
+  target launches normally.
 - An existing empty pattern is dim white and pulses when it plays. A missing
   pattern is dark and does nothing.
 - The purple bottom button (CC 19) is the Shift pad. Hold it for alternate
@@ -41,9 +41,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
   Muted track: red column; the mute stays on pattern change.
 - Pattern delete view: hold Session 0.4 s. Existing patterns with notes are
   red, existing empty patterns amber, missing and create pads dark. Hold a pattern
-  pad 0.4 s and release to delete it; later patterns shift down and scene
-  references are remapped. Deleting the last pattern empties it. Releasing
-  Session keeps the view; pressing Session again or another mode leaves it.
+  pad 0.4 s until it pulses, then release to delete it; later patterns shift
+  down and scene references are remapped. Deleting the last pattern empties it.
+  Releasing Session keeps the view; pressing Session again or another mode
+  leaves it.
 - Right column:
   - Top four: active pattern length 1 to 8 bars (short release 1 to 4; Shift +
     1 to 4 for 5 to 8; playing bar pulses; bars 5 to 8 show pink).
@@ -96,20 +97,23 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 - Keys page (default on instrument tracks): 6x6 note grid bottom-left; top-left
   2x4 pattern bars (bars 1 to 4 white on top, bars 5 to 8 pink below; press a
   pad to set the Keys track's current pattern length); column 5 rows 1 and 2
-  Clear notes and Clear parameters (red; hold 0.4 s and release to apply);
-  columns 6 and 7 hold the arpeggiator controls (toggle col 6 row 1, hold col 7
-  row 1, rate down/up col 6/7 row 2, type up/down col 7 rows 3/4, octave up/down
-  col 7 rows 5/6); column 7 rows 7 and 8 pitch bend up/down (green, pulsing while
-  held; 600 cents/s ramp to +/-200 cents); column 8 as the active column 8 view
-  (track volume by default). Press Keys again for expanded view.
+  Clear notes and Clear parameters (red; hold 0.4 s until the pad pulses, then
+  tap the same pad again to clear or the other Clear pad to cancel); columns 6
+  and 7 hold the arpeggiator controls for the selected Keys track, independent
+  of the XY track (toggle col 6 row 1, hold col 7 row 1, rate down/up col 6/7
+  row 2, type up/down col 7 rows 3/4, octave up/down col 7 rows 5/6; purple when
+  on, dim white when off); column 7 rows 7 and 8 pitch bend up/down (green,
+  pulsing while held; 600 cents/s ramp to +/-200 cents); column 8 as the active
+  column 8 view (pattern launch by default). Press Keys again for expanded view.
 - Expanded view hides the extra controls and shows just the 8x8 note grid.
 - Root notes are light blue; other notes white. With `chromatic`, notes outside
   the Brain scale are dim/off. A playing note is green; while recording it is
   red.
 - Drum Keys: 6x4 light-blue drum pads bottom-left (MIDI 53 to 76); top-left
-  2x4 pattern bars; column 5 rows 1 and 2 Clear notes and Clear parameters;
-  columns 6 and 7 arpeggiator controls; red drum mute pad at column 7 bottom;
-  column 8 as the active column 8 view (track volume by default). Drum keys
+  2x4 pattern bars; column 5 rows 1 and 2 Clear notes and Clear parameters
+  (hold 0.4 s to arm, then tap the same pad to clear or the other pad to
+  cancel); columns 6 and 7 arpeggiator controls; red drum mute pad at column 7
+  bottom; column 8 as the active column 8 view (pattern launch by default). Drum keys
   without a sample stay dark and silent. A playing drum pad flashes white.
   Hold the red pad at column 7 bottom and tap a drum pad to mute it; tap a
   muted pad while holding it to unmute. Muting sets that drum pitch's note
@@ -118,12 +122,16 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 - Loopview track: columns 7/8 FX I/FX II sends, columns 5/6 filter cutoff and
   resonance, top two rows of columns 1 to 4 filter on/off and five filters,
   bottom row loop 1 to 4 mute. Other cells are dark.
-- Column 8 views: volume (default), send 1, send 2, patterns 1 to 8,
-  patterns 9 to 16 (skipped when empty). In fader views rows set level and the
-  volume bottom row toggles track mute; in pattern views pads launch existing
-  patterns or, on red pads below the last pattern, create and launch the next
-  pattern. Pattern views use Pattern view colours: light blue with notes, dim
-  white existing empty, red create pads, pulsing while playing.
+- Column 8 views: pattern launch (default: patterns 1 to 8, then patterns 9
+  to 16 when that page has notes), velocity, volume, send 1, send 2. The
+  velocity view sets the velocity sent for Keys notes: rows 0 to 7 give 16 to
+  127 (top row 127, default), with the current row light blue-green. In fader
+  views rows set level and the volume bottom row toggles track mute; in pattern
+  views pads launch existing patterns or, on the single red next-pattern pad,
+  create and launch the next pattern. Pattern views use Pattern view colours:
+  light blue with notes, dim white existing empty, red only on the next pattern
+  pad, pulsing while playing. Changing track, toggling Keys view or leaving Keys
+  resets column 8 to pattern launch.
 
 ## User settings and saving
 
