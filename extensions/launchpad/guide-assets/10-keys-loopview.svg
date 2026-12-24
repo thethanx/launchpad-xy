@@ -116,7 +116,7 @@
 <text x="988" y="297.90000000000003" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Columns 5 and 6: cutoff (amber) and</text>
 <text x="988" y="313.08000000000004" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">resonance (pink) faders.</text>
 <circle cx="976" cy="332.26000000000005" r="3" fill="#00a6ff"/>
-<text x="988" y="336.26000000000005" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Columns 7 and 8: FX I (green) and FX II</text>
+<text x="988" y="336.26000000000005" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Columns 7 and 8: FX I (light pink) and FX II</text>
 <text x="988" y="351.44000000000005" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">(light blue) send faders.</text>
 <circle cx="976" cy="370.62000000000006" r="3" fill="#00a6ff"/>
 <text x="988" y="374.62000000000006" font-size="11.5" fill="#1b2430" text-anchor="start" font-weight="500">Each fader uses all eight rows. Press a row</text>

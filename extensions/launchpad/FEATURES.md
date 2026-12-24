@@ -35,7 +35,7 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
   target launches normally.
 - An existing empty pattern is dim white and pulses when it plays. A missing
   pattern is dark and does nothing.
-- The purple bottom button (CC 19) is the Shift pad. Hold it for alternate
+- The red bottom button (CC 19) is the Shift pad. Hold it for alternate
   functions; with Shift held at the first bar tap, Bar 1 to 4 arm bars 5 to 8.
 - Light blue: notes on tracks 1 to 8. Purple: tracks 9 to 16. On the selected
   track column the playing pattern is light blue-green (33, pulsing) and other
@@ -51,10 +51,10 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 - Right column:
   - Top four: active pattern length 1 to 8 bars. Tap once to arm 1 to 4 bars
     (Shift held at that tap for 5 to 8 bars), then tap the pulsing pad again to
-    confirm; another bar pad replaces the target. Bars up to the target light
-    white or pink, the target pulses; the playing bar pulses and bars 5 to 8
-    show pink. Release or a pattern-pad press changes no length.
-  - FX I (green), FX II (light blue) and mixer (amber): pressing one shows a
+    confirm; another bar pad replaces the target. On the first tap every other
+    bar pad is dark and only the target pad pulses red; while playing, the
+    playing bar pulses and bars 5 to 8 show pink. Release or a pattern-pad press changes no length.
+  - FX I (light pink), FX II (light blue) and mixer (amber): pressing one shows a
     temporary fader page on every track column, and the active page's button
     pulses in its colour. Release without changing a
     value to latch the page. The page stays until the same button is tapped
@@ -65,7 +65,7 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
   - Mixer page: each column is a track volume fader with seven equal steps
     from near-zero to maximum (default volume on the third row from the top),
     and dim/bright red mute pads on the bottom row.
-  - Bottom (purple): Shift pad; does not close a latched fader page.
+  - Bottom (red): Shift pad; does not close a latched fader page.
 
 ## Scene mode
 
@@ -105,20 +105,22 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
 - Right column keeps the Pattern view controls for the active track: the top
   four show and set its current pattern length in two taps (tap once to arm 1
   to 4 bars, or Shift held at that tap for 5 to 8 bars; tap the pulsing pad
-  again to confirm); FX I (green), FX II
+  again to confirm); FX I (light pink), FX II
   (light blue) and mixer (amber) switch column 8 to that fader view for the
   active track (tap toggles or switches, hold previews live and restores on
-  release) and the active button pulses in its colour; the bottom purple
+  release) and the active button pulses in its colour; the bottom red
   button is Shift. Shift acts as the create
   modifier in column 8 pattern views. In Expanded view and loopview, Send 1,
   Send 2 and Mixer are dark and do nothing; bars and Shift stay active.
 - Keys page (always the starting layout on instrument tracks; press Keys a second time for Expanded view): 6x6 note grid bottom-left; the top
   corner switches with Left/Right between the Arpeggiator page (default) and
   the Filter page, and the arrows show the page colour (purple, light blue).
-  There are no top-left pattern bar pads. Column 7 rows 5 and 6 are Clear notes
-  and Clear parameters (red; hold 0.4 s until the pad pulses, then tap the same
-  pad again to clear or the other Clear pad to cancel), active on the keys page
-  and the drum page. The Arpeggiator page is a 2x4
+  There are no top-left pattern bar pads. Column 7 row 4 is the red Undo pad
+  (bright red when undo is available, dim red when not; hold 0.4 s until it
+  pulses, then release to undo the last recorded playing), and rows 5 and 6 are
+  dim amber Clear notes and Clear parameters (hold 0.4 s until the pad pulses,
+  then tap the same pad again to clear or the other Clear pad to cancel), active
+  on the keys page and the drum page. The Arpeggiator page is a 2x4
   grid in columns 1 to 4 for the active XY track: column 1 row 1 toggle,
   column 1 row 2 Hold, column 2 rows 1/2 rate up/down, column 3 rows 1/2 type
   up/down and column 4 rows 1/2 range up/down (purple when on, dim white when
@@ -134,18 +136,21 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
   the Brain scale are dim/off. A playing note is green; while recording it is
   red.
 - Drum Keys: 6x4 light-blue drum pads bottom-left (MIDI 53 to 76); the same
-  Arpeggiator and Filter top-corner pages as Keys page, with Clear notes and
-  Clear parameters in column 7 rows 5 and 6 (hold 0.4 s to arm, then tap the
-  same pad to clear or the other pad to cancel); column 8 as the active column
+  Arpeggiator and Filter top-corner pages as Keys page, with the red Undo pad at column 7 row 4 (bright red
+  when undo is available, dim red when not; hold 0.4 s, then release to undo
+  the last recorded playing) and dim amber Clear notes and Clear parameters in
+  column 7 rows 5 and 6 (hold 0.4 s to arm, then tap the same pad to clear or
+  the other pad to cancel); column 8 as the active column
   8 view (pattern launch by default). Drum keys
   without a sample stay dark and silent. A playing drum pad flashes white.
   Hold the Shift pad and tap a drum pad to mute it; tap a muted pad while
   holding Shift to unmute. Muting sets that drum pitch's pad level to muted
   (-30 dB) and blocks live hits; unmuting restores the saved level, or 0 dB
   after a project reload. Column 7 rows 7 and 8 are the green velocity
-  modifiers: hold the upper pad to add 20 to a drum hit, or the lower pad to
-  subtract 20 (clamped to 1 to 127; both held gives no change).
-- Loopview track: columns 7/8 FX I/FX II sends, columns 5/6 filter cutoff and
+  modifiers: drum hits normally send velocity 96; hold the upper pad to add 48
+  (127 at the default), or the lower pad to subtract 48 (48 at the default),
+  clamped to 1 to 127; both held gives the normal 96.
+- Loopview track: columns 7/8 FX I (light pink) / FX II (light blue) sends, columns 5/6 filter cutoff and
   resonance, top two rows of columns 1 to 4 filter on/off and five filters,
   bottom row loop 1 to 4 mute. Other cells are dark.
 - Column 8 views (Shift+Left/Right cycle): pattern launch (default: patterns 1
@@ -153,9 +158,9 @@ needed. See [LAUNCH_XY.md](LAUNCH_XY.md) for the full guide.
   send 1, send 2. A right-column send or mixer tap selects that view for the
   active track and makes that button pulse in its colour; holding the button
   previews live values and restores them on
-  release. The velocity view sets the velocity sent for Keys notes: rows 0 to
-  7 give 16 to 127 (top row 127, default), with the current row light blue-
-  green. In fader views rows set level and the volume bottom row toggles track
+  release. The velocity view gives rows 0 to 7 as 16, 32, 48, 64, 80, 96, 112 and 127.
+  Keys notes default to row 7 (127); drum hits have their own level, defaulting
+  to row 5 (96). The current row is light blue-green. In fader views rows set level and the volume bottom row toggles track
   mute; in pattern views pads launch existing patterns or, on the single red
   next-pattern pad while Shift is held, create and launch the next pattern.
   Without Shift the next slot is dark and inert. Pattern views use Pattern

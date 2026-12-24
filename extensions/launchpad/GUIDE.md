@@ -1,6 +1,6 @@
 # Launch XY — Quick Guide
 
-> Draft for the current feature set. Last updated: 2026-12-23.
+> Draft for the current feature set. Last updated: 2026-12-24.
 > Feature names are subject to change. See [Naming choices](#naming-choices) at the end.
 
 ![Launch XY banner](guide-assets/00-cover.png)
@@ -87,16 +87,15 @@ arrows and right button column do nothing there.
 | Button | Name | Action |
 | --- | --- | --- |
 | 1–4 | **Bar buttons** | Show the active pattern's length and set it in two taps: tap once to arm 1–4 bars (hold the **Shift pad** at that tap for 5–8 bars), then tap the pulsing pad again to confirm |
-| 5 | **Send 1 button (FX I)** | Show the Send 1 fader page. Press again to latch or close it. Pulses green while its fader is active |
+| 5 | **Send 1 button (FX I)** | Show the Send 1 fader page. Press again to latch or close it. Pulses light pink while its fader is active |
 | 6 | **Send 2 button (FX II)** | Show the Send 2 fader page. Press again to latch or close it. Pulses light blue while its fader is active |
 | 7 | **Mixer button** | Show the Mixer page for track volume and mute. Pulses amber while its fader is active |
 | 8 | **Shift pad** | Hold while pressing another control for its alternate function. Shift pad + Bar 1–4 arms 5–8 bars |
 
 The top four bar buttons always show the active pattern's length: bars 1 to 4
 are white, and when bars 5 to 8 play the bar pads show pink. The playing bar
-pulses, and bars past the length are dark. Tap a bar once to arm the target: bars
-up to the target light in white (1–4 bars) or pink (5–8 bars), and only the
-target pad pulses. Tap the same pad again to confirm; tap another bar pad to
+pulses, and bars past the length are dark. Tap a bar once to arm the target: every other bar pad stays dark, and only the
+target pad pulses red. Shift + Bar 1–4 arms 5–8 bars the same way. Tap the same pad again to confirm; tap another bar pad to
 replace the armed target. Release changes no length, and pressing a pattern pad
 while a target is armed launches it normally without changing its length.
 
@@ -234,12 +233,15 @@ in Keys mode to switch to Expanded view.
 - **Top-corner pages, rows 1–2 columns 1–7:** Left / Right switch
   **Arpeggiator** (default) and **Filter**. The arrows show the page colour:
   purple and light blue. There are no top-left pattern bar pads.
-- **Column 7, rows 5–6:** red **Clear notes** and **Clear parameters** pads,
+- **Undo, column 7 row 4:** red **Undo** pad above the Clear pads. Bright red
+  when undo is available, dim red when it is not. Hold 0.4 s until it pulses,
+  then release to undo the last recorded playing.
+- **Column 7, rows 5–6:** dim amber **Clear notes** and **Clear parameters** pads,
   next to the pitch bend pads at rows 7–8. They work on both top-corner pages
   and on the drum page. Hold one for 0.4 s until it pulses, then release. Press
   the same pad again to clear; press the other Clear pad to cancel. Clear notes
   removes the pattern notes and keeps locks; Clear parameters zeroes step locks,
-  masks and slide and keeps notes.
+  masks, union mask, slide and lock-derived automation lists and keeps notes.
 - **Arpeggiator page:** a 2 × 4 grid in columns 1–4 for the active XY track.
   Column 1 row 1 is the toggle (purple when on, dim white when off); column 1
   row 2 is Hold. Column 2 rows 1–2 are rate up/down, column 3 rows 1–2 are
@@ -267,17 +269,19 @@ in Keys mode to switch to Expanded view.
 Drum Keys is used when the active track is a drum track.
 
 - **Top-corner pages:** the same Arpeggiator and Filter pages as Keys page.
-  Left / Right switch the page and show the page colour. The red Clear notes /
-  Clear parameters pads are in column 7 rows 5–6 on the drum page too; hold
-  0.4 s until a Clear pad pulses, then release; press the same pad again to
-  clear or the other Clear pad to cancel.
+  Left / Right switch the page and show the page colour. The dim amber Clear notes /
+  Clear parameters pads are in column 7 rows 5–6 on the drum page too, with the
+  red Undo pad at row 4; hold 0.4 s until a Clear pad pulses, then release;
+  press the same pad again to clear or the other Clear pad to cancel.
 - **Bottom-left 6 × 4 pads:** 24 drum pads, light blue (rows 5–8). A pad
   without a sample stays dark and silent. A drum pad turns white while its
   note plays. Rows 3–4 of columns 1–6 are dark.
-- **Velocity modifiers:** column 7 rows 7–8. Hold the upper green pad (row 7)
-  while you press a drum pad to add 20 to the hit velocity, or the lower green
-  pad (row 8) to subtract 20. The result is clamped to 1 to 127; hold both for
-  the normal velocity. Each hit starts from the column 8 velocity setting.
+- **Velocity modifiers:** column 7 rows 7–8. A drum hit normally sends velocity
+  96. Hold the upper green pad (row 7) while you press a drum pad to add 48
+  (127 at the default), or the lower green pad (row 8) to subtract 48 (48 at
+  the default). The result is clamped to 1 to 127; hold both for the normal
+  velocity. The column 8 velocity view sets the drum level separately, from
+  row 0 (16) to row 7 (127), defaulting to row 5 (96).
 - **Drum mute:** hold the Shift pad and tap a drum pad to mute it (pad level
   set to muted -30 dB and live hits blocked; the pad turns red). Hold Shift and
   tap the muted pad again to restore the saved level, or 0 dB after a project
@@ -301,7 +305,7 @@ instead of the note grid.
 - **Grid columns 1–4, bottom row:** loop 1 to 4 mute/unmute. Red is muted, dim
   red is an existing unmuted loop, and dark means there is no loop.
 - **Grid columns 5 and 6:** cutoff (amber) and resonance (pink) faders.
-- **Grid columns 7 and 8:** Send 1 (FX I, green) and Send 2 (FX II, light blue)
+- **Grid columns 7 and 8:** Send 1 (FX I, light pink) and Send 2 (FX II, light blue)
   faders.
 - Each fader uses all eight rows. Press a row to set that level. The current
   level row is the role color; lower rows are dim white and higher rows are
@@ -323,13 +327,13 @@ colour. The column 8 views wrap in this order:
    pad pattern 16) when the track has notes there. Press an existing pattern
    pad to launch it. Hold Shift to make the next pattern pad red; press it to
    create and launch the next pattern.
-2. **Velocity** — rows 0 to 7 set the velocity of notes sent to the Keys track
-   in Keys mode, from 16 on the bottom row to 127 on the top row. The default
-   is the top row, 127. Current level is light blue-green.
+2. **Velocity** — rows 0 to 7 give 16, 32, 48, 64, 80, 96, 112 and 127. Keys
+   tracks default to row 7 (127); drum tracks have their own level, defaulting
+   to row 5 (96). Current level is light blue-green.
 3. **General volume** — rows 1 to 7 set the track volume; the bottom pad
    toggles track mute. Current level is light blue.
 4. **Send 1 volume** — rows set the stored FX I send level. Current level is
-   green.
+   light pink.
 5. **Send 2 volume** — rows set the stored FX II send level. Current level is
    light blue.
 
@@ -410,7 +414,7 @@ you change a term.
 | **Drum Keys** | Drum page, drum track layout, Drum Keys mode | Drum track Keys layout |
 | **Loopview Keys** | Loopview layout, Loopview machine Keys mode, loopview control layout | Keys layout for a track whose machine is loopview |
 | **Column 8 view** | Column 8 function, column 8 mode | One of the views grid column 8 shows (Pattern launch includes pages 1–8 and 9–16) |
-| **Armed length target** | Pending length, bar target, pulsing bar pad | First tap on a right-column bar button lights the target bars and pulses the target pad; the second tap on that pad confirms the length |
+| **Armed length target** | Pending length, bar target, pulsing bar pad | First tap on a right-column bar button turns every other bar pad dark and pulses only the target pad red; the second tap on that pad confirms the length |
 | **General volume** | Track volume, volume fader, volume view | Column 8 track volume view. The Pattern view equivalent is the **Mixer page** |
 | **Velocity** | Keys velocity, velocity fader, velocity view | Column 8 view that sets the velocity of notes sent to the Keys track in Keys mode |
 | **Send 1 volume** | Send 1, FX I, FX I send, Send 1 fader | Column 8 FX I send level view |
@@ -422,9 +426,10 @@ you change a term.
 | **Send 2 button (FX II)** | FX II button, Send 2 button, FX II fader button | Sixth button of the right button column in Pattern view and Keys mode |
 | **Mixer button** | Mixer, volume button | Seventh button of the right button column in Pattern view and Keys mode |
 | **Mixer page** | Mixer faders, volume page | Fader page opened by the Mixer button |
-| **Shift pad** | Shift button, Shift modifier, purple bottom button | Bottom button of the right button column in Pattern view and Keys mode. Hold it while pressing another control for its alternate function |
+| **Shift pad** | Shift button, Shift modifier, red bottom button | Bottom button of the right button column in Pattern view and Keys mode. Hold it while pressing another control for its alternate function |
 | **Create pad** | Create pad for the next pattern, next-pattern pad | The single red next-pattern pad while Shift is held in Pattern view or a Keys column 8 pattern view |
-| **Clear notes / Clear parameters** | Clear pads, clear pattern pads | Red column 7 rows 5–6 pads in Keys page and Drum Keys; hold 0.4 s to arm, then press the same pad to clear or the other Clear pad to cancel |
+| **Clear notes / Clear parameters** | Clear pads, clear pattern pads | Dim amber column 7 rows 5–6 pads in Keys page and Drum Keys; hold 0.4 s to arm, then press the same pad to clear or the other Clear pad to cancel |
+| **Undo** | Undo pad, undo button | Red column 7 row 4 pad above the Clear pads in Keys page and Drum Keys; bright red when undo is available, dim red when not. Hold 0.4 s until it pulses, then release to undo the last recorded playing |
 | **Fader page** | Temporary fader page, preview page, latched page | Send or Mixer overlay on the grid |
 | **Pattern delete view** | Pattern delete mode | Opened by holding Session 0.4 s in Pattern view. Hold a pattern pad 0.4 s until it pulses, then release to delete it |
 | **Scene delete view** | Scene delete mode | Opened by holding Scene 0.4 s in Scene mode |
@@ -438,7 +443,7 @@ you change a term.
 | **Arpeggiator rate / type / range pads** | Arp options, arp option pads | Column 2 rows 1/2 for rate up/down, column 3 rows 1/2 for type up/down and column 4 rows 1/2 for range up/down on the Arpeggiator top-corner page |
 | **Filter page** | Filter controls, filter top-corner page | Top row columns 1–7: On/off, type left, type right, Frequency, Resonance, Envelope and Key; row 2 columns 1–7: seven-pad horizontal fader for the selected target |
 | **Pitch bend pads** | Pitch bend up and down pads | Column 7 rows 7 and 8 in Keys page on an instrument track |
-| **Drum velocity modifiers** | Velocity up/down pads, green velocity buttons | Column 7 rows 7 and 8 in Drum Keys. Hold one while playing a drum pad to add or subtract 20 from the hit velocity. Not the same as the **Pitch bend pads** |
+| **Drum velocity modifiers** | Velocity up/down pads, green velocity buttons | Column 7 rows 7 and 8 in Drum Keys. Hold one while playing a drum pad to add or subtract 48 from the hit velocity (default drum hit 96: up 127, down 48). Not the same as the **Pitch bend pads** |
 | **Drum mute** | Drum mute modifier, drum mute shortcut | In Drum Keys, hold the Shift pad and tap a drum pad to mute or unmute it. Not the same as the **Mute pad** on fader pages |
 | **Mute pad** | Bottom mute pad | Bottom row of a fader page or General volume view |
 | **User settings mode** | User mode, Settings mode, User settings | User button mode |

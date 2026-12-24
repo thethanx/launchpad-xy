@@ -88,7 +88,7 @@
 <rect x="894" y="210" width="146" height="38" fill="#232a35" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="967.0" y="232.23" font-size="9.5" fill="#f4f6fa" text-anchor="middle" font-weight="700">100%</text>
 <rect x="894" y="256" width="146" height="38" fill="#232a35" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
-<rect x="894" y="302" width="146" height="38" fill="#12c46b" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
+<rect x="894" y="302" width="146" height="38" fill="#ff4986" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="967.0" y="324.23" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="700">level</text>
 <rect x="894" y="348" width="146" height="38" fill="#d9dee6" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
 <rect x="894" y="394" width="146" height="38" fill="#d9dee6" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
@@ -120,7 +120,7 @@
 <text x="70" y="773.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Tapping Send 1, Send 2 or Mixer in the right column selects that column 8 view for the active XY track and makes that button pulse in its colour; tapping the same button closes it and another</text>
 <text x="70" y="790.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">switches. Holding the button and pressing column 8 pads changes the live value only; release restores it and the previous view.</text>
 <circle cx="58" cy="810.5" r="3" fill="#00a6ff"/>
-<text x="70" y="814.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Velocity: rows 0–7 set the velocity sent for notes on the active XY track from 16 to 127; top row 127 is the default. The current row is light blue-green.</text>
+<text x="70" y="814.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Velocity: rows 0–7 give 16, 32, 48, 64, 80, 96, 112 and 127. Keys tracks default to row 7 (127); drum tracks have their own level, defaulting to row 5 (96). The current row is light blue-green.</text>
 <circle cx="58" cy="835.0" r="3" fill="#00a6ff"/>
 <text x="70" y="839.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">General volume: rows 1–7 set active track volume; bottom pad toggles active track mute.</text>
 <circle cx="58" cy="859.5" r="3" fill="#00a6ff"/>
@@ -132,9 +132,10 @@
 <text x="70" y="929.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">On the Filter page, row 1 cols 1–7 are On/off, type left, type right, Frequency, Resonance, Envelope and Key; row 2 cols 1–7 write stored cutoff, resonance, envelope or key values. Column 8 keeps</text>
 <text x="70" y="945.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">the active column 8 view.</text>
 <circle cx="58" cy="966.0" r="3" fill="#00a6ff"/>
-<text x="70" y="970.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Column 7 rows 5–6 hold red Clear notes and Clear parameters pads on both pages (hold 0.4 s, then tap again to clear). Arpeggiator and Filter take rows 1–2; no bar pads.</text>
-<circle cx="58" cy="990.5" r="3" fill="#00a6ff"/>
-<text x="70" y="994.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">The keys and drum pads keep their normal colours.</text>
-<text x="54" y="1037.0" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset column 8 to Pattern launch, the top corner to Arpeggiator and the filter target to Frequency when the XY active track changes,</text>
-<text x="54" y="1057.0" font-size="12" fill="#586574" text-anchor="start" font-weight="500">when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.</text>
+<text x="70" y="970.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">Column 7 row 4 holds the red Undo pad (bright when available, dim when not; hold 0.4 s, then release to undo). Rows 5–6 hold dim amber Clear notes and Clear parameters pads on both pages (hold 0.4</text>
+<text x="70" y="986.5" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">s, then tap again to clear). Arpeggiator and Filter take rows 1–2; no bar pads.</text>
+<circle cx="58" cy="1007.0" r="3" fill="#00a6ff"/>
+<text x="70" y="1011.0" font-size="12.5" fill="#1b2430" text-anchor="start" font-weight="500">The keys and drum pads keep their normal colours.</text>
+<text x="54" y="1053.5" font-size="12" fill="#586574" text-anchor="start" font-weight="500">Reset column 8 to Pattern launch, the top corner to Arpeggiator and the filter target to Frequency when the XY active track changes,</text>
+<text x="54" y="1073.5" font-size="12" fill="#586574" text-anchor="start" font-weight="500">when you toggle Keys page/Expanded view, or when you leave Keys mode. Expanded view ignores Left / Right.</text>
 </svg>

@@ -51,7 +51,8 @@
 <rect x="245" y="350" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="300" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="355" y="350" width="48" height="48" fill="#f6f8fb" rx="9"/>
-<rect x="410" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
+<rect x="410" y="350" width="48" height="48" fill="#ff3d3d" rx="9"/>
+<text x="434.0" y="376.89" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">undo</text>
 <rect x="465" y="350" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="80" y="405" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="135" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
@@ -59,7 +60,7 @@
 <rect x="245" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="300" y="405" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="355" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
-<rect x="410" y="405" width="48" height="48" fill="#ff3d3d" rx="9"/>
+<rect x="410" y="405" width="48" height="48" fill="#8a3414" rx="9"/>
 <text x="434.0" y="427.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">clr</text>
 <text x="434.0" y="436.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">notes</text>
 <rect x="465" y="405" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
@@ -69,7 +70,7 @@
 <rect x="245" y="460" width="48" height="48" fill="#f6f8fb" rx="9"/>
 <rect x="300" y="460" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
 <rect x="355" y="460" width="48" height="48" fill="#f6f8fb" rx="9"/>
-<rect x="410" y="460" width="48" height="48" fill="#ff3d3d" rx="9"/>
+<rect x="410" y="460" width="48" height="48" fill="#8a3414" rx="9"/>
 <text x="434.0" y="482.0025" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">clr</text>
 <text x="434.0" y="491.7775" font-size="8.5" fill="#ffffff" text-anchor="middle" font-weight="700">params</text>
 <rect x="465" y="460" width="48" height="48" fill="#232a35" rx="9" stroke="#35404e" stroke-width="1.5"/>
@@ -101,13 +102,13 @@
 <text x="612" y="164" font-size="17" fill="#1b2430" text-anchor="start" font-weight="800">Right button column</text>
 <rect x="614" y="196" width="150" height="38" fill="#f6f8fb" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="689.0" y="219.08" font-size="12" fill="#1b2430" text-anchor="middle" font-weight="700">Bar 1–4</text>
-<rect x="614" y="250" width="150" height="38" fill="#12c46b" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
+<rect x="614" y="250" width="150" height="38" fill="#ff4986" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="689.0" y="273.08" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Send 1 (FX I)</text>
 <rect x="614" y="304" width="150" height="38" fill="#00a6ff" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="689.0" y="327.08" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Send 2 (FX II)</text>
 <rect x="614" y="358" width="150" height="38" fill="#ff5a1f" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="689.0" y="381.08" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Mixer</text>
-<rect x="614" y="412" width="150" height="38" fill="#6c46f5" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
+<rect x="614" y="412" width="150" height="38" fill="#ff3d3d" rx="19.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="689.0" y="435.08" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">Shift pad</text>
 <text x="614" y="496" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">Same right-column controls as Expanded</text>
 <text x="614" y="516" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">view. They act on the XY&#x27;s active track.</text>
@@ -132,17 +133,19 @@
 <text x="988" y="332.8800000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">row 2 cols 1–7 seven-pad fader for the selected</text>
 <text x="988" y="346.7400000000001" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">target.</text>
 <circle cx="976" cy="364.60000000000014" r="3" fill="#00a6ff"/>
-<text x="988" y="368.60000000000014" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Column 7 rows 5–6: red Clear notes / Clear</text>
-<text x="988" y="382.46000000000015" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">parameters (hold 0.4 s, then tap again to</text>
-<text x="988" y="396.32000000000016" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">clear). Rows 7–8: green pitch bend up/down.</text>
-<circle cx="976" cy="414.1800000000002" r="3" fill="#00a6ff"/>
-<text x="988" y="418.1800000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Bottom-left 6×6: note grid.</text>
-<circle cx="976" cy="436.0400000000002" r="3" fill="#00a6ff"/>
-<text x="988" y="440.0400000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Column 8: active column 8 view (pattern launch</text>
-<text x="988" y="453.9000000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">by default). Shift + Left / Right changes the</text>
-<text x="988" y="467.7600000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">view. Hold Shift and press the red next-pattern</text>
-<text x="988" y="481.62000000000023" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">pad to create and launch the next pattern.</text>
-<circle cx="976" cy="499.48000000000025" r="3" fill="#00a6ff"/>
-<text x="988" y="503.48000000000025" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Press Keys a second time to switch to Expanded</text>
-<text x="988" y="517.3400000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">view.</text>
+<text x="988" y="368.60000000000014" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Column 7 row 4: red Undo (bright when available,</text>
+<text x="988" y="382.46000000000015" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">dim when not; hold 0.4 s, then release to undo).</text>
+<text x="988" y="396.32000000000016" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Rows 5–6: dim amber Clear notes / Clear</text>
+<text x="988" y="410.1800000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">parameters (hold 0.4 s, then tap again to</text>
+<text x="988" y="424.0400000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">clear). Rows 7–8: green pitch bend up/down.</text>
+<circle cx="976" cy="441.9000000000002" r="3" fill="#00a6ff"/>
+<text x="988" y="445.9000000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Bottom-left 6×6: note grid.</text>
+<circle cx="976" cy="463.7600000000002" r="3" fill="#00a6ff"/>
+<text x="988" y="467.7600000000002" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Column 8: active column 8 view (pattern launch</text>
+<text x="988" y="481.62000000000023" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">by default). Shift + Left / Right changes the</text>
+<text x="988" y="495.48000000000025" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">view. Hold Shift and press the red next-pattern</text>
+<text x="988" y="509.34000000000026" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">pad to create and launch the next pattern.</text>
+<circle cx="976" cy="527.2000000000003" r="3" fill="#00a6ff"/>
+<text x="988" y="531.2000000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">Press Keys a second time to switch to Expanded</text>
+<text x="988" y="545.0600000000003" font-size="10.5" fill="#1b2430" text-anchor="start" font-weight="500">view.</text>
 </svg>

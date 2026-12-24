@@ -109,7 +109,7 @@
 <text x="635.0" y="392.42" font-size="13" fill="#1b2430" text-anchor="middle" font-weight="700">4</text>
 <text x="674" y="384" font-size="14" fill="#1b2430" text-anchor="start" font-weight="800">Bar 4</text>
 <text x="674" y="403" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">arm 4 (Shift: 8) · tap again: confirm</text>
-<rect x="612" y="436" width="46" height="42" fill="#12c46b" rx="21.0" stroke="#35404e" stroke-width="1.5"/>
+<rect x="612" y="436" width="46" height="42" fill="#ff4986" rx="21.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="635.0" y="461.42" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
 <text x="674" y="453" font-size="14" fill="#1b2430" text-anchor="start" font-weight="800">Send 1 (FX I)</text>
 <text x="674" y="472" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">pulses when active · press: fader page</text>
@@ -121,7 +121,7 @@
 <text x="635.0" y="599.42" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">7</text>
 <text x="674" y="591" font-size="14" fill="#1b2430" text-anchor="start" font-weight="800">Mixer</text>
 <text x="674" y="610" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">pulses when active · press: mixer page</text>
-<rect x="612" y="643" width="46" height="42" fill="#6c46f5" rx="21.0" stroke="#35404e" stroke-width="1.5"/>
+<rect x="612" y="643" width="46" height="42" fill="#ff3d3d" rx="21.0" stroke="#35404e" stroke-width="1.5"/>
 <text x="635.0" y="668.42" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">8</text>
 <text x="674" y="660" font-size="14" fill="#1b2430" text-anchor="start" font-weight="800">Shift pad</text>
 <text x="674" y="679" font-size="11.5" fill="#586574" text-anchor="start" font-weight="500">hold + Bar 1–4: arm bars 5–8</text>

@@ -21,15 +21,16 @@ inline u8 pad_note(u32 row, u32 column) {
 }
 
 // Palette values: 0 off, 1 dim white and 21 green were checked on the device;
-// 3 white, 5 red, 7 dim red, 9 amber, 33 light blue-green, 35 dim light
-// blue-green, 37 light blue, 49 purple, 51 dim purple, 53 bright magenta,
-// 82 pink, 95 bright pink and 96 bright orange are the Mini MK3 palette entries
-// from its Programmer's Reference.
+// 3 white, 5 red, 7 dim red, 9 amber, 10 dark orange (dim amber), 33 light
+// blue-green, 35 dim light blue-green, 37 light blue, 49 purple, 51 dim purple,
+// 53 bright magenta, 56 bright pink (light pink), 82 pink, 95 bright pink and
+// 96 bright orange are the Mini MK3 palette entries from its Programmer's
+// Reference.
 // Channel 1 (status 0x90) is static; channel 3 (status 0x92) pulses.
 const u8 kOff = 0, kDimWhite = 1, kWhite = 3, kRed = 5, kDimRed = 7,
-         kAmber = 9, kGreen = 21, kLightBlueGreen = 33,
+         kAmber = 9, kDimAmber = 10, kGreen = 21, kLightBlueGreen = 33,
          kDimLightBlueGreen = 35, kLightBlue = 37, kPurple = 49,
-         kDimPurple = 51, kBrightMagenta = 53, kPink = 82,
+         kDimPurple = 51, kBrightMagenta = 53, kLightPink = 56, kPink = 82,
          kBrightPink = 95, kBrightOrange = 96;
 struct Led { u8 value; bool pulse; };
 
@@ -107,20 +108,22 @@ inline u8 keys_corner_colour(u32 corner) {
 // on chromatic notes outside the stock Brain scale, green while an instrument
 // note is actively playing (red while recording), light blue on the 24 drum
 // pads of a drum track (white while a drum note plays, red when muted, dark
-// without a sample), red on the Clear notes and Clear parameters pads in
-// column 7 rows 5 and 6 (pulsing while the 0.4 s hold is armed), green
-// (pulsing while held) on the two keys page pitch bend pads and on the two
-// drum page velocity up/down pads in column 7, purple/dim white on the
-// arpeggiator toggle and hold pads, purple/dim white on the arpeggiator rate,
-// type and range option pads, and on the Keys filter page green on/off, light
-// blue type pads, and the selected target and fader step in the target colour
-// (amber cutoff, pink resonance, green envelope, light blue key).
+// without a sample), dim amber on the Clear notes and Clear parameters pads
+// in column 7 rows 5 and 6 (pulsing while the 0.4 s hold is armed), red on the
+// Undo pad above them in column 7 row 4 (bright when undo is available, dim
+// when it is not, pulsing while the 0.4 s hold is armed), green (pulsing
+// while held) on the two keys page pitch bend pads and on the two drum page
+// velocity up/down pads in column 7, purple/dim white on the arpeggiator
+// toggle and hold pads, purple/dim white on the arpeggiator rate, type and
+// range option pads, and on the Keys filter page green on/off, light blue type
+// pads, and the selected target and fader step in the target colour (amber
+// cutoff, pink resonance, green envelope, light blue key).
 // Loopview Keys mode: faders use their
-// colour at the current level (green FX I, light blue FX II, amber cutoff,
-// pink resonance) and dim white below it; the filter on/off pad is green on
-// and dim white off; the selected filter is light blue and the others dim
-// white; loop mute buttons are red when muted and dim red when the loop
-// exists and is unmuted.
+// colour at the current level (light pink FX I, light blue FX II, amber
+// cutoff, pink resonance) and dim white below it; the filter on/off pad is
+// green on and dim white off; the selected filter is light blue and the
+// others dim white; loop mute buttons are red when muted and dim red when the
+// loop exists and is unmuted.
 inline Led key_led(u32 state, bool recording = false) {
     if (!(state & 1u)) return Led{kOff, false};
     if (state & opxy::pattern_notes::kLedLoopview) {
@@ -129,7 +132,7 @@ inline Led key_led(u32 state, bool recording = false) {
         const bool mark = (state & opxy::pattern_notes::kLoopviewMark) != 0;
         switch (role) {
             case opxy::pattern_notes::kLoopviewRoleSendFx1:
-                return Led{mark ? kGreen : kDimWhite, false};
+                return Led{mark ? kLightPink : kDimWhite, false};
             case opxy::pattern_notes::kLoopviewRoleSendFx2:
                 return Led{mark ? kLightBlue : kDimWhite, false};
             case opxy::pattern_notes::kLoopviewRoleCutoff:
@@ -209,10 +212,15 @@ inline Led key_led(u32 state, bool recording = false) {
     if (state & (opxy::pattern_notes::kLedPitchBendUp |
                  opxy::pattern_notes::kLedPitchBendDown))
         return Led{kGreen, (state & 4u) != 0};
-    // Bit 6 (kLedClear, legacy alias kLedDrumMute): the red Clear notes and
-    // Clear parameters pads, pulsing while their 0.4 s hold is armed.
+    // Bit 23 (kLedUndo): the red Undo pad above the Clear pads. Bright red
+    // when stock undo is available, dim red when it is not; pulsing while the
+    // 0.4 s hold is armed.
+    if (state & opxy::pattern_notes::kLedUndo)
+        return Led{(state & 2u) ? kRed : kDimRed, (state & 4u) != 0};
+    // Bit 6 (kLedClear, legacy alias kLedDrumMute): the dim amber Clear notes
+    // and Clear parameters pads, pulsing while their 0.4 s hold is armed.
     if (state & opxy::pattern_notes::kLedClear)
-        return Led{kRed, (state & 4u) != 0};
+        return Led{kDimAmber, (state & 4u) != 0};
     if (state & 16u) return Led{(state & 256u) ? kWhite : kAmber, (state & 4u) != 0};
     if (state & 32u) return Led{kRed, false};
     if (state & 8u) return Led{(state & 256u) ? kWhite : kLightBlue, false};
@@ -252,10 +260,11 @@ inline Led scene_led(u32 state) {
 // view the right column keeps the same controls: the top four buttons show the
 // active pattern's length bars 1 to 4 (white, the active bar pulses light blue),
 // or bars 5 to 8 in pink while a bar from 5 to 8 plays (the active bar pulses);
-// an armed length target from the first tap pulses white (bars 1 to 4) or pink
-// (bars 5 to 8) until a second tap confirms it. The fifth and sixth are the FX I
-// (green) and FX II (light blue) send buttons, the seventh is the amber mixer
-// button, and the bottom is the purple Shift pad. In Keys view those controls
+// an armed length target from the first tap turns every other bar pad dark and
+// pulses only the target pad red until a second tap confirms it. The fifth and
+// sixth are the FX I (light pink) and FX II (light blue) send buttons, the
+// seventh is the amber mixer button, and the bottom is the red Shift pad. In
+// Keys view those controls
 // act on the XY's active track. Send 1, Send 2 and Mixer are dark in Keys
 // expanded view and loopview, where column 8 has no fader view. The send or
 // mixer button that is active (a latched fader page in Pattern view, or the
@@ -276,14 +285,13 @@ inline Led track_column_led(u32 index, u32 mode, u32 bars, u32 active_bar,
         mode != opxy::pattern_notes::kModeKeys)
         return Led{kOff, false};
     if (index < 4) {
-        // First-tap armed length target: the target count is in bits 0..3 and
-        // bit 4 selects pink bars 5 to 8. The target pad pulses; bars past it
-        // are dark.
+        // First-tap armed length target: only the target pad (bits 0..3) is
+        // lit, red and pulsing, so the bar display does not look like playing
+        // bars. Bit 4 records whether Shift was held for bars 5 to 8.
         const u32 pending = length_hold & 0x0fu;
         if (pending) {
-            const bool high = (length_hold & 0x10u) != 0;
-            if (index >= pending) return Led{kOff, false};
-            return Led{high ? kPink : kWhite, index == pending - 1};
+            if (index != pending - 1) return Led{kOff, false};
+            return Led{kRed, true};
         }
         const bool high = active_bar > 4;
         const u32 offset = high ? 4u : 0u;
@@ -294,14 +302,14 @@ inline Led track_column_led(u32 index, u32 mode, u32 bars, u32 active_bar,
         return Led{high ? kPink : kWhite, false};
     }
     if (mode == opxy::pattern_notes::kModeKeys && !keys_fader)
-        return index == 7 ? Led{kPurple, false} : Led{kOff, false};
+        return index == 7 ? Led{kRed, false} : Led{kOff, false};
     if (index == 4)
-        return Led{kGreen, active_fader == opxy::pattern_notes::kSendModeFx1};
+        return Led{kLightPink, active_fader == opxy::pattern_notes::kSendModeFx1};
     if (index == 5)
         return Led{kLightBlue, active_fader == opxy::pattern_notes::kSendModeFx2};
     if (index == 6)
         return Led{kAmber, active_fader == opxy::pattern_notes::kSendModeVolume};
-    return index == 7 ? Led{kPurple, false} : Led{kOff, false};
+    return index == 7 ? Led{kRed, false} : Led{kOff, false};
 }
 
 inline u8 top_button_led(u32 number, u32 mode, u32 page, u32 bank,

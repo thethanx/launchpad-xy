@@ -107,7 +107,7 @@ void send_leds() {
             fader_levels[column] = opxy::pattern_notes::send_fader(bank * 8 + column);
     }
     const u8 fader_colour = send_mode == opxy::pattern_notes::kSendModeFx1
-                                ? kGreen : kLightBlue;
+                                ? kLightPink : kLightBlue;
     u32 length = 0, messages = 0;
     const bool playing = view.transport.playing;
     // Pattern view highlights the XY's selected track. Keys mode follows that
@@ -151,7 +151,7 @@ void send_leds() {
                             keys_column8 == opxy::pattern_notes::kKeysColumn8Velocity
                                 ? kLightBlueGreen
                             : keys_column8 == opxy::pattern_notes::kKeysColumn8Send1
-                                ? kGreen : kLightBlue;
+                                ? kLightPink : kLightBlue;
                         led = send_fader_led(level, keys_fader, colour);
                     }
                 }
